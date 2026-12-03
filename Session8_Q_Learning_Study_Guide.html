@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 8 — Q-Learning: Complete Study Guide</title>
+<style>
+:root{
+  --bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--border:#2d3748;
+  --text:#d6dde6;--muted:#8b98a9;--head:#f0f6fc;
+  --accent:#58a6ff;--accent2:#7ee787;--warn:#f0b72f;--bad:#ff7b72;--purple:#d2a8ff;
+  --code:#0b0f15;
+  /* chart series (validated: dark mode, surface #161b22, all checks pass) */
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s-neutral:#c9d1d9;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+nav{position:fixed;top:0;left:0;bottom:0;width:270px;background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;padding:22px 16px}
+nav h2{font-size:15px;color:var(--accent);margin:0 0 12px;letter-spacing:.5px;text-transform:uppercase}
+nav a{display:block;color:var(--muted);text-decoration:none;font-size:14px;padding:5px 10px;border-radius:6px;border-left:2px solid transparent}
+nav a:hover{color:var(--head);background:var(--panel2);border-left-color:var(--accent)}
+nav a.sub{padding-left:24px;font-size:13px}
+main{margin-left:270px;padding:40px 56px 80px;max-width:1120px}
+header.hero{background:linear-gradient(135deg,#1f2a44,#2a1f3d);border:1px solid var(--border);border-radius:14px;padding:34px 38px;margin-bottom:36px}
+header.hero h1{margin:0 0 6px;color:var(--head);font-size:32px}
+header.hero p{margin:4px 0;color:var(--muted)}
+.tags span{display:inline-block;background:#0d1117aa;border:1px solid var(--border);border-radius:20px;padding:2px 12px;margin:10px 6px 0 0;font-size:13px;color:var(--accent2)}
+section{margin-bottom:56px}
+h2.sec{color:var(--head);font-size:26px;border-bottom:2px solid var(--border);padding-bottom:8px;margin-top:0}
+h2.sec .num{color:var(--accent);margin-right:10px}
+h3{color:var(--accent);font-size:20px;margin-top:30px}
+h4{color:var(--purple);font-size:17px;margin:22px 0 8px}
+p{margin:10px 0}
+strong{color:var(--head)}
+code{background:var(--panel2);color:#ffa657;padding:1px 6px;border-radius:4px;font-family:"JetBrains Mono",Consolas,monospace;font-size:14px}
+pre{background:var(--code);border:1px solid var(--border);border-radius:10px;padding:16px 18px;overflow-x:auto;font:13.5px/1.55 "JetBrains Mono",Consolas,monospace;color:#c9d1d9;position:relative}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+.tk-c{color:#8b949e;font-style:italic}.tk-k{color:#ff7b72}.tk-s{color:#a5d6ff}.tk-n{color:#79c0ff}.tk-f{color:#d2a8ff}
+.copy{position:absolute;top:8px;right:8px;background:var(--panel2);color:var(--muted);border:1px solid var(--border);border-radius:6px;font-size:12px;padding:3px 10px;cursor:pointer}
+.copy:hover{color:var(--head)}
+.output{background:#0a1a10;border:1px solid #23462e;color:#a7f3b5}
+.output::before{content:"OUTPUT (actual run)";display:block;color:var(--accent2);font-size:11px;letter-spacing:1px;margin-bottom:6px;font-weight:600}
+.def{background:var(--panel);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:12px 18px;margin:14px 0}
+.def b.t{color:var(--accent);display:block;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.note{background:#2a2410;border-left:4px solid var(--warn);border-radius:0 8px 8px 0;padding:12px 18px;margin:14px 0}
+.note b.t{color:var(--warn)}
+.danger{background:#2a1414;border-left:4px solid var(--bad);border-radius:0 8px 8px 0;padding:12px 18px;margin:14px 0}
+.danger b.t{color:var(--bad)}
+.good{background:#10261a;border-left:4px solid var(--accent2);border-radius:0 8px 8px 0;padding:12px 18px;margin:14px 0}
+.good b.t{color:var(--accent2)}
+.eq{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px 22px;margin:14px 0;font:16px/2 "Cambria Math","Times New Roman",serif;color:var(--head);overflow-x:auto}
+.eq .lbl{font:12px "Segoe UI",sans-serif;color:var(--muted);float:right}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}
+th{background:var(--panel2);color:var(--head);text-align:left;padding:10px 12px;border:1px solid var(--border)}
+td{padding:9px 12px;border:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:#121820}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.win{color:var(--accent2);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:16px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.card h5{margin:0 0 6px;color:var(--accent2);font-size:15px}
+.card p{margin:0;font-size:14px;color:var(--muted)}
+.fig{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;margin:18px 0;text-align:center}
+.fig figcaption{color:var(--muted);font-size:13px;margin-top:8px}
+.step{display:flex;gap:14px;margin:12px 0}
+.step .n{flex:0 0 34px;height:34px;border-radius:50%;background:var(--accent);color:#0d1117;font-weight:700;display:flex;align-items:center;justify-content:center}
+.step .b{flex:1}
+details.qa{background:var(--panel);border:1px solid var(--border);border-radius:10px;margin:10px 0;padding:0 18px}
+details.qa summary{cursor:pointer;padding:13px 0;color:var(--head);font-weight:600;list-style:none}
+details.qa summary::before{content:"Q";display:inline-block;background:var(--accent);color:#0d1117;border-radius:5px;padding:0 7px;margin-right:10px;font-size:13px}
+details.qa[open] summary{border-bottom:1px solid var(--border)}
+details.qa .ans{padding:10px 0 14px}
+.lvl{font-size:11px;padding:1px 8px;border-radius:10px;margin-left:8px;vertical-align:middle}
+.l1{background:#163a24;color:var(--accent2)}.l2{background:#3a3016;color:var(--warn)}.l3{background:#3a1616;color:var(--bad)}
+ul,ol{padding-left:24px}li{margin:4px 0}
+/* charts */
+.chart{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 18px 10px;margin:18px 0;position:relative}
+.chart h5{margin:0;color:var(--head);font-size:15px}
+.chart .sub{color:var(--muted);font-size:13px;margin:2px 0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--text);margin:4px 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart svg text{fill:var(--muted);font:11px "Segoe UI",sans-serif}
+.tip{position:absolute;pointer-events:none;background:#0b0f15;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12.5px;color:var(--text);box-shadow:0 6px 20px #0008;display:none;white-space:nowrap;z-index:5}
+.tip b{color:var(--head)}
+.tip .row{display:flex;align-items:center;gap:6px}
+.tip .sw{width:10px;height:2px;display:inline-block}
+.chart details{margin-top:6px;font-size:13px}
+.chart details summary{cursor:pointer;color:var(--muted)}
+.chart details table{font-size:12.5px}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--border);padding-top:18px}
+@media(max-width:900px){nav{display:none}main{margin-left:0;padding:24px}}
+</style>
+<style>
+:root{--s5:#e24d8b;--s6:#0aac23}
+header.hero{background:linear-gradient(135deg,#1f2a44,#3a1f33)}
+.gridw{display:inline-grid;gap:3px;background:var(--border);padding:3px;border-radius:10px}
+.cell{width:96px;height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:6px;color:#f0f6fc;font-variant-numeric:tabular-nums;position:relative}
+.cell .v{font-size:15px;font-weight:600}.cell .a{font-size:20px;line-height:1}
+.cell .tag{position:absolute;top:3px;left:6px;font-size:10px;color:#ffffffaa}
+.cell.wall{background:repeating-linear-gradient(45deg,#2d3748,#2d3748 6px,#1c2330 6px,#1c2330 12px)}
+.cell.diff{outline:3px solid #f0b72f;outline-offset:-3px}
+.gwrap{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start;justify-content:center;margin:12px 0}
+.gcap{text-align:center;font-size:13px;color:var(--muted);margin-top:6px;max-width:420px}
+.cliff{display:inline-grid;grid-template-columns:repeat(12,34px);gap:2px;background:var(--border);padding:2px;border-radius:8px}
+.cliff div{width:34px;height:34px;border-radius:4px;background:#1c2330;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted)}
+.cliff .c{background:repeating-linear-gradient(45deg,#5a1f20,#5a1f20 4px,#3a1414 4px,#3a1414 8px);color:#ff7b72}
+.cliff .p{background:var(--pc);color:#0d1117;font-weight:700}
+.vs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:14px 0;font-size:14px}
+.vs div{padding:10px 12px;border-bottom:1px solid var(--border)}
+.vs .h{background:var(--panel2);color:var(--head);font-weight:600}
+</style>
+</head>
+<body>
+
+<nav>
+  <h2>Session 8 · Q-Learning</h2>
+  <a href="#s1">1. Model-Free RL</a>
+  <a class="sub" href="#s1a">Why model-free?</a>
+  <a class="sub" href="#s1b">Learning from experience</a>
+  <a class="sub" href="#s1c">DP vs MC vs TD</a>
+  <a href="#s2">2. Temporal Difference Learning</a>
+  <a class="sub" href="#s2a">TD(0) update rule</a>
+  <a class="sub" href="#s2b">Bootstrapping</a>
+  <a class="sub" href="#s2c">Experiment: TD vs MC</a>
+  <a href="#s3">3. Q-Learning</a>
+  <a class="sub" href="#s3a">Off-policy TD control</a>
+  <a class="sub" href="#s3b">The update rule</a>
+  <a class="sub" href="#s3c">Algorithm walkthrough</a>
+  <a class="sub" href="#s3d">Q-learning on GridWorld</a>
+  <a href="#s4">4. Why Q-Learning Is Off-Policy</a>
+  <a class="sub" href="#s4a">Target vs behaviour policy</a>
+  <a class="sub" href="#s4b">Learning while acting randomly</a>
+  <a class="sub" href="#s4c">Cliff Walking: Q vs SARSA</a>
+  <a href="#s5">5. Convergence Properties</a>
+  <a class="sub" href="#s5a">Conditions</a>
+  <a class="sub" href="#s5b">Learning-rate experiment</a>
+  <a class="sub" href="#s5c">Maximization bias</a>
+  <a class="sub" href="#s5d">Beyond tabular</a>
+  <a href="#s6">6. Interview Q&amp;A</a>
+  <a href="#s7">7. Cheat Sheet</a>
+</nav>
+
+<main>
+<header class="hero">
+  <h1>Session 8 — Q-Learning</h1>
+  <p>Model-free RL · TD(0) and bootstrapping · off-policy TD control · Q-learning update and walkthrough · convergence properties</p>
+  <p>All code, outputs and charts come from actual runs (NumPy, Gymnasium 1.4.0). Every experiment is checked against a known right answer: the true random-walk values, Q* from value iteration, and textbook results.</p>
+  <div class="tags"><span>Concepts</span><span>Equations</span><span>Step-by-step traces</span><span>Q-learning</span><span>SARSA</span><span>Double Q</span><span>Interview Q&amp;A</span></div>
+</header>
+
+<!-- ============================ 1 ============================ -->
+<section id="s1">
+<h2 class="sec"><span class="num">1</span>Model-Free RL: Introduction</h2>
+<h3 id="s1a">1.1 Why we need model-free methods</h3>
+<p>In Session 7, value iteration solved GridWorld perfectly, but only because we handed it the full model: P(s′|s,a) (the 0.8/0.1/0.1 slip probabilities) and R. In most real problems you don't have that:</p>
+<table>
+<tr><th>Problem</th><th>Why the model is unavailable</th></tr>
+<tr><td><strong>Unknown dynamics</strong></td><td>Nobody can write down P(next user click | recommendation), or how a robot's gripper interacts with every object.</td></tr>
+<tr><td><strong>Too large to store</strong></td><td>Backgammon has about 10<sup>20</sup> states. A P table over all (s, a, s′) is impossible, and a value-iteration sweep visits every state.</td></tr>
+<tr><td><strong>Only a simulator</strong></td><td>A game engine or physics simulator can <em>sample</em> the next state but can't list the probabilities. CartPole is like this.</td></tr>
+<tr><td><strong>Model errors compound</strong></td><td>A learned model that's slightly wrong produces a confidently wrong plan.</td></tr>
+</table>
+<div class="def"><b class="t">Model-free RL</b>
+Learns a value function or policy <strong>directly from sampled experience</strong>, tuples (s, a, r, s′) from interacting with the environment, without learning or using P and R. It only needs to be able to call <code>env.step(a)</code>.</div>
+
+<h3 id="s1b">1.2 Learning from experience</h3>
+<p>The key idea: replace the <em>expectation</em> in the Bellman equation (a sum over all next states weighted by P) with <em>samples</em>. If you average enough sampled outcomes, you get the expectation without knowing the probabilities. That's the law of large numbers doing the work the model used to do.</p>
+<div class="eq">
+<span class="lbl">model-based (needs P)</span>V(s) = Σ<sub>s′</sub> P(s′|s,a) [ r + γV(s′) ]<br>
+<span class="lbl">model-free (one sample at a time)</span>V(s) ← V(s) + α [ r + γV(s′) − V(s) ] &nbsp;&nbsp;using the s′ that actually happened
+</div>
+<p>The incremental update "new = old + α(target − old)" is a running average. With α = 1/N it's exactly the sample mean; with constant α it's an exponentially weighted average that favours recent samples.</p>
+
+<h3 id="s1c">1.3 Dynamic programming vs Monte Carlo vs Temporal Difference</h3>
+<table>
+<tr><th></th><th>Dynamic Programming (Session 7)</th><th>Monte Carlo (MC)</th><th>Temporal Difference (TD)</th></tr>
+<tr><td>Needs a model?</td><td>Yes</td><td><strong>No</strong></td><td><strong>No</strong></td></tr>
+<tr><td>Update target</td><td>Σ P·[r + γV(s′)] (full expectation)</td><td>G<sub>t</sub>, the actual return</td><td>r + γV(s′), one step + estimate</td></tr>
+<tr><td>Bootstraps? (uses own estimates)</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+<tr><td>Samples?</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>When it updates</td><td>Sweep over all states</td><td>End of episode</td><td><strong>Every step</strong></td></tr>
+<tr><td>Works for continuing tasks?</td><td>Yes</td><td>No (needs episodes to end)</td><td>Yes</td></tr>
+<tr><td>Bias / variance</td><td>—</td><td>Unbiased, high variance</td><td>Biased (by the initial estimates), low variance</td></tr>
+</table>
+</section>
+
+<!-- ============================ 2 ============================ -->
+<section id="s2">
+<h2 class="sec"><span class="num">2</span>Temporal Difference Learning</h2>
+<h3 id="s2a">2.1 TD(0) update rule</h3>
+<div class="eq">
+<strong>V(S<sub>t</sub>) ← V(S<sub>t</sub>) + α [ R<sub>t+1</sub> + γV(S<sub>t+1</sub>) − V(S<sub>t</sub>) ]</strong><br>
+<span class="lbl">TD target</span>R<sub>t+1</sub> + γV(S<sub>t+1</sub>)<br>
+<span class="lbl">TD error</span>δ<sub>t</sub> = R<sub>t+1</sub> + γV(S<sub>t+1</sub>) − V(S<sub>t</sub>)
+</div>
+<ul>
+<li><strong>α (learning rate, 0 &lt; α ≤ 1):</strong> how far to move toward the target. Small α is stable but slow; large α is fast but noisy.</li>
+<li><strong>δ (TD error):</strong> the "surprise", the difference between what you predicted and what one step of reality plus your next prediction says. δ &gt; 0 means things went better than expected. (Dopamine neurons in the brain fire in a way that closely resembles δ.)</li>
+<li><strong>"TD(0)"</strong> means it looks one step ahead. TD(λ) and n-step TD blend in longer look-aheads, with MC at the far end.</li>
+</ul>
+
+<h3 id="s2b">2.2 Bootstrapping</h3>
+<div class="def"><b class="t">Definition</b>
+<strong>Bootstrapping</strong> means updating an estimate using <em>other estimates</em>: TD uses V(S<sub>t+1</sub>), its own current guess, as part of the target instead of waiting for the true return. The name comes from "pulling yourself up by your own bootstraps".</div>
+<p><strong>Analogy:</strong> predicting your commute time. Monte Carlo waits until you arrive, then updates every earlier prediction with the actual total. TD updates as you go: "I've hit traffic at the bridge, so my estimate for the rest of the drive is now 25 minutes; my earlier guess at home should have been higher." You learn without reaching the destination.</p>
+<div class="grid">
+<div class="card"><h5>Advantages</h5><p>Learns online, every step. Works in continuing tasks. Lower variance (one random transition, not a whole random episode). Usually learns faster in practice.</p></div>
+<div class="card"><h5>Costs</h5><p>Biased while V is wrong: errors in V(s′) feed into V(s). Information propagates backwards only one step per visit. With function approximation and off-policy data it can diverge (Section 5.4).</p></div>
+</div>
+
+<h3 id="s2c">2.3 Experiment: TD(0) vs Monte Carlo on the random walk</h3>
+<p>Sutton &amp; Barto's Example 6.2: five states A–E in a line, start at C, step left or right with 50% chance each. Exiting right gives +1; exiting left gives 0. With γ = 1 the true values are known exactly: <strong>V(A…E) = 1/6, 2/6, 3/6, 4/6, 5/6</strong>, so we can measure the error precisely.</p>
+<pre><code class="py">"""TD(0) vs Monte Carlo prediction on the 5-state Random Walk (Sutton &amp; Barto, Example 6.2).
+   [T0] A B C D E [T1]   start at C, move left/right with prob 0.5 each.
+   Reward +1 only when exiting on the right, 0 otherwise. gamma = 1.
+   True values: V(A..E) = 1/6, 2/6, 3/6, 4/6, 5/6  -&gt; we KNOW the right answer and can measure error."""
+import json, numpy as np
+
+TRUE_V = np.array([1, 2, 3, 4, 5]) / 6
+NAMES = "ABCDE"
+
+def episode(rng):
+    """Generate one episode: list of (state, reward, next_state); next_state None = terminal."""
+    s, traj = 2, []
+    while True:
+        s2 = s + (1 if rng.random() &lt; 0.5 else -1)
+        if s2 == 5:  traj.append((s, 1.0, None)); return traj
+        if s2 == -1: traj.append((s, 0.0, None)); return traj
+        traj.append((s, 0.0, s2)); s = s2
+
+def td0(alpha, episodes, rng, trace=False):
+    V = np.full(5, 0.5); errs, snaps = [], {}
+    for ep in range(episodes):
+        for s, r, s2 in episode(rng):
+            target = r + (0.0 if s2 is None else V[s2])        # bootstrapped target: r + gamma*V(s')
+            V[s] += alpha * (target - V[s])                    # TD(0) update, done AFTER EVERY STEP
+        errs.append(np.sqrt(np.mean((V - TRUE_V) ** 2)))
+        if trace and ep + 1 in (1, 10, 100): snaps[ep + 1] = V.copy()
+    return V, errs, snaps
+
+def mc(alpha, episodes, rng):
+    V = np.full(5, 0.5); errs = []
+    for _ in range(episodes):
+        traj = episode(rng)
+        G = traj[-1][1]                                        # gamma=1, only final reward is non-zero
+        for s, _, _ in traj:                                   # update only AFTER the episode ends
+            V[s] += alpha * (G - V[s])                         # MC target: actual return G
+        errs.append(np.sqrt(np.mean((V - TRUE_V) ** 2)))
+    return V, errs
+
+# ---- 1. Watch TD(0) learn (alpha = 0.1) ----
+_, _, snaps = td0(0.1, 100, np.random.default_rng(0), trace=True)
+print("TD(0), alpha=0.1, estimates after N episodes (true = 0.167 0.333 0.500 0.667 0.833):")
+print("  init      ", np.round(np.full(5, 0.5), 3))
+for n, v in snaps.items(): print(f"  ep {n:&lt;6} ", np.round(v, 3))
+
+# ---- 2. TD(0) updates step by step for one episode (alpha=0.1, V starts at 0.5) ----
+rng = np.random.default_rng(3); traj = episode(rng)
+V = np.full(5, 0.5)
+print("\nEpisode:", " -&gt; ".join(NAMES[s] for s, _, _ in traj) + (" -&gt; exit right (+1)" if traj[-1][1] else " -&gt; exit left (0)"))
+for s, r, s2 in traj:
+    target = r + (0.0 if s2 is None else V[s2])
+    old = V[s]; V[s] += 0.1 * (target - V[s])
+    nxt = "terminal" if s2 is None else f"V({NAMES[s2]})={V[s2]:.4f}"
+    print(f"  {NAMES[s]}: target = r + V(next) = {r:.0f} + ({nxt}) = {target:.4f};  "
+          f"TD error = {target - old:+.4f};  V({NAMES[s]}) {old:.4f} -&gt; {V[s]:.4f}")
+
+# ---- 3. TD vs MC: RMS error averaged over 100 independent runs ----
+RUNS, EPS = 100, 100
+curves = {}
+print(f"\nRMS error vs true values, averaged over {RUNS} runs (episode 10 / 50 / 100):")
+for name, fn, a in [("TD α=0.05", td0, 0.05), ("TD α=0.1", td0, 0.1), ("TD α=0.15", td0, 0.15),
+                    ("MC α=0.01", mc, 0.01), ("MC α=0.02", mc, 0.02), ("MC α=0.04", mc, 0.04)]:
+    E = np.mean([fn(a, EPS, np.random.default_rng(1000 + k))[1] for k in range(RUNS)], axis=0)
+    curves[name] = np.round(E, 4).tolist()
+    print(f"  {name:&lt;10} {E[9]:.3f} / {E[49]:.3f} / {E[99]:.3f}")
+json.dump(curves, open("td_mc.json", "w"))</code></pre>
+<pre class="output">TD(0), alpha=0.1, estimates after N episodes (true = 0.167 0.333 0.500 0.667 0.833):
+  init       [0.5 0.5 0.5 0.5 0.5]
+  ep 1       [0.45 0.5  0.5  0.5  0.5 ]
+  ep 10      [0.292 0.433 0.494 0.542 0.64 ]
+  ep 100     [0.092 0.257 0.441 0.591 0.797]
+
+Episode: C -&gt; D -&gt; E -&gt; D -&gt; C -&gt; D -&gt; E -&gt; exit right (+1)
+  C: target = r + V(next) = 0 + (V(D)=0.5000) = 0.5000;  TD error = +0.0000;  V(C) 0.5000 -&gt; 0.5000
+  D: target = r + V(next) = 0 + (V(E)=0.5000) = 0.5000;  TD error = +0.0000;  V(D) 0.5000 -&gt; 0.5000
+  E: target = r + V(next) = 0 + (V(D)=0.5000) = 0.5000;  TD error = +0.0000;  V(E) 0.5000 -&gt; 0.5000
+  D: target = r + V(next) = 0 + (V(C)=0.5000) = 0.5000;  TD error = +0.0000;  V(D) 0.5000 -&gt; 0.5000
+  C: target = r + V(next) = 0 + (V(D)=0.5000) = 0.5000;  TD error = +0.0000;  V(C) 0.5000 -&gt; 0.5000
+  D: target = r + V(next) = 0 + (V(E)=0.5000) = 0.5000;  TD error = +0.0000;  V(D) 0.5000 -&gt; 0.5000
+  E: target = r + V(next) = 1 + (terminal) = 1.0000;  TD error = +0.5000;  V(E) 0.5000 -&gt; 0.5500
+
+RMS error vs true values, averaged over 100 runs (episode 10 / 50 / 100):
+  TD α=0.05  0.175 / 0.053 / 0.036
+  TD α=0.1   0.129 / 0.049 / 0.057
+  TD α=0.15  0.097 / 0.066 / 0.072
+  MC α=0.01  0.214 / 0.144 / 0.095
+  MC α=0.02  0.200 / 0.108 / 0.078
+  MC α=0.04  0.185 / 0.104 / 0.105</pre>
+<p><strong>Read the step-by-step trace:</strong> all values start at 0.5. Every early step has target 0 + 0.5 = 0.5 and TD error 0, so nothing changes. Only the final step, reaching the +1 exit from E, produces a surprise (δ = +0.5), and only V(E) moves (0.50 → 0.55). Next time the agent passes D, it bootstraps from the improved V(E). That's information flowing backwards one step per visit. Monte Carlo would have pushed <em>every</em> visited state toward the return of 1 at once.</p>
+<div class="chart" id="c-td"><h5>RMS error vs the true values (average of 100 runs)</h5><div class="sub">TD (solid) reaches lower error faster than MC (dashed) at every learning rate tried. Larger α learns faster early but levels off at a higher noise floor.</div></div>
+<div class="good"><b class="t">Results:</b> after 50 episodes the best TD setting had RMS error <strong>0.049</strong> vs <strong>0.104</strong> for the best MC, about half. This matches the textbook figure. Note that TD α = 0.15 is best at episode 10 (0.097) but worst of the TD settings by episode 100 (0.072): a constant learning rate trades speed for a noise floor. That theme comes back in Section 5.</div>
+</section>
+
+<!-- ============================ 3 ============================ -->
+<section id="s3">
+<h2 class="sec"><span class="num">3</span>The Q-Learning Algorithm</h2>
+<h3 id="s3a">3.1 Off-policy TD control</h3>
+<p>TD(0) <em>predicts</em> V<sup>π</sup> for a given policy. To <em>control</em> (find the best policy) without a model we need Q, not V: with V you'd need P to look ahead and choose an action, while with Q you just take argmax<sub>a</sub> Q(s,a). Q-learning (Watkins, 1989) applies the TD idea to the <strong>Bellman optimality equation for Q*</strong>:</p>
+<div class="eq">Q*(s,a) = E[ R + γ max<sub>a′</sub> Q*(S′, a′) ] &nbsp;&nbsp;→ sample it &nbsp;&nbsp;→ the Q-learning update</div>
+<p>"Off-policy" means it learns about one policy (the greedy, optimal one) while following another (an exploratory one). Section 4 explains why that matters.</p>
+
+<h3 id="s3b">3.2 The Q-learning update rule</h3>
+<div class="eq">
+<strong>Q(S<sub>t</sub>, A<sub>t</sub>) ← Q(S<sub>t</sub>, A<sub>t</sub>) + α [ R<sub>t+1</sub> + γ max<sub>a</sub> Q(S<sub>t+1</sub>, a) − Q(S<sub>t</sub>, A<sub>t</sub>) ]</strong><br>
+<span class="lbl">terminal S<sub>t+1</sub></span>target = R<sub>t+1</sub> &nbsp;(no future value)
+</div>
+<table>
+<tr><th>Piece</th><th>Meaning</th></tr>
+<tr><td>Q(S<sub>t</sub>, A<sub>t</sub>)</td><td>Current estimate for the action just taken</td></tr>
+<tr><td>R<sub>t+1</sub></td><td>Reward actually received (sampled, so no model needed)</td></tr>
+<tr><td>max<sub>a</sub> Q(S<sub>t+1</sub>, a)</td><td>Value of the <strong>best</strong> action in the next state, assuming optimal behaviour from there on, <em>whatever the agent will actually do next</em></td></tr>
+<tr><td>α</td><td>Learning rate</td></tr>
+<tr><td>γ</td><td>Discount factor</td></tr>
+</table>
+<h4>Worked example by hand</h4>
+<p>Q(s,a) = 0.50, the agent receives r = −0.04 and lands in s′ where Q(s′,·) = [0.90, 0.70, 0.20, 0.60]. With α = 0.1, γ = 1:</p>
+<div class="eq">target = −0.04 + 1 × max(0.90, 0.70, 0.20, 0.60) = −0.04 + 0.90 = 0.86<br>
+δ = 0.86 − 0.50 = +0.36 &nbsp;&nbsp;⇒&nbsp;&nbsp; Q(s,a) ← 0.50 + 0.1 × 0.36 = <strong>0.536</strong></div>
+<p>Note that it used 0.90, the best next action, even if the agent's ε-greedy policy actually goes on to choose the 0.20 action.</p>
+
+<h3 id="s3c">3.3 Algorithm walkthrough</h3>
+<pre><code class="py">initialise Q(s, a) = 0 for all s, a          # (terminal states stay 0)
+for each episode:
+    s = env.reset()
+    while not done:
+        a = epsilon_greedy(Q, s)                 # 1. BEHAVE: explore sometimes
+        s2, r, done = env.step(a)                # 2. EXPERIENCE: one real transition
+        target = r if done else r + gamma * max(Q[s2])   # 3. TARGET: greedy one-step look-ahead
+        Q[s, a] += alpha * (target - Q[s, a])    # 4. UPDATE toward the target
+        s = s2                                   # 5. MOVE ON
+policy = argmax_a Q(s, a)                        # final greedy policy</code></pre>
+<div class="step"><div class="n">1</div><div class="b"><strong>Initialise</strong> the Q-table: |S| × |A| zeros. Optimistic initial values, starting high, encourage early exploration.</div></div>
+<div class="step"><div class="n">2</div><div class="b"><strong>Choose</strong> an action with the behaviour policy, usually ε-greedy on the current Q (Session 7).</div></div>
+<div class="step"><div class="n">3</div><div class="b"><strong>Act</strong> and observe r and s′. This is the only interaction with the environment; no probabilities are needed.</div></div>
+<div class="step"><div class="n">4</div><div class="b"><strong>Compute the target</strong> r + γ·max<sub>a′</sub>Q(s′,a′), or just r if s′ is terminal. Getting this terminal case wrong is a classic bug.</div></div>
+<div class="step"><div class="n">5</div><div class="b"><strong>Update</strong> Q(s,a) a fraction α toward the target.</div></div>
+<div class="step"><div class="n">6</div><div class="b"><strong>Repeat</strong> over many episodes, optionally decaying ε and α. Read the policy off as argmax Q.</div></div>
+
+<h3 id="s3d">3.4 Q-learning on the Session 7 GridWorld, with no model</h3>
+<p>The same 4×3 stochastic GridWorld, but the agent only sees samples from <code>env.step()</code>. Value iteration's Q* (which <em>does</em> use the model) serves purely as the answer key.</p>
+<pre><code class="py">"""Q-learning on the 4x3 GridWorld from Session 7 - WITHOUT access to the model.
+The agent only calls env.step(); we use value iteration (which needs the model) purely as an answer key."""
+import json, numpy as np
+
+ROWS, COLS, WALL = 3, 4, (1, 1)
+TERM = {(0, 3): 1.0, (1, 3): -1.0}
+START, STEP_R, GAMMA = (2, 0), -0.04, 1.0
+ACTS = ["U", "R", "D", "L"]; MV = {"U": (-1, 0), "R": (0, 1), "D": (1, 0), "L": (0, -1)}
+SLIP = {"U": ("L", "R"), "D": ("R", "L"), "L": ("D", "U"), "R": ("U", "D")}
+STATES = [(r, c) for r in range(ROWS) for c in range(COLS) if (r, c) != WALL]
+IDX = {s: i for i, s in enumerate(STATES)}; nS, nA = len(STATES), 4
+NONTERM = [s for s in STATES if s not in TERM]
+
+def move(s, a):
+    r, c = s[0] + MV[a][0], s[1] + MV[a][1]
+    return s if not (0 &lt;= r &lt; ROWS and 0 &lt;= c &lt; COLS) or (r, c) == WALL else (r, c)
+
+class GridWorldEnv:
+    """Gymnasium-style API. The agent never sees the 0.8/0.1/0.1 probabilities - it only samples."""
+    def __init__(self, seed=0): self.rng = np.random.default_rng(seed)
+    def reset(self): self.s = START; return IDX[self.s]
+    def step(self, a):
+        name = ACTS[a]; u = self.rng.random()
+        actual = name if u &lt; 0.8 else (SLIP[name][0] if u &lt; 0.9 else SLIP[name][1])
+        self.s = move(self.s, actual)
+        done = self.s in TERM
+        return IDX[self.s], TERM.get(self.s, STEP_R), done
+
+# ---------- answer key: Q* by value iteration (model-based, from Session 7) ----------
+def q_star():
+    V = np.zeros(nS)
+    while True:
+        Q = np.zeros((nS, nA))
+        for s in NONTERM:
+            for a, name in enumerate(ACTS):
+                for p, nm in [(0.8, name), (0.1, SLIP[name][0]), (0.1, SLIP[name][1])]:
+                    s2 = move(s, nm); r = TERM.get(s2, STEP_R)
+                    Q[IDX[s], a] += p * (r + GAMMA * (0 if s2 in TERM else V[IDX[s2]]))
+        Vn = Q.max(1)
+        if np.abs(Vn - V).max() &lt; 1e-10: return Q
+        V = Vn
+QS = q_star(); NT = [IDX[s] for s in NONTERM]; PI_STAR = QS[NT].argmax(1)
+
+# ---------- Q-learning ----------
+def q_learning(episodes, alpha="1/N^0.8", eps=0.1, seed=0, behaviour_random=False, log=False):
+    env = GridWorldEnv(seed); rng = np.random.default_rng(seed + 1)
+    Q = np.zeros((nS, nA)); N = np.zeros((nS, nA))
+    err, agree, rets, logged = [], [], [], 0
+    for ep in range(episodes):
+        s, done, G, t = env.reset(), False, 0.0, 0
+        while not done and t &lt; 200:
+            # behaviour policy: epsilon-greedy (or fully random, to demonstrate off-policy learning)
+            if behaviour_random or rng.random() &lt; eps: a = int(rng.integers(nA))
+            else: a = int(rng.choice(np.flatnonzero(Q[s] == Q[s].max())))    # random tie-break
+            s2, r, done = env.step(a)
+            N[s, a] += 1
+            lr = alpha if isinstance(alpha, float) else 1.0 / N[s, a] ** 0.8
+            target = r + (0.0 if done else GAMMA * Q[s2].max())             # max over next actions = greedy target
+            td_error = target - Q[s, a]
+            if log and logged &lt; 6:
+                print(f"  step {logged+1}: s={STATES[s]} a={ACTS[a]} -&gt; s'={STATES[s2]} r={r:+.2f} | "
+                      f"target = {r:+.2f} + max Q(s',.)={0 if done else Q[s2].max():+.4f} = {target:+.4f} | "
+                      f"Q {Q[s,a]:+.4f} -&gt; {Q[s,a] + lr*td_error:+.4f} (alpha={lr:.3f})")
+                logged += 1
+            Q[s, a] += lr * td_error
+            s, G, t = s2, G + r, t + 1
+        rets.append(G)
+        err.append(np.abs(Q[NT] - QS[NT]).max())
+        agree.append((Q[NT].argmax(1) == PI_STAR).mean())
+    return Q, np.array(err), np.array(agree), np.array(rets)
+
+print("First Q-learning updates (all Q start at 0, alpha = 1/N^0.8 -&gt; 1.0 on first visit):")
+q_learning(1, log=True)
+
+Q, err, agree, rets = q_learning(20000, seed=0)
+print(f"\nAfter 20,000 episodes (epsilon=0.1, alpha=1/N^0.8):")
+print(f"  max |Q - Q*| over non-terminal states = {err[-1]:.4f}")
+print(f"  greedy policy matches value-iteration policy in {int(agree[-1]*9)}/9 states")
+arrow = dict(zip(ACTS, "↑→↓←"))
+for r in range(ROWS):
+    row = []
+    for c in range(COLS):
+        s = (r, c)
+        row.append(" ## " if s == WALL else (" +1 " if s == (0, 3) else (" -1 " if s == (1, 3) else
+                   f"{Q[IDX[s]].max():.3f}{arrow[ACTS[Q[IDX[s]].argmax()]]}")))
+    print("   " + "  ".join(f"{x:&gt;7}" for x in row))
+bad = [STATES[NT[i]] for i in np.flatnonzero(Q[NT].argmax(1) != PI_STAR)]
+for s in bad:
+    print(f"  disagreement at {s}: Q* = " + ", ".join(f"{a}:{QS[IDX[s]][i]:.4f}" for i, a in enumerate(ACTS))
+          + " | learned = " + ", ".join(f"{a}:{Q[IDX[s]][i]:.4f}" for i, a in enumerate(ACTS)))
+vis = (Q[NT] != 0).mean()
+print(f"  state-action pairs never updated: {(Q[NT]==0).sum()} of {len(NT)*nA}")
+print("  V* from value iteration for comparison: start (2,0) =", round(QS[IDX[START]].max(), 4),
+      "| learned:", round(Q[IDX[START]].max(), 4))
+
+# ---------- convergence experiment: learning rate schedules, 10 seeds ----------
+# Behaviour is fully random here so EVERY (s,a) is visited often: the comparison isolates the effect of alpha.
+print("\nConvergence over 10 seeds, 5,000 episodes each, random behaviour policy: max|Q-Q*| and policy agreement")
+conv = {}
+for name, a in [("α = 0.5 (constant)", 0.5), ("α = 0.1 (constant)", 0.1), ("α = 1/N(s,a)^0.8 (decaying)", "1/N^0.8")]:
+    E, A = zip(*[q_learning(5000, alpha=a, seed=100 + k, behaviour_random=True)[1:3] for k in range(10)])
+    E, A = np.mean(E, 0), np.mean(A, 0)
+    conv[name] = {"err": np.round(E[::25], 4).tolist(), "agree": np.round(A[::25] * 100, 1).tolist()}
+    print(f"  {name:&lt;28} err@100={E[99]:.3f}  err@1000={E[999]:.3f}  err@5000={E[-1]:.3f}  "
+          f"policy match@5000={A[-1]*100:.0f}%")
+
+# ---------- off-policy demonstration: behave RANDOMLY, still learn the OPTIMAL greedy policy ----------
+Qr, er, ar, rr = q_learning(20000, behaviour_random=True, seed=7)
+print(f"\nOff-policy demo: behaviour = 100% random actions for 20,000 episodes")
+print(f"  average return actually collected while acting randomly: {rr.mean():+.3f}")
+print(f"  ...but the learned greedy policy matches the optimal policy in {int(ar[-1]*9)}/9 states, max|Q-Q*|={er[-1]:.4f}")
+print(f"  (the optimal policy itself earns V*(start) = {QS[IDX[START]].max():+.3f} per episode)")
+
+json.dump(conv, open("conv.json", "w"))
+json.dump({"learned": {f"{s[0]},{s[1]}": [round(float(Q[IDX[s]].max()), 3), ACTS[int(Q[IDX[s]].argmax())]] for s in NONTERM},
+           "star": {f"{s[0]},{s[1]}": [round(float(QS[IDX[s]].max()), 3), ACTS[int(QS[IDX[s]].argmax())]] for s in NONTERM}},
+          open("qgrid.json", "w"))</code></pre>
+<pre class="output">First Q-learning updates (all Q start at 0, alpha = 1/N^0.8 -&gt; 1.0 on first visit):
+  step 1: s=(2, 0) a=L -&gt; s'=(2, 0) r=-0.04 | target = -0.04 + max Q(s',.)=+0.0000 = -0.0400 | Q +0.0000 -&gt; -0.0400 (alpha=1.000)
+  step 2: s=(2, 0) a=D -&gt; s'=(2, 0) r=-0.04 | target = -0.04 + max Q(s',.)=+0.0000 = -0.0400 | Q +0.0000 -&gt; -0.0400 (alpha=1.000)
+  step 3: s=(2, 0) a=U -&gt; s'=(1, 0) r=-0.04 | target = -0.04 + max Q(s',.)=+0.0000 = -0.0400 | Q +0.0000 -&gt; -0.0400 (alpha=1.000)
+  step 4: s=(1, 0) a=R -&gt; s'=(1, 0) r=-0.04 | target = -0.04 + max Q(s',.)=+0.0000 = -0.0400 | Q +0.0000 -&gt; -0.0400 (alpha=1.000)
+  step 5: s=(1, 0) a=U -&gt; s'=(1, 0) r=-0.04 | target = -0.04 + max Q(s',.)=+0.0000 = -0.0400 | Q +0.0000 -&gt; -0.0400 (alpha=1.000)
+  step 6: s=(1, 0) a=D -&gt; s'=(1, 0) r=-0.04 | target = -0.04 + max Q(s',.)=+0.0000 = -0.0400 | Q +0.0000 -&gt; -0.0400 (alpha=1.000)
+
+After 20,000 episodes (epsilon=0.1, alpha=1/N^0.8):
+  max |Q - Q*| over non-terminal states = 0.3692
+  greedy policy matches value-iteration policy in 8/9 states
+    0.851→   0.909→   0.960→      +1 
+    0.801↑      ##    0.713↑      -1 
+    0.744↑   0.694←   0.633↑   0.442←
+  disagreement at (2, 2): Q* = U:0.6325, R:0.4375, D:0.5935, L:0.6514 | learned = U:0.6328, R:0.4484, D:0.5658, L:0.5949
+  state-action pairs never updated: 0 of 36
+  V* from value iteration for comparison: start (2,0) = 0.7453 | learned: 0.7442
+
+Convergence over 10 seeds, 5,000 episodes each, random behaviour policy: max|Q-Q*| and policy agreement
+  α = 0.5 (constant)           err@100=0.653  err@1000=0.487  err@5000=0.575  policy match@5000=63%
+  α = 0.1 (constant)           err@100=0.472  err@1000=0.227  err@5000=0.235  policy match@5000=71%
+  α = 1/N(s,a)^0.8 (decaying)  err@100=0.331  err@1000=0.079  err@5000=0.039  policy match@5000=92%
+
+Off-policy demo: behaviour = 100% random actions for 20,000 episodes
+  average return actually collected while acting randomly: -1.549
+  ...but the learned greedy policy matches the optimal policy in 9/9 states, max|Q-Q*|=0.0102
+  (the optimal policy itself earns V*(start) = +0.745 per episode)</pre>
+<div class="gwrap">
+<div><div id="g-learned"></div><div class="gcap"><b>Q-learning</b> (20,000 episodes, ε = 0.1, model never seen): max<sub>a</sub> Q and greedy action. The yellow outline marks the one state whose action differs.</div></div>
+<div><div id="g-star"></div><div class="gcap"><b>Value iteration</b> (Session 7, uses the model): V* and π*.</div></div>
+</div>
+<p><strong>Reading the results:</strong></p>
+<ul>
+<li><strong>First updates:</strong> with all Q = 0, each early update just records the step cost (−0.04). Values only become informative once the agent stumbles into a terminal, then the information spreads backwards through the max.</li>
+<li><strong>Accuracy where it matters:</strong> learned V(start) = <strong>0.7442</strong> vs true <strong>0.7453</strong>. Along the routes the agent actually uses, Q is very accurate.</li>
+<li><strong>The one disagreement, at (2,2):</strong> the true values of Left (0.651) and Up (0.633) differ by only 0.019. Under ε-greedy, once Up looked best, Left was tried only through occasional exploration, so its estimate (0.595) is still low. Max error over all pairs is 0.369, concentrated on such rarely-chosen actions. <strong>Q-learning is only as good as its exploration.</strong></li>
+</ul>
+</section>
+
+<!-- ============================ 4 ============================ -->
+<section id="s4">
+<h2 class="sec"><span class="num">4</span>Why Q-Learning Is Off-Policy</h2>
+<h3 id="s4a">4.1 Target policy vs behaviour policy</h3>
+<div class="vs">
+<div class="h"></div><div class="h">Behaviour policy μ</div><div class="h">Target policy π</div><div class="h">In Q-learning</div>
+<div><b>Role</b></div><div>Generates the experience (what the agent <em>does</em>)</div><div>The policy whose values we're learning</div><div>μ = ε-greedy, π = greedy</div>
+<div><b>Appears in</b></div><div>Choosing A<sub>t</sub></div><div>The update target</div><div>max<sub>a′</sub> Q(s′,a′) = value of acting greedily at s′</div>
+</div>
+<div class="def"><b class="t">On-policy vs off-policy</b>
+<strong>On-policy</strong> methods (SARSA) evaluate and improve the <em>same</em> policy that generates the data. <strong>Off-policy</strong> methods (Q-learning) learn about a target policy different from the behaviour policy. Q-learning's target uses <strong>max</strong>, the greedy action, regardless of which action ε-greedy will actually choose next. So it learns Q* (the greedy policy's values), not Q of the exploring policy.</div>
+<h4>Q-learning vs SARSA: one symbol apart</h4>
+<div class="eq">
+<span class="lbl">Q-learning (off-policy)</span>target = r + γ <strong>max<sub>a′</sub></strong> Q(s′, a′)<br>
+<span class="lbl">SARSA (on-policy)</span>target = r + γ Q(s′, <strong>a′</strong>) &nbsp;&nbsp; where a′ is the action <em>actually chosen</em> next by ε-greedy
+</div>
+<p>SARSA is named after the tuple it uses: (S, A, R, S′, A′). Expected SARSA, a middle ground, uses Σ<sub>a′</sub> π(a′|s′) Q(s′,a′).</p>
+<p><strong>Why no importance sampling?</strong> Off-policy MC must reweight returns by π/μ ratios, because a whole return depends on the behaviour policy's choices. Q-learning's one-step target r + γ max Q(s′,·) doesn't depend on which action μ picks <em>next</em>: the r and s′ came from the environment after (s, a), and the max is computed, not sampled. So no correction is needed.</p>
+
+<h3 id="s4b">4.2 Proof by experiment: learning the optimal policy while acting completely at random</h3>
+<p>The strongest demonstration of off-policy learning: set the behaviour policy to <strong>100% random</strong>, so the agent never deliberately does anything good, and check what Q-learning learns. From the output above:</p>
+<table>
+<tr><th>Behaviour: uniformly random for 20,000 episodes</th><th class="num">Value</th></tr>
+<tr><td>Average return the agent actually <em>collected</em> while acting</td><td class="num" style="color:var(--bad)">−1.549</td></tr>
+<tr><td>Return of the optimal policy, V*(start)</td><td class="num">+0.745</td></tr>
+<tr><td>Learned greedy policy matches π*</td><td class="num win">9 / 9 states</td></tr>
+<tr><td>max |Q − Q*| over all 36 state–action pairs</td><td class="num win">0.0102</td></tr>
+</table>
+<p>The agent behaved terribly (−1.55 per episode) yet learned Q* almost exactly. Random behaviour visits <em>every</em> state–action pair often, which is precisely what Q-learning's convergence needs. Compare the ε = 0.1 run: max error 0.369, because bad actions were rarely tried. On-policy SARSA with random behaviour would instead learn the values of the random policy.</p>
+<div class="note"><b class="t">Practical significance:</b> off-policy learning lets you learn from <strong>any</strong> data: old logs, human demonstrations, other agents, a replay buffer of past experience (DQN, next steps), or a safe exploratory policy, while still targeting the optimal policy.</div>
+
+<h3 id="s4c">4.3 Cliff Walking: Q-learning vs SARSA (Sutton &amp; Barto, Example 6.6)</h3>
+<p>A 4×12 grid. Start bottom-left, goal bottom-right, and the bottom row between them is a <strong>cliff</strong>: −100 and back to start. Every step costs −1. Both agents use ε-greedy (ε = 0.1, α = 0.5), averaged over 50 runs of 500 episodes, on Gymnasium's <code>CliffWalking-v1</code>.</p>
+<pre><code class="py">"""Why Q-learning is OFF-policy: Q-learning vs SARSA on Gymnasium CliffWalking-v1 (Sutton &amp; Barto, Example 6.6).
+4x12 grid, start bottom-left, goal bottom-right, the bottom row between them is a cliff.
+Reward -1 per step; stepping into the cliff gives -100 and sends you back to start."""
+import json, numpy as np, gymnasium as gym
+
+env = gym.make("CliffWalking-v1")
+nS, nA = env.observation_space.n, env.action_space.n          # 48 states, 4 actions (0=Up 1=Right 2=Down 3=Left)
+ALPHA, EPS, GAMMA, EPISODES, RUNS = 0.5, 0.1, 1.0, 500, 50
+
+def eps_greedy(Q, s, rng):
+    if rng.random() &lt; EPS: return int(rng.integers(nA))
+    return int(rng.choice(np.flatnonzero(Q[s] == Q[s].max())))
+
+def train(method, seed):
+    rng = np.random.default_rng(seed); Q = np.zeros((nS, nA)); returns = []
+    for ep in range(EPISODES):
+        s, _ = env.reset(seed=seed * 10_000 + ep); a = eps_greedy(Q, s, rng); G, done, t = 0, False, 0
+        while not done and t &lt; 1000:
+            s2, r, term, trunc, _ = env.step(a); done = term or trunc; G += r; t += 1
+            a2 = eps_greedy(Q, s2, rng)                              # the action we will ACTUALLY take next
+            if method == "Q-learning":
+                target = r + (0 if term else GAMMA * Q[s2].max())    # best next action (greedy target policy)
+            else:  # SARSA
+                target = r + (0 if term else GAMMA * Q[s2, a2])      # the action actually taken (on-policy)
+            Q[s, a] += ALPHA * (target - Q[s, a])
+            s, a = s2, a2
+        returns.append(G)
+    return Q, np.array(returns)
+
+def greedy_path(Q):
+    s, _ = env.reset(seed=0); path, G = [s], 0
+    for _ in range(100):
+        s, r, term, _, _ = env.step(int(Q[s].argmax())); path.append(int(s)); G += r
+        if term: break
+    return path, G
+
+res = {}
+for m in ["SARSA", "Q-learning"]:
+    out = [train(m, k) for k in range(RUNS)]
+    R = np.mean([o[1] for o in out], axis=0)
+    path, G = greedy_path(out[0][0])
+    res[m] = {"curve": np.round(R, 2).tolist(), "path": path, "greedy_return": G}
+    print(f"{m:&lt;11} avg return per episode while learning (eps-greedy), episodes 401-500: {R[400:].mean():7.2f}")
+    print(f"{'':&lt;11} learned GREEDY path: {len(path)-1} steps, return {G}, "
+          f"rows used: {sorted({p // 12 for p in path})}  (row 3 = bottom/cliff row, row 0 = top)")
+json.dump(res, open("cliff.json", "w"))</code></pre>
+<pre class="output">SARSA       avg return per episode while learning (eps-greedy), episodes 401-500:  -26.42
+            learned GREEDY path: 17 steps, return -17, rows used: [0, 1, 2, 3]  (row 3 = bottom/cliff row, row 0 = top)
+Q-learning  avg return per episode while learning (eps-greedy), episodes 401-500:  -49.26
+            learned GREEDY path: 13 steps, return -13, rows used: [2, 3]  (row 3 = bottom/cliff row, row 0 = top)</pre>
+<div class="gwrap">
+<div><div id="cl-q"></div><div class="gcap"><b>Q-learning</b> greedy path: 13 steps along the cliff edge, return −13. This is the optimal policy.</div></div>
+<div><div id="cl-s"></div><div class="gcap"><b>SARSA</b> greedy path: 17 steps via the top row, return −17. A safe detour.</div></div>
+</div>
+<div class="chart" id="c-cliff"><h5>Return per episode during learning (ε-greedy behaviour, average of 50 runs, 10-episode moving average)</h5><div class="sub">SARSA collects more reward while learning, even though Q-learning has found the better path. The y-axis is clipped at −100; the first few episodes are much lower while both agents are still falling off the cliff.</div></div>
+<table>
+<tr><th></th><th class="num">Return while learning (episodes 401–500)</th><th class="num">Greedy policy's return</th><th>Why</th></tr>
+<tr><td>Q-learning</td><td class="num" style="color:var(--bad)">−49.26</td><td class="num win">−13 (optimal)</td><td>Learns Q* of the greedy policy and walks the edge. But it's <em>behaving</em> ε-greedily, so a 10% random step sometimes sends it over the cliff (−100).</td></tr>
+<tr><td>SARSA</td><td class="num win">−26.42</td><td class="num">−17</td><td>Its target includes its own exploratory actions, so it learns that cells near the edge are dangerous <em>for an ε-greedy agent</em>, and keeps its distance.</td></tr>
+</table>
+<div class="good"><b class="t">The off-policy trade-off in one picture:</b> Q-learning answers "what is optimal if I stop exploring?" SARSA answers "what is best given that I'll keep exploring?" Pick Q-learning when you'll deploy a greedy policy after training (or train in simulation). Prefer SARSA-style on-policy learning when mistakes made <em>during</em> learning are costly (a real robot near stairs). As ε → 0, both converge to the optimal path.</div>
+</section>
+
+<!-- ============================ 5 ============================ -->
+<section id="s5">
+<h2 class="sec"><span class="num">5</span>Convergence Properties</h2>
+<h3 id="s5a">5.1 When is Q-learning guaranteed to converge?</h3>
+<div class="def"><b class="t">Theorem (Watkins &amp; Dayan, 1992)</b>
+Tabular Q-learning converges to Q* <strong>with probability 1</strong> provided:
+<ol style="margin:6px 0 0">
+<li><strong>Every state–action pair is visited infinitely often</strong> (sufficient exploration; any behaviour policy is fine, which is the off-policy part).</li>
+<li><strong>The learning rates satisfy the Robbins–Monro conditions:</strong> Σ<sub>t</sub> α<sub>t</sub> = ∞ (steps are big enough to get anywhere) and Σ<sub>t</sub> α<sub>t</sub>² &lt; ∞ (steps shrink enough to average out the noise).</li>
+<li>Rewards are bounded, and γ &lt; 1 (or all policies eventually terminate, as in episodic GridWorld).</li>
+<li>The table is exact (tabular, finite MDP), with no function approximation.</li>
+</ol></div>
+<table>
+<tr><th>Learning-rate schedule</th><th>Σα = ∞?</th><th>Σα² &lt; ∞?</th><th>Converges to Q*?</th></tr>
+<tr><td>Constant α</td><td class="win">Yes</td><td style="color:var(--bad)">No</td><td>Hovers near Q* with noise ∝ α (fine for non-stationary problems)</td></tr>
+<tr><td>α = 1/N(s,a)</td><td class="win">Yes</td><td class="win">Yes</td><td>Yes, but can be very slow in practice</td></tr>
+<tr><td>α = 1/N(s,a)<sup>0.8</sup> (used here)</td><td class="win">Yes</td><td class="win">Yes (exponent in (0.5, 1])</td><td>Yes, and usually faster than 1/N</td></tr>
+<tr><td>α = 1/N²</td><td style="color:var(--bad)">No</td><td class="win">Yes</td><td>No: steps shrink too fast and learning stops early</td></tr>
+</table>
+
+<h3 id="s5b">5.2 Experiment: constant vs decaying learning rate</h3>
+<p>To isolate the learning rate, the behaviour policy here is fully random, so every pair is visited often (condition 1 holds). 10 seeds, 5,000 episodes, same GridWorld.</p>
+<div class="chart" id="c-conv"><h5>max |Q − Q*| over all state–action pairs (average of 10 seeds)</h5><div class="sub">Only the decaying schedule, which satisfies Robbins–Monro, keeps approaching Q*. Constant step sizes plateau at a noise floor.</div></div>
+<table>
+<tr><th>Learning rate</th><th class="num">Error @ 100</th><th class="num">@ 1,000</th><th class="num">@ 5,000</th><th class="num">Policy matches π* @ 5,000</th></tr>
+<tr><td>α = 0.5 constant</td><td class="num">0.653</td><td class="num">0.487</td><td class="num" style="color:var(--bad)">0.575</td><td class="num">63%</td></tr>
+<tr><td>α = 0.1 constant</td><td class="num">0.472</td><td class="num">0.227</td><td class="num">0.235</td><td class="num">71%</td></tr>
+<tr><td>α = 1/N(s,a)<sup>0.8</sup></td><td class="num win">0.331</td><td class="num win">0.079</td><td class="num win">0.039</td><td class="num win">92%</td></tr>
+</table>
+<p>With α = 0.5 the error is <em>higher</em> at 5,000 than at 1,000 episodes: each update jumps halfway to a noisy one-sample target, so the estimates keep wobbling (stochastic slips make targets random). "Policy match" is a strict metric here, since some actions differ by only 0.019 in true value.</p>
+
+<h3 id="s5c">5.3 Maximization bias and Double Q-learning</h3>
+<p>Even when it converges, Q-learning has a systematic flaw while learning: <strong>max of noisy estimates is biased upward</strong>. E[max<sub>a</sub> Q̂(s,a)] ≥ max<sub>a</sub> E[Q̂(s,a)]. If all true values are −0.1 but estimates are noisy, the max will usually be positive.</p>
+<p>Sutton &amp; Barto's Example 6.7: from A, Right ends with 0; Left goes to B, where 10 actions each give N(−0.1, 1). Left is worse on average, so the optimal agent picks it only through ε-exploration (5%). <strong>Double Q-learning</strong> (van Hasselt, 2010) keeps two tables: one selects the best action and the other evaluates it, which removes the upward bias.</p>
+<pre><code class="py">"""Maximization bias (Sutton &amp; Barto, Example 6.7) and the Double Q-learning fix.
+State A: action RIGHT -&gt; terminal, reward 0. Action LEFT -&gt; state B, reward 0.
+State B: 10 actions, each -&gt; terminal with reward ~ N(-0.1, 1).  So LEFT is worse on average (-0.1 &lt; 0).
+Optimal behaviour: choose LEFT only epsilon/2 = 5% of the time (exploration only)."""
+import json, numpy as np
+EPISODES, RUNS, ALPHA, EPS, NB = 300, 2000, 0.1, 0.1, 10
+
+def run(double, seed):
+    rng = np.random.default_rng(seed)
+    QA1, QA2 = np.zeros(2), np.zeros(2); QB1, QB2 = np.zeros(NB), np.zeros(NB)   # A: 0=LEFT, 1=RIGHT
+    left = np.zeros(EPISODES)
+    for ep in range(EPISODES):
+        qa = QA1 + QA2 if double else QA1
+        a = int(rng.integers(2)) if rng.random() &lt; EPS else int(rng.choice(np.flatnonzero(qa == qa.max())))
+        left[ep] = a == 0
+        if a == 1:                                                       # RIGHT: terminal, r = 0
+            if double and rng.random() &lt; 0.5: QA2[1] += ALPHA * (0 - QA2[1])
+            else: QA1[1] += ALPHA * (0 - QA1[1])
+            continue
+        # LEFT -&gt; B (r = 0). Update Q(A,LEFT) toward max over B's actions
+        if not double:
+            QA1[0] += ALPHA * (0 + QB1.max() - QA1[0])
+        elif rng.random() &lt; 0.5:                                         # Double Q: select with one table, evaluate with the other
+            QA1[0] += ALPHA * (0 + QB2[QB1.argmax()] - QA1[0])
+        else:
+            QA2[0] += ALPHA * (0 + QB1[QB2.argmax()] - QA2[0])
+        qb = QB1 + QB2 if double else QB1
+        b = int(rng.integers(NB)) if rng.random() &lt; EPS else int(rng.choice(np.flatnonzero(qb == qb.max())))
+        r = rng.normal(-0.1, 1.0)
+        if double and rng.random() &lt; 0.5: QB2[b] += ALPHA * (r - QB2[b])
+        else: QB1[b] += ALPHA * (r - QB1[b])
+    return left
+
+out = {}
+for name, d in [("Q-learning", False), ("Double Q-learning", True)]:
+    L = np.mean([run(d, k) for k in range(RUNS)], axis=0) * 100
+    out[name] = np.round(L, 2).tolist()
+    print(f"{name:&lt;18} % LEFT (the bad action) at episodes 1-10: {L[:10].mean():5.1f}%   "
+          f"ep 50: {L[45:55].mean():5.1f}%   ep 291-300: {L[-10:].mean():5.1f}%   (optimal = 5%)")
+json.dump(out, open("maxbias.json", "w"))</code></pre>
+<pre class="output">Q-learning         % LEFT (the bad action) at episodes 1-10:  69.1%   ep 50:  81.5%   ep 291-300:  12.2%   (optimal = 5%)
+Double Q-learning  % LEFT (the bad action) at episodes 1-10:  49.2%   ep 50:  14.6%   ep 291-300:   6.5%   (optimal = 5%)</pre>
+<div class="chart" id="c-bias"><h5>% of episodes choosing the bad action LEFT (average of 2,000 runs)</h5><div class="sub">Q-learning is fooled by the noisy max into preferring LEFT for many episodes. Double Q-learning quickly approaches the optimal 5%.</div></div>
+<p>Q-learning's preference for the bad action peaked at <strong>94.9%</strong> (episode 16), was still <strong>81.5%</strong> around episode 50, and was still at 12.2% after 300 episodes. Double Q-learning was at 14.6% by episode 50 and 6.5% by the end. The same bias, amplified by neural networks, is why <strong>Double DQN</strong> exists.</p>
+
+<h3 id="s5d">5.4 Beyond tabular: when guarantees break</h3>
+<div class="danger"><b class="t">The deadly triad (Sutton &amp; Barto):</b> combining (1) <strong>function approximation</strong> (a neural net instead of a table), (2) <strong>bootstrapping</strong> (TD targets) and (3) <strong>off-policy</strong> training can make value estimates <em>diverge</em>. Q-learning with a neural network has all three. DQN stabilises it with an experience-replay buffer, a slowly-updated target network, and gradient clipping, but convergence is no longer guaranteed, only usually achieved.</div>
+<table>
+<tr><th>Property</th><th>Tabular Q-learning</th><th>Deep Q-learning (DQN)</th></tr>
+<tr><td>Convergence to Q*</td><td>Guaranteed (under the conditions above)</td><td>Not guaranteed</td></tr>
+<tr><td>State space</td><td>Small, discrete</td><td>Huge or continuous (pixels)</td></tr>
+<tr><td>Generalisation</td><td>None: each cell learned separately</td><td>Similar states share knowledge</td></tr>
+<tr><td>Action space</td><td>Discrete</td><td>Discrete (continuous actions need DDPG/SAC)</td></tr>
+</table>
+</section>
+
+<!-- ============================ 6 ============================ -->
+<section id="s6">
+<h2 class="sec"><span class="num">6</span>Interview Questions &amp; Answers</h2>
+<p style="color:var(--muted)">Click to expand. <span class="lvl l1">Basic</span><span class="lvl l2">Intermediate</span><span class="lvl l3">Advanced</span></p>
+<details class="qa"><summary>What is model-free RL and why do we need it? <span class="lvl l1">Basic</span></summary><div class="ans">Learning values or policies directly from sampled (s, a, r, s′) experience without knowing P and R. It's needed because real models are unknown, too large to store, or only available as a simulator that can sample but not enumerate probabilities.</div></details>
+<details class="qa"><summary>Write the TD(0) update and name its parts. <span class="lvl l1">Basic</span></summary><div class="ans">V(s) ← V(s) + α[r + γV(s′) − V(s)]. The TD target is r + γV(s′), the TD error is δ = target − V(s), and α is the learning rate.</div></details>
+<details class="qa"><summary>What is bootstrapping? <span class="lvl l1">Basic</span></summary><div class="ans">Updating an estimate using other current estimates, e.g. V(s′) in the TD target, instead of waiting for the full actual return. DP and TD bootstrap; MC doesn't.</div></details>
+<details class="qa"><summary>Compare TD and Monte Carlo. <span class="lvl l2">Intermediate</span></summary><div class="ans">MC uses the full return: unbiased, high variance, updates only at episode end, episodic tasks only. TD uses r + γV(s′): biased by current estimates, lower variance, updates every step, works for continuing tasks, and usually learns faster. In our random walk, TD's error at 50 episodes was 0.049 vs 0.104 for MC.</div></details>
+<details class="qa"><summary>Why does TD have lower variance but higher bias than MC? <span class="lvl l2">Intermediate</span></summary><div class="ans">The TD target depends on one random transition (lower variance) but includes the estimate V(s′), which may be wrong (bias). The MC return depends on many random transitions and rewards (high variance) but equals the true value in expectation (unbiased).</div></details>
+<details class="qa"><summary>In the first random-walk episode, why did only V(E) change? <span class="lvl l2">Intermediate</span></summary><div class="ans">All values started at 0.5 and intermediate rewards were 0, so each target 0 + V(next) = 0.5 equalled the current estimate (δ=0). Only the final transition to the +1 exit gave δ = +0.5. TD propagates information backwards one step per visit.</div></details>
+<details class="qa"><summary>Write the Q-learning update. <span class="lvl l1">Basic</span></summary><div class="ans">Q(s,a) ← Q(s,a) + α[r + γ max<sub>a′</sub> Q(s′,a′) − Q(s,a)]; for terminal s′ the target is just r.</div></details>
+<details class="qa"><summary>Compute one update: Q=0.5, r=−0.04, Q(s′,·)=[0.9,0.7,0.2,0.6], α=0.1, γ=1. <span class="lvl l1">Basic</span></summary><div class="ans">target = −0.04 + 0.9 = 0.86; δ = 0.36; new Q = 0.5 + 0.036 = 0.536.</div></details>
+<details class="qa"><summary>Why is Q-learning off-policy? <span class="lvl l1">Basic</span></summary><div class="ans">Its target uses max<sub>a′</sub> Q(s′,a′), the greedy (target) policy's choice, regardless of the action the ε-greedy behaviour policy actually takes next. It learns Q* while behaving exploratorily.</div></details>
+<details class="qa"><summary>Why doesn't Q-learning need importance sampling? <span class="lvl l3">Advanced</span></summary><div class="ans">The one-step target only depends on (s,a), which is given, and on r and s′, which come from the environment. The next action isn't sampled from μ but maximised over. Nothing in the target depends on the behaviour policy's probabilities, so no π/μ correction is needed.</div></details>
+<details class="qa"><summary>SARSA vs Q-learning? <span class="lvl l2">Intermediate</span></summary><div class="ans">SARSA (on-policy) uses Q(s′,a′) for the action actually taken and learns the value of the ε-greedy policy it follows. Q-learning (off-policy) uses max Q(s′,·) and learns Q*. On Cliff Walking SARSA takes a safe 17-step path and scores −26.4 while learning; Q-learning learns the optimal 13-step edge path but scores −49.3 while learning, because exploratory steps knock it off the cliff.</div></details>
+<details class="qa"><summary>When would you prefer SARSA over Q-learning? <span class="lvl l2">Intermediate</span></summary><div class="ans">When the agent must perform well during learning and exploration mistakes are costly (physical robots, live systems). SARSA accounts for its own exploration and learns a safer policy.</div></details>
+<details class="qa"><summary>Can Q-learning learn the optimal policy from random behaviour? <span class="lvl l2">Intermediate</span></summary><div class="ans">Yes, if every (s,a) is visited enough. In our GridWorld, 20,000 fully random episodes (average return −1.55) produced a greedy policy matching π* in 9/9 states, with max|Q−Q*| = 0.010.</div></details>
+<details class="qa"><summary>State the convergence conditions for tabular Q-learning. <span class="lvl l2">Intermediate</span></summary><div class="ans">All (s,a) visited infinitely often; Σα = ∞ and Σα² &lt; ∞ (Robbins–Monro); bounded rewards; γ&lt;1 or proper episodic termination; finite tabular MDP. Then Q → Q* with probability 1 (Watkins &amp; Dayan 1992).</div></details>
+<details class="qa"><summary>Does Q-learning converge with a constant learning rate? <span class="lvl l2">Intermediate</span></summary><div class="ans">Not exactly: Σα² = ∞, so it fluctuates around Q* with noise proportional to α. In our runs α=0.1 plateaued at an error of ≈0.235 and α=0.5 at ≈0.575, while 1/N<sup>0.8</sup> reached 0.039. Constant α is still useful for non-stationary environments.</div></details>
+<details class="qa"><summary>Why does exploration matter for convergence? Give an example. <span class="lvl l2">Intermediate</span></summary><div class="ans">Unvisited or rarely visited pairs keep wrong values. With ε=0.1, at GridWorld (2,2) the true best action (Left, 0.651) was under-estimated (0.595) because Up (0.633) looked better, so Left was rarely tried, giving the wrong action there.</div></details>
+<details class="qa"><summary>What is maximization bias? <span class="lvl l3">Advanced</span></summary><div class="ans">Using max over noisy estimates both to select and to evaluate actions overestimates values: E[max Q̂] ≥ max E[Q̂]. In Example 6.7 Q-learning chose the worse action up to 94.9% of the time (episode 16), and still ~81% around episode 50.</div></details>
+<details class="qa"><summary>How does Double Q-learning fix it? <span class="lvl l3">Advanced</span></summary><div class="ans">It keeps two independent estimates, Q1 and Q2. One selects the argmax and the other evaluates it: target = r + γ Q2(s′, argmax<sub>a</sub> Q1(s′,a)), with roles swapped randomly. Errors are independent, so the bias cancels. It reached 6.5% (optimal 5%) vs 12.2% for Q-learning after 300 episodes.</div></details>
+<details class="qa"><summary>What is the deadly triad? <span class="lvl l3">Advanced</span></summary><div class="ans">Function approximation + bootstrapping + off-policy training, which together can cause divergence. Deep Q-learning has all three; DQN mitigates it with experience replay, target networks and clipping, but loses convergence guarantees.</div></details>
+<details class="qa"><summary>What is the TD error used for beyond updates? <span class="lvl l3">Advanced</span></summary><div class="ans">Prioritised experience replay (sample transitions with large |δ| more), advantage estimates in actor-critic methods, anomaly detection, and as a model of dopamine reward-prediction-error signals in neuroscience.</div></details>
+<details class="qa"><summary>What are optimistic initial values? <span class="lvl l2">Intermediate</span></summary><div class="ans">Initialising Q above any achievable return. Every tried action then disappoints, so the agent naturally tries the others: built-in exploration, useful in deterministic environments.</div></details>
+<details class="qa"><summary>Common bugs when implementing Q-learning? <span class="lvl l2">Intermediate</span></summary><div class="ans">Bootstrapping from terminal states (target should be just r), confusing truncated with terminated, argmax always breaking ties toward action 0, no exploration, a learning rate too large, not resetting the environment, and evaluating with an ε-greedy instead of a greedy policy.</div></details>
+<details class="qa"><summary>How would you verify a Q-learning implementation? <span class="lvl l3">Advanced</span></summary><div class="ans">Use an environment with a known answer: compare to Q* from value iteration (we got V(start) 0.7442 vs 0.7453), reproduce textbook results (Cliff Walking: −13 vs −17 paths, ~−25 vs ~−50 online returns), check that random behaviour converges to Q* (off-policy property), check that the TD error shrinks with decaying α, and run fixed-seed regression tests.</div></details>
+<details class="qa"><summary>What are Q-learning's limitations? <span class="lvl l2">Intermediate</span></summary><div class="ans">A tabular Q-table doesn't scale or generalise; it needs discrete actions (the max over actions); it suffers maximization bias; it's sample-inefficient (one-step backups); and convergence guarantees are lost with function approximation.</div></details>
+</section>
+
+<!-- ============================ 7 ============================ -->
+<section id="s7">
+<h2 class="sec"><span class="num">7</span>Cheat Sheet</h2>
+<div class="grid">
+<div class="card"><h5>Model-free</h5><p>Learn from samples (s,a,r,s′). No P or R. Replace expectations with averages.</p></div>
+<div class="card"><h5>TD(0)</h5><p>V(s) ← V(s) + α[r + γV(s′) − V(s)]<br>δ = TD error. Bootstraps from V(s′).</p></div>
+<div class="card"><h5>MC vs TD</h5><p>MC: full return, unbiased, high variance, episode end. TD: one step, biased, low variance, every step.</p></div>
+<div class="card"><h5>Q-learning</h5><p>Q(s,a) ← Q(s,a) + α[r + γ max<sub>a′</sub>Q(s′,a′) − Q(s,a)]<br>Terminal: target = r</p></div>
+<div class="card"><h5>Off-policy</h5><p>Behaviour μ = ε-greedy; target π = greedy (the max). Can learn from any data.</p></div>
+<div class="card"><h5>SARSA</h5><p>target = r + γQ(s′,a′) with the actual a′. On-policy and safer while learning.</p></div>
+<div class="card"><h5>Convergence</h5><p>All (s,a) infinitely often + Σα=∞, Σα²&lt;∞ + tabular. Constant α leaves a noise floor.</p></div>
+<div class="card"><h5>Pitfalls</h5><p>Maximization bias → Double Q. Deadly triad with neural nets → DQN tricks.</p></div>
+</div>
+</section>
+
+<footer>Session 8 · Q-Learning · M.Tech Data Science &amp; AI study guide · Code verified with NumPy and Gymnasium 1.4.0.</footer>
+</main>
+
+<script>
+const DATA = {"td":{"TD \u03b1=0.05":[0.2288,0.2221,0.2156,0.2093,0.2032,0.1973,0.1914,0.1857,0.1801,0.1748,0.1697,0.1645,0.1595,0.1546,0.1498,0.1453,0.1408,0.1367,0.1324,0.1284,0.1245,0.1205,0.1168,0.113,0.1099,0.1066,0.1031,0.1,0.0965,0.0938,0.0908,0.0877,0.0853,0.0834,0.081,0.0789,0.0763,0.0739,0.0716,0.0696,0.0676,0.0657,0.0643,0.0625,0.0607,0.0585,0.0573,0.0556,0.0545,0.0532,0.0522,0.051,0.0504,0.0504,0.049,0.0478,0.0468,0.046,0.0452,0.0441,0.0429,0.0416,0.041,0.0402,0.0401,0.0395,0.0393,0.0394,0.0387,0.0385,0.0391,0.0387,0.038,0.0381,0.0373,0.0371,0.036,0.0364,0.0366,0.0369,0.0363,0.0366,0.0364,0.0363,0.0373,0.0375,0.0367,0.0369,0.0367,0.0367,0.0371,0.0371,0.037,0.0362,0.0356,0.0356,0.0354,0.0353,0.0359,0.0357],"TD \u03b1=0.1":[0.2222,0.2095,0.1974,0.1862,0.1753,0.1654,0.1553,0.1463,0.1371,0.1291,0.1219,0.1145,0.1072,0.1007,0.0946,0.0895,0.0843,0.0805,0.0757,0.0722,0.0688,0.0648,0.062,0.0583,0.0574,0.0555,0.0528,0.051,0.0496,0.0499,0.0482,0.0459,0.0461,0.0462,0.0454,0.0465,0.0453,0.0446,0.0443,0.0457,0.0467,0.0473,0.0472,0.0478,0.0492,0.0473,0.0483,0.0471,0.0478,0.0493,0.049,0.0497,0.0516,0.053,0.0527,0.0526,0.0541,0.0539,0.0537,0.0518,0.0522,0.0519,0.0525,0.0527,0.0544,0.0538,0.0553,0.0569,0.0566,0.0572,0.0594,0.0591,0.0584,0.0585,0.0576,0.0575,0.0564,0.0571,0.0575,0.0578,0.0572,0.0579,0.0574,0.0574,0.0591,0.0591,0.0581,0.058,0.0582,0.0582,0.0591,0.0584,0.0591,0.0572,0.0566,0.0558,0.0565,0.0558,0.057,0.0567],"TD \u03b1=0.15":[0.2161,0.1979,0.181,0.1659,0.1513,0.1389,0.1262,0.1157,0.1051,0.0966,0.0895,0.0824,0.0753,0.0704,0.0661,0.0638,0.0613,0.0605,0.0581,0.0592,0.0586,0.0565,0.0569,0.0546,0.0569,0.0583,0.0576,0.0586,0.0606,0.0624,0.0622,0.0597,0.0606,0.0605,0.0589,0.0616,0.0603,0.0599,0.0595,0.0624,0.0641,0.0658,0.0643,0.0654,0.0675,0.0646,0.066,0.0646,0.0647,0.0664,0.0656,0.0665,0.0691,0.07,0.0699,0.0696,0.0717,0.0716,0.071,0.0675,0.0685,0.0684,0.0691,0.0699,0.0721,0.0705,0.0729,0.0749,0.0737,0.074,0.0771,0.0763,0.0751,0.0752,0.0739,0.0736,0.0725,0.0732,0.0732,0.0736,0.0727,0.0737,0.073,0.0732,0.075,0.0741,0.0732,0.0725,0.0729,0.073,0.0747,0.073,0.0742,0.0713,0.0704,0.0695,0.071,0.0703,0.0718,0.0716],"MC \u03b1=0.01":[0.2336,0.2313,0.229,0.2268,0.225,0.223,0.2203,0.2184,0.216,0.2139,0.2119,0.2094,0.2073,0.205,0.2034,0.2018,0.2005,0.1988,0.1964,0.1943,0.1915,0.1893,0.1873,0.1853,0.1839,0.1816,0.1799,0.1784,0.1766,0.1745,0.1721,0.1704,0.1686,0.1672,0.166,0.1645,0.1618,0.1603,0.1589,0.1577,0.1564,0.1553,0.1533,0.1522,0.151,0.1495,0.1483,0.147,0.1455,0.1437,0.1422,0.1409,0.1399,0.1397,0.1384,0.1362,0.1344,0.1331,0.1321,0.1299,0.1287,0.1274,0.1266,0.126,0.1247,0.1238,0.1228,0.1213,0.1204,0.1199,0.1186,0.1181,0.1167,0.1164,0.1154,0.1141,0.1125,0.1121,0.1106,0.1111,0.1105,0.1103,0.1094,0.109,0.1084,0.1079,0.1061,0.1047,0.1035,0.1027,0.1024,0.1012,0.1,0.0991,0.0969,0.0963,0.0961,0.0955,0.0948,0.0946],"MC \u03b1=0.02":[0.2322,0.2285,0.2245,0.2213,0.2185,0.2154,0.2106,0.2077,0.2033,0.2,0.197,0.1927,0.1891,0.1855,0.1831,0.1807,0.1792,0.177,0.1729,0.1699,0.1657,0.1618,0.1591,0.1561,0.155,0.1518,0.1497,0.1478,0.1452,0.1425,0.1386,0.1356,0.1339,0.1329,0.1316,0.1303,0.1252,0.1237,0.1223,0.1214,0.1199,0.1193,0.1165,0.1161,0.1153,0.1129,0.1128,0.1117,0.1104,0.108,0.1055,0.1045,0.1051,0.1065,0.1064,0.1029,0.101,0.0999,0.0985,0.0948,0.0934,0.092,0.0917,0.0919,0.0912,0.0903,0.0905,0.0896,0.0897,0.0908,0.0914,0.0914,0.0892,0.0897,0.0888,0.0879,0.0854,0.0857,0.0843,0.0871,0.0871,0.0874,0.0875,0.0884,0.0884,0.0877,0.0849,0.0832,0.0821,0.0819,0.0838,0.0815,0.0795,0.0788,0.0729,0.0729,0.0749,0.0755,0.0765,0.0777],"MC \u03b1=0.04":[0.2307,0.2262,0.2204,0.217,0.213,0.2093,0.2009,0.1971,0.1897,0.1853,0.182,0.1752,0.1703,0.1659,0.1626,0.1591,0.1587,0.1569,0.1509,0.1478,0.1438,0.1376,0.1351,0.1326,0.1338,0.1317,0.1303,0.1282,0.1244,0.1232,0.1174,0.1145,0.1149,0.1169,0.1162,0.1157,0.1073,0.1079,0.1069,0.1077,0.1076,0.1084,0.1062,0.1082,0.1087,0.1048,0.108,0.1077,0.1066,0.1036,0.1002,0.1007,0.1058,0.1104,0.1136,0.1068,0.1042,0.1048,0.101,0.0954,0.0941,0.0917,0.0932,0.0958,0.0985,0.0992,0.1029,0.1033,0.1053,0.1078,0.1118,0.1113,0.1083,0.1094,0.1093,0.1093,0.1058,0.1056,0.1062,0.1097,0.11,0.1095,0.1105,0.1116,0.1114,0.1099,0.1029,0.1011,0.1028,0.1038,0.1085,0.1027,0.1,0.1,0.09,0.0922,0.0969,0.1009,0.1024,0.1055]},"conv":{"\u03b1 = 0.5 (constant)":{"err":[0.9531,0.6098,0.796,0.6348,0.6763,0.61,0.6383,0.5731,0.7118,0.6293,0.5354,0.6394,0.7536,0.7071,0.6285,0.6098,0.6084,0.6157,0.6046,0.6611,0.5817,0.5967,0.5729,0.5783,0.5958,0.8545,0.5998,0.6246,0.4973,0.6119,0.5512,0.6643,0.5108,0.5986,0.6161,0.5919,0.631,0.5587,0.5344,0.595,0.4774,0.5736,0.6305,0.5702,0.5687,0.596,0.5784,0.7574,0.6439,0.5892,0.5748,0.7677,0.6493,0.5623,0.5113,0.7391,0.5589,0.6001,0.5781,0.5102,0.6483,0.719,0.5811,0.6246,0.6321,0.6915,0.661,0.534,0.5484,0.6247,0.4643,0.4919,0.5936,0.5446,0.573,0.6163,0.6948,0.6058,0.6082,0.5718,0.5978,0.6459,0.6129,0.6359,0.7406,0.5059,0.6598,0.5712,0.5962,0.5643,0.6376,0.824,0.5243,0.6523,0.6659,0.6215,0.7781,0.4879,0.6193,0.5286,0.5004,0.4861,0.5411,0.5538,0.5678,0.5789,0.6386,0.5209,0.6094,0.5552,0.4805,0.7648,0.7339,0.6045,0.5095,0.6051,0.595,0.668,0.5597,0.5692,0.6292,0.6657,0.6098,0.6425,0.6507,0.6399,0.6437,0.6018,0.712,0.5625,0.5604,0.6427,0.7377,0.606,0.5346,0.6123,0.5821,0.5221,0.6349,0.5356,0.5355,0.556,0.5869,0.5282,0.4596,0.4852,0.5352,0.6492,0.6975,0.6786,0.5002,0.7136,0.533,0.6612,0.8139,0.7126,0.5829,0.604,0.5506,0.6483,0.5432,0.538,0.5853,0.6861,0.6019,0.5846,0.6403,0.6223,0.6147,0.5777,0.5426,0.4867,0.751,0.6141,0.639,0.5657,0.6188,0.6287,0.5661,0.5806,0.6679,0.4867,0.6596,0.6652,0.6018,0.6028,0.6063,0.6549,0.7306,0.5671,0.6763,0.6686,0.6442,0.5564,0.7245,0.6523,0.6183,0.6507,0.5938,0.7569],"agree":[27.8,70.0,70.0,65.6,68.9,62.2,65.6,64.4,65.6,64.4,63.3,61.1,67.8,64.4,67.8,65.6,66.7,71.1,64.4,68.9,62.2,63.3,65.6,72.2,68.9,67.8,66.7,67.8,56.7,72.2,65.6,63.3,65.6,65.6,63.3,63.3,66.7,70.0,73.3,61.1,58.9,58.9,70.0,60.0,62.2,66.7,68.9,67.8,67.8,65.6,65.6,67.8,65.6,67.8,67.8,58.9,62.2,70.0,65.6,65.6,71.1,63.3,68.9,62.2,63.3,71.1,62.2,62.2,67.8,62.2,63.3,70.0,67.8,68.9,67.8,67.8,70.0,65.6,61.1,63.3,64.4,66.7,70.0,64.4,61.1,73.3,63.3,60.0,66.7,57.8,66.7,63.3,60.0,64.4,65.6,71.1,64.4,68.9,65.6,68.9,67.8,68.9,68.9,62.2,72.2,64.4,70.0,72.2,61.1,64.4,65.6,67.8,65.6,66.7,67.8,71.1,62.2,63.3,65.6,63.3,65.6,71.1,60.0,70.0,57.8,70.0,63.3,63.3,62.2,70.0,58.9,67.8,71.1,67.8,66.7,65.6,67.8,61.1,63.3,68.9,64.4,66.7,62.2,65.6,65.6,63.3,68.9,64.4,66.7,66.7,66.7,68.9,64.4,64.4,63.3,63.3,70.0,64.4,60.0,68.9,62.2,64.4,67.8,61.1,68.9,62.2,64.4,71.1,61.1,68.9,67.8,63.3,54.4,60.0,62.2,70.0,61.1,66.7,72.2,68.9,68.9,60.0,66.7,61.1,68.9,65.6,64.4,62.2,70.0,66.7,68.9,72.2,71.1,65.6,66.7,53.3,65.6,61.1,65.6,62.2]},"\u03b1 = 0.1 (constant)":{"err":[0.9509,0.8505,0.7419,0.5981,0.4667,0.3972,0.3285,0.2802,0.2553,0.2458,0.233,0.2195,0.2605,0.2324,0.2055,0.2353,0.1967,0.2203,0.2281,0.223,0.1904,0.239,0.2476,0.2092,0.2377,0.2324,0.2369,0.266,0.2539,0.219,0.2152,0.2559,0.2633,0.2379,0.2819,0.2512,0.2955,0.2551,0.2262,0.227,0.2288,0.2519,0.2497,0.2216,0.2145,0.2215,0.23,0.2235,0.24,0.2368,0.2426,0.2651,0.2818,0.2427,0.2347,0.2625,0.2581,0.2768,0.2725,0.2515,0.2708,0.308,0.215,0.2392,0.2168,0.2351,0.2604,0.2355,0.2492,0.2557,0.2203,0.2352,0.2529,0.242,0.2115,0.2255,0.2553,0.2372,0.2787,0.2451,0.2451,0.265,0.236,0.2188,0.2439,0.2197,0.2283,0.2274,0.1971,0.1903,0.1866,0.2846,0.2203,0.2313,0.2249,0.1976,0.2618,0.2097,0.248,0.2184,0.2586,0.2635,0.2326,0.2307,0.265,0.2421,0.2413,0.234,0.227,0.2284,0.2242,0.2453,0.2326,0.2145,0.2084,0.2357,0.2392,0.2472,0.2166,0.208,0.2359,0.2616,0.2448,0.2768,0.2239,0.2532,0.2449,0.2408,0.2509,0.2501,0.2242,0.2475,0.2081,0.2229,0.2476,0.2555,0.2871,0.28,0.2598,0.2391,0.2465,0.1906,0.2135,0.2312,0.2295,0.2229,0.2161,0.2303,0.2534,0.2716,0.2465,0.2468,0.2496,0.2674,0.3229,0.263,0.2649,0.3063,0.2609,0.2356,0.2588,0.23,0.2434,0.2088,0.208,0.2176,0.2371,0.2168,0.2708,0.2146,0.2643,0.2288,0.2143,0.2381,0.2375,0.2168,0.2444,0.2667,0.3019,0.2792,0.2373,0.2473,0.2345,0.2436,0.2386,0.2651,0.2277,0.2554,0.2518,0.2181,0.2291,0.2117,0.2155,0.2342,0.2755,0.248,0.2546,0.2259,0.2214,0.2703],"agree":[27.8,61.1,70.0,77.8,85.6,85.6,92.2,87.8,86.7,88.9,82.2,80.0,81.1,81.1,82.2,80.0,77.8,81.1,82.2,80.0,77.8,74.4,80.0,77.8,73.3,73.3,72.2,74.4,74.4,76.7,76.7,77.8,78.9,73.3,70.0,72.2,78.9,71.1,74.4,72.2,74.4,80.0,80.0,76.7,77.8,74.4,76.7,74.4,72.2,77.8,75.6,72.2,73.3,73.3,78.9,74.4,72.2,74.4,76.7,66.7,71.1,73.3,83.3,74.4,75.6,74.4,68.9,72.2,75.6,72.2,72.2,74.4,80.0,73.3,70.0,76.7,77.8,77.8,74.4,75.6,76.7,75.6,76.7,70.0,72.2,75.6,76.7,76.7,80.0,76.7,76.7,76.7,78.9,75.6,75.6,82.2,75.6,72.2,77.8,72.2,74.4,71.1,76.7,76.7,78.9,74.4,80.0,74.4,71.1,72.2,66.7,73.3,74.4,78.9,77.8,83.3,76.7,73.3,75.6,75.6,72.2,76.7,75.6,74.4,73.3,75.6,75.6,76.7,74.4,76.7,75.6,72.2,72.2,75.6,70.0,76.7,77.8,78.9,73.3,74.4,71.1,83.3,78.9,78.9,75.6,76.7,73.3,76.7,76.7,75.6,80.0,76.7,78.9,68.9,68.9,70.0,74.4,73.3,74.4,76.7,75.6,73.3,76.7,76.7,73.3,75.6,77.8,81.1,74.4,75.6,81.1,73.3,72.2,75.6,72.2,76.7,75.6,80.0,76.7,76.7,75.6,71.1,73.3,74.4,73.3,74.4,73.3,71.1,76.7,73.3,75.6,80.0,77.8,81.1,78.9,72.2,74.4,70.0,72.2,71.1]},"\u03b1 = 1/N(s,a)^0.8 (decaying)":{"err":[1.0075,0.7225,0.5172,0.4113,0.3313,0.2728,0.2441,0.2083,0.1864,0.1981,0.184,0.1553,0.147,0.1402,0.1371,0.1336,0.1249,0.1196,0.1259,0.1111,0.1081,0.11,0.1069,0.0976,0.0912,0.095,0.0927,0.0915,0.0943,0.0924,0.0932,0.0961,0.0963,0.0909,0.089,0.0867,0.0816,0.082,0.0804,0.074,0.0792,0.0792,0.0774,0.0755,0.0764,0.067,0.0698,0.0662,0.0664,0.0618,0.0597,0.0621,0.0648,0.0627,0.067,0.0681,0.0713,0.0733,0.0706,0.0649,0.0668,0.0708,0.0723,0.0705,0.0699,0.0696,0.0724,0.0678,0.0735,0.0704,0.0687,0.0677,0.0682,0.0672,0.0642,0.0622,0.063,0.063,0.0598,0.0575,0.0587,0.0604,0.0606,0.0605,0.0631,0.0623,0.0625,0.0622,0.0586,0.0552,0.0557,0.0558,0.0575,0.0587,0.053,0.0545,0.0575,0.0562,0.0564,0.056,0.0563,0.0533,0.0527,0.0547,0.0549,0.0565,0.0548,0.0538,0.0527,0.0524,0.0509,0.0522,0.0524,0.0518,0.0487,0.0466,0.0462,0.0466,0.0448,0.0457,0.0472,0.0498,0.0508,0.0532,0.0544,0.0532,0.0537,0.053,0.0555,0.0538,0.0534,0.0536,0.0543,0.0529,0.0487,0.0494,0.0477,0.049,0.0478,0.0462,0.047,0.0459,0.0459,0.0447,0.0449,0.0448,0.0437,0.0457,0.0446,0.044,0.0434,0.0447,0.045,0.0469,0.0467,0.0478,0.0488,0.0523,0.0517,0.0509,0.0523,0.051,0.0508,0.0509,0.0477,0.0469,0.0489,0.0483,0.0525,0.0523,0.0528,0.049,0.0483,0.0444,0.0456,0.0464,0.0461,0.044,0.0444,0.0417,0.0414,0.0416,0.0413,0.0402,0.0397,0.0398,0.0406,0.0366,0.036,0.0347,0.0369,0.0381,0.0368,0.0377,0.0391,0.0393,0.0412,0.0413,0.0418,0.0407],"agree":[27.8,63.3,68.9,65.6,66.7,65.6,67.8,67.8,73.3,73.3,73.3,75.6,74.4,74.4,74.4,75.6,74.4,77.8,77.8,76.7,81.1,78.9,78.9,81.1,81.1,80.0,80.0,80.0,78.9,81.1,81.1,81.1,84.4,82.2,82.2,83.3,83.3,82.2,83.3,85.6,85.6,85.6,85.6,86.7,83.3,86.7,86.7,86.7,84.4,84.4,87.8,84.4,83.3,82.2,84.4,84.4,84.4,87.8,87.8,88.9,86.7,88.9,87.8,84.4,84.4,85.6,85.6,86.7,86.7,86.7,85.6,87.8,86.7,87.8,86.7,87.8,86.7,85.6,85.6,85.6,87.8,88.9,88.9,87.8,87.8,86.7,88.9,87.8,86.7,87.8,87.8,88.9,88.9,86.7,87.8,88.9,87.8,87.8,90.0,90.0,90.0,90.0,90.0,90.0,88.9,90.0,88.9,92.2,90.0,90.0,90.0,90.0,90.0,91.1,91.1,91.1,91.1,91.1,92.2,93.3,92.2,91.1,92.2,91.1,90.0,91.1,91.1,91.1,90.0,91.1,90.0,90.0,92.2,91.1,87.8,91.1,90.0,87.8,90.0,91.1,91.1,91.1,91.1,92.2,91.1,91.1,91.1,91.1,91.1,92.2,91.1,92.2,93.3,93.3,93.3,93.3,93.3,93.3,92.2,93.3,92.2,93.3,92.2,91.1,92.2,93.3,91.1,91.1,90.0,90.0,93.3,92.2,91.1,92.2,91.1,91.1,90.0,93.3,93.3,94.4,93.3,94.4,93.3,92.2,93.3,91.1,91.1,92.2,92.2,92.2,92.2,93.3,93.3,94.4,95.6,93.3,93.3,93.3,91.1,91.1]}},"cliff":{"SARSA":{"curve":[-1725.34,-393.2,-238.96,-113.24,-163.56,-142.26,-144.42,-110.96,-102.94,-105.36,-112.82,-80.14,-85.52,-87.0,-73.48,-78.86,-69.16,-64.66,-57.02,-71.9,-63.22,-67.5,-61.5,-68.24,-56.86,-65.8,-58.22,-49.92,-53.72,-53.0,-45.02,-39.72,-48.54,-44.2,-47.78,-47.58,-47.06,-47.02,-42.0,-43.0,-33.72,-47.58,-34.02,-55.62,-48.68,-39.5,-42.94,-47.82,-53.1,-33.46,-51.46,-35.0,-59.66,-44.8,-40.0,-28.54,-42.14,-38.76,-28.9,-37.82,-28.76,-53.86,-40.98,-39.48,-27.88,-32.82,-32.58,-34.72,-28.9,-30.52,-30.18,-32.92,-26.16,-35.04,-38.02,-33.42,-31.46,-31.48,-31.94,-33.26,-33.94,-29.3,-28.2,-27.92,-21.52,-26.82,-28.36,-29.56,-26.68,-34.86,-38.48,-39.5,-27.84,-31.38,-39.28,-29.42,-27.72,-37.78,-27.02,-32.5,-30.06,-31.04,-25.54,-29.34,-23.5,-22.78,-25.76,-26.68,-26.4,-32.48,-30.72,-32.38,-29.34,-30.38,-28.52,-26.08,-36.14,-34.46,-33.14,-32.36,-34.0,-29.1,-30.9,-31.94,-30.56,-28.66,-30.62,-24.66,-37.26,-34.28,-35.74,-30.36,-28.1,-25.36,-32.56,-33.24,-27.5,-34.0,-21.82,-27.94,-27.24,-26.52,-28.6,-29.8,-29.68,-31.62,-29.0,-25.96,-32.86,-30.16,-23.6,-25.68,-25.56,-33.84,-20.5,-45.58,-20.58,-31.04,-27.06,-29.2,-26.22,-30.48,-22.26,-21.76,-24.92,-30.56,-23.26,-27.5,-22.6,-26.58,-24.9,-24.22,-25.42,-21.58,-26.12,-30.9,-30.44,-25.34,-26.04,-35.62,-23.3,-24.46,-29.3,-27.2,-29.74,-26.62,-26.14,-34.08,-27.22,-24.18,-27.02,-21.74,-25.04,-20.68,-26.22,-28.2,-31.6,-24.4,-24.16,-27.78,-35.58,-27.26,-27.28,-33.7,-50.34,-49.58,-32.68,-27.84,-31.7,-27.54,-27.3,-29.66,-22.92,-28.62,-23.24,-28.94,-26.2,-24.52,-30.24,-28.82,-32.78,-27.56,-28.24,-25.4,-32.54,-36.78,-24.46,-32.2,-41.36,-24.58,-30.58,-30.2,-31.92,-24.74,-25.72,-31.28,-23.22,-20.68,-30.58,-28.14,-30.04,-35.66,-33.66,-27.98,-22.0,-42.72,-26.66,-24.86,-27.18,-29.56,-24.4,-36.18,-24.0,-26.14,-28.26,-27.4,-31.22,-59.16,-41.16,-30.54,-34.52,-35.4,-37.86,-34.94,-25.72,-25.46,-23.56,-26.08,-27.5,-29.64,-22.9,-28.62,-31.24,-37.56,-28.98,-26.6,-46.98,-34.58,-26.64,-22.12,-29.28,-32.32,-22.14,-31.34,-27.8,-31.06,-32.92,-35.32,-28.86,-41.26,-27.14,-24.8,-23.8,-26.94,-25.04,-26.88,-26.48,-26.62,-26.0,-30.44,-27.24,-27.7,-29.12,-20.4,-28.24,-31.54,-21.62,-20.46,-28.68,-24.7,-23.58,-24.94,-26.58,-25.1,-24.7,-26.8,-26.5,-25.04,-26.98,-31.34,-26.44,-22.5,-21.84,-21.08,-27.12,-27.24,-24.4,-24.0,-24.94,-24.92,-22.86,-27.34,-28.48,-27.56,-24.82,-34.08,-26.78,-24.48,-23.72,-38.12,-32.54,-33.06,-31.96,-39.56,-34.8,-33.12,-34.92,-33.98,-28.72,-35.66,-25.62,-43.1,-32.72,-27.56,-31.26,-23.36,-30.64,-29.08,-38.64,-35.76,-31.86,-26.0,-35.7,-24.08,-33.4,-24.32,-22.18,-29.46,-28.54,-29.06,-29.96,-27.88,-22.66,-35.68,-27.92,-28.44,-31.8,-39.04,-26.96,-33.2,-26.46,-23.72,-22.84,-24.54,-24.4,-28.8,-21.82,-34.64,-31.48,-26.5,-25.02,-20.54,-27.02,-26.6,-25.12,-22.48,-29.94,-26.22,-27.58,-22.26,-26.28,-22.32,-21.48,-24.68,-24.96,-23.46,-28.16,-25.08,-21.74,-20.9,-28.74,-19.84,-25.34,-27.0,-26.62,-21.46,-24.62,-28.02,-26.38,-23.98,-19.68,-26.66,-21.86,-27.38,-23.52,-30.96,-31.02,-29.62,-33.58,-28.42,-23.84,-21.2,-22.48,-24.12,-22.74,-26.22,-22.54,-28.56,-20.4,-25.08,-29.3,-29.3,-24.94,-31.28,-26.34,-25.44,-37.38,-27.5,-31.48,-30.0,-25.26,-29.68,-28.9,-26.28,-25.9,-22.7,-26.1,-27.74,-26.62,-21.4,-31.58,-22.9,-28.16,-30.62,-24.64,-23.7,-45.5,-35.34,-26.18,-26.56,-26.56,-22.6,-33.56,-32.16,-27.64,-26.58,-23.04,-25.54,-22.64,-24.48,-28.28,-26.92,-24.6,-34.38,-22.74,-31.92,-26.7,-22.24,-30.22,-22.5,-26.4,-25.04,-23.8,-21.34,-32.06,-25.74,-23.0,-19.54,-27.02,-33.06],"path":[36,24,12,0,1,2,3,4,5,6,7,8,9,10,22,23,35,47],"greedy_return":-17},"Q-learning":{"curve":[-1790.38,-429.84,-166.0,-128.34,-135.78,-125.8,-153.48,-126.54,-99.4,-125.9,-94.32,-89.62,-77.1,-96.86,-79.84,-123.48,-71.56,-75.16,-60.2,-81.72,-57.42,-62.08,-62.48,-75.86,-57.82,-61.92,-46.36,-54.6,-44.32,-46.02,-57.32,-50.98,-54.24,-37.18,-45.4,-50.9,-43.28,-60.46,-68.46,-67.18,-48.76,-42.1,-41.34,-45.26,-41.66,-50.42,-49.82,-41.82,-50.52,-56.9,-58.6,-48.8,-45.4,-46.64,-47.94,-30.2,-30.7,-47.28,-34.94,-56.36,-41.88,-49.62,-59.48,-58.56,-49.96,-77.24,-45.38,-51.18,-29.96,-53.48,-35.86,-44.48,-34.48,-55.68,-67.04,-61.06,-55.28,-31.6,-49.14,-44.42,-38.38,-39.72,-44.54,-57.04,-44.16,-51.32,-61.68,-37.54,-45.08,-58.06,-50.78,-61.08,-53.24,-53.08,-48.66,-50.68,-51.24,-55.44,-36.06,-53.4,-39.6,-29.94,-53.64,-52.86,-47.26,-42.04,-44.42,-55.66,-55.34,-46.28,-49.64,-40.92,-42.04,-34.18,-44.04,-47.36,-41.7,-31.72,-42.8,-43.12,-48.32,-46.4,-52.88,-56.66,-65.0,-36.2,-47.32,-50.66,-60.2,-51.44,-44.32,-50.14,-63.52,-43.82,-40.56,-42.96,-50.96,-67.56,-36.6,-33.58,-65.6,-37.82,-42.34,-57.48,-40.44,-41.44,-21.36,-46.5,-48.98,-42.08,-51.08,-73.64,-40.32,-40.12,-44.46,-31.04,-29.04,-35.36,-51.2,-57.24,-55.46,-59.48,-46.7,-41.04,-44.08,-57.02,-74.12,-46.98,-40.14,-55.76,-52.62,-53.62,-42.28,-48.1,-57.46,-47.1,-62.08,-65.54,-59.68,-46.22,-52.8,-40.14,-27.4,-39.62,-44.74,-48.46,-60.18,-44.72,-52.06,-44.74,-34.14,-35.96,-62.82,-44.12,-40.52,-44.08,-57.58,-39.66,-48.32,-67.7,-50.66,-44.0,-35.58,-42.56,-58.64,-43.86,-50.92,-37.88,-43.96,-42.06,-53.52,-56.84,-51.12,-48.46,-46.9,-57.56,-37.98,-48.86,-46.42,-52.94,-66.26,-42.18,-36.24,-57.02,-51.52,-42.78,-23.76,-38.7,-44.02,-44.22,-31.8,-42.12,-52.4,-40.26,-50.48,-53.24,-50.34,-31.56,-65.66,-51.14,-43.22,-52.42,-48.36,-63.9,-63.14,-41.78,-40.98,-67.64,-41.98,-48.88,-31.26,-50.34,-39.9,-36.24,-46.44,-44.28,-42.8,-65.62,-37.32,-51.12,-54.64,-65.48,-43.84,-57.4,-50.52,-55.1,-40.12,-50.46,-50.26,-63.42,-31.24,-42.9,-33.8,-60.54,-48.02,-42.78,-50.26,-68.06,-84.62,-51.32,-55.14,-38.36,-57.64,-68.26,-56.46,-53.5,-52.44,-59.1,-49.26,-57.5,-52.64,-70.02,-44.52,-63.26,-53.72,-54.4,-50.34,-57.3,-33.94,-45.88,-49.06,-50.32,-38.38,-60.78,-35.28,-48.76,-42.7,-48.54,-46.6,-42.58,-50.3,-33.48,-52.44,-54.96,-63.44,-48.34,-63.12,-65.02,-37.88,-44.46,-41.82,-46.02,-50.96,-63.74,-33.78,-62.6,-45.54,-55.66,-63.48,-54.58,-59.16,-63.02,-53.22,-50.92,-44.44,-33.54,-43.1,-36.46,-50.8,-70.78,-44.72,-40.56,-54.44,-33.5,-41.96,-44.68,-59.56,-53.08,-57.26,-50.58,-50.64,-65.14,-51.24,-42.12,-66.02,-60.98,-40.06,-36.04,-46.38,-56.9,-44.76,-50.5,-54.14,-42.0,-44.52,-46.14,-36.24,-63.84,-46.14,-52.76,-36.22,-50.76,-37.08,-50.1,-52.6,-56.96,-37.6,-46.58,-47.72,-48.5,-53.58,-70.4,-40.2,-27.28,-43.88,-57.14,-48.24,-46.7,-62.78,-54.72,-43.68,-42.22,-58.84,-46.46,-59.36,-69.44,-45.98,-42.36,-33.76,-33.74,-48.32,-29.66,-47.06,-44.52,-38.04,-52.0,-44.42,-65.7,-48.38,-33.74,-57.76,-69.52,-46.16,-74.26,-48.7,-48.08,-42.0,-50.3,-48.08,-57.24,-46.26,-33.3,-37.92,-53.56,-42.66,-65.98,-50.66,-67.6,-63.44,-51.28,-45.94,-46.14,-38.82,-56.76,-48.74,-50.66,-44.66,-45.82,-48.8,-48.98,-43.94,-35.68,-41.96,-56.64,-50.22,-42.02,-40.72,-50.64,-65.28,-42.32,-61.38,-73.48,-48.42,-45.8,-52.18,-58.86,-37.44,-50.34,-58.48,-39.62,-59.16,-63.56,-56.78,-50.56,-50.56,-49.04,-46.08,-56.08,-42.6,-63.02,-56.84,-56.78,-37.52,-42.26,-43.94,-44.1,-41.56,-40.38,-46.46,-61.04,-52.94,-50.18,-41.96,-47.32,-41.74,-44.42,-24.86,-42.6,-46.24,-57.08,-39.6,-44.08,-44.74,-67.26,-44.16,-46.02,-56.62,-44.72,-61.24,-42.48],"path":[36,24,25,26,27,28,29,30,31,32,33,34,35,47],"greedy_return":-13}},"bias":{"Q-learning":[50.3,50.3,56.75,61.9,67.55,73.9,77.6,81.15,84.35,86.8,88.15,90.9,91.6,92.0,93.15,94.9,94.05,93.7,94.55,94.6,93.2,94.65,93.45,92.45,92.7,92.5,92.4,92.35,92.45,91.55,92.05,90.15,90.5,89.35,89.2,90.0,88.65,88.5,88.25,87.25,86.45,86.3,85.4,84.9,85.1,83.8,83.9,82.45,82.15,82.25,81.55,80.35,79.55,79.6,79.15,78.2,77.4,76.6,76.0,74.95,74.6,72.85,73.5,72.5,72.15,71.25,69.95,69.55,68.75,67.45,67.85,68.05,67.3,64.9,64.65,64.95,63.8,62.1,61.35,60.65,60.3,59.5,60.1,59.15,57.9,56.85,56.1,55.9,54.6,54.35,52.55,52.9,53.15,50.7,51.55,49.25,48.7,49.0,48.55,47.1,45.9,44.4,45.0,44.45,42.95,43.15,42.3,40.55,40.3,39.65,39.4,38.15,38.75,37.95,37.45,37.85,35.95,36.95,35.55,34.65,35.0,34.6,34.15,33.5,33.4,32.7,32.3,33.35,31.5,31.5,30.55,30.3,28.65,29.7,29.55,27.75,28.5,27.45,27.35,27.5,25.35,25.15,25.55,24.95,24.0,24.15,23.6,23.45,23.05,23.9,23.1,23.35,22.4,22.45,22.55,22.25,21.85,21.8,21.6,20.05,20.75,21.2,20.7,20.75,20.3,19.85,20.2,19.95,19.25,19.7,19.6,19.8,18.75,19.0,18.05,19.2,18.45,18.95,19.5,18.75,18.95,17.65,18.9,18.35,18.25,16.9,18.05,17.7,18.55,17.35,17.9,17.6,17.8,18.0,17.5,17.7,17.1,17.0,16.6,16.85,16.65,16.25,16.45,16.6,16.8,15.85,16.85,15.4,16.4,15.3,16.05,15.4,15.7,15.9,15.1,14.45,16.35,16.25,16.25,15.85,15.75,15.7,15.95,15.8,16.05,16.0,15.75,14.85,15.3,14.5,14.4,15.8,15.55,15.0,15.25,15.05,15.05,15.1,13.9,13.55,14.05,14.15,13.55,13.85,14.15,13.5,13.25,13.35,13.35,13.9,13.55,14.1,13.7,13.45,13.3,14.1,14.75,12.45,12.95,12.95,13.7,13.5,13.95,14.05,13.5,13.75,13.35,13.8,14.55,14.1,13.3,13.7,14.1,13.65,12.95,14.25,12.6,13.65,12.1,13.55,12.9,13.0,12.6,13.65,13.5,13.65,12.65,12.55,13.3,13.2,12.25,13.15,12.2,12.2,11.6,12.4,11.85,12.05,12.2,11.85],"Double Q-learning":[50.3,47.35,50.15,50.95,50.55,50.05,50.05,49.6,47.75,45.45,45.85,44.15,43.0,42.85,39.75,39.35,36.25,34.65,34.35,31.1,29.8,30.2,29.3,28.55,27.1,26.1,25.55,24.5,23.55,23.7,21.6,21.55,21.3,20.45,20.45,20.05,19.35,19.2,19.0,18.3,17.85,17.3,18.15,16.15,15.95,15.25,16.05,15.35,15.2,15.2,15.0,14.6,13.75,13.2,12.55,12.75,12.4,11.75,12.25,11.9,11.7,11.25,11.4,11.55,11.75,10.85,10.45,11.05,10.05,10.4,10.6,10.85,10.75,9.75,9.85,9.7,10.45,10.65,9.75,10.65,11.05,10.65,9.45,9.05,9.4,9.75,8.6,9.7,9.75,10.5,9.65,9.25,9.0,8.65,9.15,9.2,9.8,9.1,8.3,9.25,9.0,8.55,8.2,9.3,8.8,8.6,8.3,8.45,8.9,7.75,8.95,8.15,8.3,9.15,7.85,8.85,8.65,7.25,9.1,8.05,8.65,9.7,8.1,8.25,8.3,8.6,7.35,8.25,8.4,7.9,8.3,8.1,8.45,6.9,7.7,8.2,8.1,7.65,7.55,7.7,9.35,8.8,9.0,7.95,7.15,8.15,7.8,8.35,7.25,8.0,7.5,7.85,7.85,7.05,8.05,8.0,7.95,7.25,7.45,7.55,7.35,7.35,8.45,7.2,7.2,7.6,6.2,5.8,7.0,6.7,7.05,7.85,6.25,6.35,6.75,6.4,6.85,6.3,8.1,6.85,6.85,6.2,7.15,6.9,6.75,7.1,6.55,6.65,6.2,6.35,7.0,6.55,7.25,6.5,8.05,7.15,7.45,6.85,6.1,6.0,7.1,6.25,7.5,6.95,7.15,8.2,7.8,7.25,7.0,6.55,7.8,6.85,7.55,6.55,5.95,7.95,6.8,7.4,7.35,7.0,7.25,8.0,7.55,7.65,7.8,6.8,6.25,7.95,7.4,7.5,7.15,7.0,7.25,7.05,7.95,7.2,7.0,8.15,7.5,8.15,7.5,8.45,7.9,7.35,7.15,7.9,7.55,7.35,7.45,7.3,6.4,6.85,6.75,6.1,6.3,7.35,7.05,6.55,5.9,6.55,7.3,7.3,7.3,7.2,6.4,6.95,6.65,7.45,7.1,6.75,6.9,5.55,7.2,7.55,7.0,6.4,7.1,7.35,6.7,7.5,6.6,6.3,7.2,6.2,6.2,7.15,7.3,7.15,6.35,6.65,6.0,5.65,7.25,7.35,6.6,6.45,6.1,6.95,5.7,6.7]},"qgrid":{"learned":{"0,0":[0.851,"R"],"0,1":[0.909,"R"],"0,2":[0.96,"R"],"1,0":[0.801,"U"],"1,2":[0.713,"U"],"2,0":[0.744,"U"],"2,1":[0.694,"L"],"2,2":[0.633,"U"],"2,3":[0.442,"L"]},"star":{"0,0":[0.852,"R"],"0,1":[0.908,"R"],"0,2":[0.958,"R"],"1,0":[0.802,"U"],"1,2":[0.7,"U"],"2,0":[0.745,"U"],"2,1":[0.695,"L"],"2,2":[0.651,"L"],"2,3":[0.428,"L"]}}};
+/* ---------- tiny Python highlighter + copy buttons ---------- */
+(function(){
+  const KW=/\b(import|from|as|def|return|for|in|if|else|elif|while|with|lambda|True|False|None|and|or|not|print|range|len|zip|min|max|open|float|int|dict|enumerate)\b/;
+  const re=/(#[^\n]*)|("""[\s\S]*?"""|f?"(?:[^"\\\n]|\\.)*"|f?'(?:[^'\\\n]|\\.)*')|\b(import|from|as|def|return|for|in|if|else|elif|while|with|lambda|True|False|None|and|or|not)\b|\b(print|range|len|zip|min|max|open|float|int|dict|enumerate)\b|\b(\d+\.?\d*(?:e-?\d+)?)\b/g;
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.querySelectorAll('code.py').forEach(c=>{
+    const src=c.textContent; let out='',last=0,m;
+    while((m=re.exec(src))){
+      out+=esc(src.slice(last,m.index));
+      const cls=m[1]?'tk-c':m[2]?'tk-s':m[3]?'tk-k':m[4]?'tk-f':'tk-n';
+      out+=`<span class="${cls}">${esc(m[0])}</span>`; last=re.lastIndex;
+    }
+    c.innerHTML=out+esc(src.slice(last));
+    const b=document.createElement('button'); b.className='copy'; b.textContent='Copy';
+    b.onclick=()=>navigator.clipboard.writeText(src).then(()=>{b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1400)}).catch(()=>b.textContent='Select & copy');
+    c.parentElement.appendChild(b);
+  });
+})();
+
+
+const NS='http://www.w3.org/2000/svg';
+function legend(root,series){ if(series.length<2) return;
+  const lg=document.createElement('div'); lg.className='legend';
+  lg.innerHTML=series.map(s=>`<span><i style="border-top-color:${s.color};border-top-style:${s.dash?'dashed':'solid'}"></i>${s.name}</span>`).join('');
+  root.appendChild(lg);}
+function placeTip(root,tip,ev){const rr=root.getBoundingClientRect(); tip.style.display='block';
+  let left=ev.clientX-rr.left+14; if(left+tip.offsetWidth>rr.width-8) left=ev.clientX-rr.left-tip.offsetWidth-14;
+  tip.style.left=left+'px'; tip.style.top=(ev.clientY-rr.top-10)+'px';}
+function lineChart(id,cfg){
+  const root=document.getElementById(id), W=820, H=cfg.h||300, m={l:56,r:16,t:12,b:38};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b, n=cfg.x.length;
+  const tf=cfg.log?(v=>Math.log10(v)):(v=>v);
+  const all=cfg.series.flatMap(s=>s.values).filter(v=>v!==null).map(tf);
+  let lo=cfg.yMin??Math.min(...all), hi=cfg.yMax??Math.max(...all);
+  const X=i=>m.l+i*iw/(n-1), Y=v=>m.t+ih-(tf(v)-lo)/(hi-lo)*ih, Yr=v=>m.t+ih-(v-lo)/(hi-lo)*ih;
+  legend(root,cfg.series); let g='';
+  const nt=cfg.nt||5; for(let k=0;k<=nt;k++){const v=lo+(hi-lo)*k/nt,y=Yr(v);
+    const lab=cfg.log?`10<tspan dy="-5" font-size="9">${Math.round(v)}</tspan>`:(+v.toFixed(cfg.dec??1)).toLocaleString();
+    g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="#2d3748" ${k?'stroke-dasharray="2,4"':''}/><text x="${m.l-8}" y="${y+4}" text-anchor="end">${lab}</text>`;}
+  (cfg.refs||[]).forEach(r=>{g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(r.y)}" y2="${Y(r.y)}" stroke="#ff7b72" stroke-dasharray="5,4"/><text x="${r.start?m.l+6:W-m.r-4}" y="${Y(r.y)-5}" text-anchor="${r.start?'start':'end'}" style="fill:#ff7b72">${r.label}</text>`;});
+  const every=cfg.xEvery||Math.ceil(n/8);
+  for(let i=0;i<n;i+=every) g+=`<text x="${X(i)}" y="${H-18}" text-anchor="middle">${cfg.x[i].toLocaleString()}</text>`;
+  if(cfg.xTitle) g+=`<text x="${m.l+iw/2}" y="${H-2}" text-anchor="middle">${cfg.xTitle}</text>`;
+  cfg.series.forEach(s=>{const d=s.values.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+    g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" ${s.dash?'stroke-dasharray="6,4"':''}/>`;
+    if(s.markers) s.values.forEach((v,i)=>g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="${s.color}" stroke="#161b22" stroke-width="1.5"/>`);});
+  g+=`<line class="xh" y1="${m.t}" y2="${m.t+ih}" stroke="#8b98a9" visibility="hidden"/><rect class="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/>`;
+  const svg=document.createElementNS(NS,'svg'); svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML=g; root.appendChild(svg);
+  const tip=document.createElement('div'); tip.className='tip'; root.appendChild(tip);
+  const hit=svg.querySelector('.hit'), xl=svg.querySelector('.xh');
+  const fmt=v=>cfg.log?v.toExponential(2):v.toFixed(cfg.tipDec??2);
+  hit.addEventListener('mousemove',ev=>{const r=svg.getBoundingClientRect(), sx=(ev.clientX-r.left)*W/r.width;
+    const i=Math.max(0,Math.min(n-1,Math.round((sx-m.l)/iw*(n-1)))); xl.setAttribute('x1',X(i)); xl.setAttribute('x2',X(i)); xl.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>${cfg.tipX?cfg.tipX(cfg.x[i]):cfg.x[i]}</b>`+cfg.series.map(s=>`<div class="row"><span class="sw" style="background:${s.color}"></span>${s.name}: <b>${fmt(s.values[i])}</b></div>`).join('');
+    placeTip(root,tip,ev);});
+  hit.addEventListener('mouseleave',()=>{tip.style.display='none'; xl.setAttribute('visibility','hidden');});
+  const det=document.createElement('details'); const te=cfg.tableEvery||1;
+  det.innerHTML=`<summary>Show data table</summary><table><tr><th>${cfg.xName||''}</th>${cfg.series.map(s=>`<th class="num">${s.name}</th>`).join('')}</tr>`+
+    cfg.x.map((x,i)=>i).filter(i=>i%te===0).map(i=>`<tr><td>${cfg.x[i]}</td>${cfg.series.map(s=>`<td class="num">${fmt(s.values[i])}</td>`).join('')}</tr>`).join('')+`</table>`;
+  root.appendChild(det);
+}
+
+/* ---------- grid rendering (diverging: red <- gray -> blue) ---------- */
+const POS=[51,140,237], NEG=[220,60,61], MID=[56,56,56];
+function vcolor(v,max){const t=Math.min(1,Math.abs(v)/max), c=v>=0?POS:NEG;
+  return `rgb(${MID.map((m,i)=>Math.round(m+(c[i]-m)*t)).join(',')})`;}
+const ARW={U:'↑',R:'→',D:'↓',L:'←'};
+function grid43(el,{V,pi,small,max,tags,showArrows=true}){
+  const R=3,C=4; let h=`<div class="gridw" style="grid-template-columns:repeat(${C},auto)">`;
+  for(let r=0;r<R;r++) for(let c=0;c<C;c++){const k=`${r},${c}`, cls='cell'+(small?' small':'');
+    if(k==='1,1'){h+=`<div class="${cls} wall"></div>`;continue;}
+    if(k==='0,3'){h+=`<div class="${cls}" style="background:#1d6b2e"><span class="v">+1</span><span class="tag">goal</span></div>`;continue;}
+    if(k==='1,3'){h+=`<div class="${cls}" style="background:#8a2526"><span class="v">−1</span><span class="tag">pit</span></div>`;continue;}
+    const v=V?V[k]:null;
+    h+=`<div class="${cls}" style="background:${v===null?'#1c2330':vcolor(v,max)}">${tags&&tags[k]?`<span class="tag">${tags[k]}</span>`:''}`+
+       `${v===null?'':`<span class="v">${v.toFixed(3)}</span>`}${showArrows&&pi&&pi[k]?`<span class="a">${ARW[pi[k]]}</span>`:''}</div>`;}
+  el.innerHTML=h+'</div>';
+}
+function scaleBar(el,max){el.innerHTML=`<span>−${max}</span><span class="bar" style="background:linear-gradient(90deg,${vcolor(-max,max)},${vcolor(0,max)},${vcolor(max,max)})"></span><span>+${max}</span><span>value (red = negative, blue = positive)</span>`;}
+
+
+
+// GridWorld comparison
+(function(){
+  const L=DATA.qgrid.learned, S=DATA.qgrid.star;
+  function draw(el,src,mark){const V={},pi={}; for(const k in src){V[k]=src[k][0]; pi[k]=src[k][1];}
+    grid43(el,{V,pi,max:1,tags:{'2,0':'S'}});
+    if(mark) for(const k in L) if(L[k][1]!==S[k][1]){const [r,c]=k.split(',').map(Number); el.querySelectorAll('.cell')[r*4+c].classList.add('diff');}}
+  draw(document.getElementById('g-learned'),L,true); draw(document.getElementById('g-star'),S,false);
+})();
+// Cliff paths
+function cliff(id,path,color){const el=document.getElementById(id); const on=new Set(path); let h=`<div class="cliff" style="--pc:${color}">`;
+  for(let s=0;s<48;s++){const r=Math.floor(s/12),c=s%12; let cls='',txt='';
+    if(r===3&&c>0&&c<11){cls='c';txt='';}
+    if(s===36) txt='S'; if(s===47) txt='G';
+    if(on.has(s)) cls='p';
+    h+=`<div class="${cls}">${txt}</div>`;}
+  el.innerHTML=h+'</div>';}
+cliff('cl-q',DATA.cliff['Q-learning'].path,'#338ced'); cliff('cl-s',DATA.cliff['SARSA'].path,'#e76624');
+
+const ma=(a,w)=>a.map((_,i)=>{const s=a.slice(Math.max(0,i-w+1),i+1); return s.reduce((x,y)=>x+y,0)/s.length;});
+const TDK=["TD α=0.05","TD α=0.1","TD α=0.15","MC α=0.01","MC α=0.02","MC α=0.04"], TDC=['var(--s1)','var(--s2)','var(--s3)','var(--s4)','var(--s5)','var(--s6)'];
+lineChart('c-td',{x:DATA.td[TDK[0]].map((_,i)=>i+1),yMin:0,yMax:0.25,dec:2,tipDec:3,xEvery:10,xTitle:'episode',xName:'Episode',tipX:x=>`Episode ${x}`,tableEvery:5,
+  series:TDK.map((k,i)=>({name:k,color:TDC[i],values:DATA.td[k],dash:k.startsWith('MC')}))});
+const CK=Object.keys(DATA.conv);
+lineChart('c-conv',{x:DATA.conv[CK[0]].err.map((_,i)=>i*25+1),yMin:0,yMax:1.2,dec:1,tipDec:3,xEvery:20,xTitle:'episode',xName:'Episode',tipX:x=>`Episode ${x}`,tableEvery:8,
+  series:CK.map((k,i)=>({name:k,color:['var(--s2)','var(--s4)','var(--s1)'][i],values:DATA.conv[k].err}))});
+lineChart('c-cliff',{x:DATA.cliff['SARSA'].curve.map((_,i)=>i+1),yMin:-100,yMax:0,nt:5,dec:0,tipDec:1,xEvery:50,xTitle:'episode',xName:'Episode',tipX:x=>`Episode ${x}`,tableEvery:25,
+  series:[{name:'SARSA',color:'var(--s2)',values:ma(DATA.cliff['SARSA'].curve,10).map(v=>Math.max(v,-100))},
+          {name:'Q-learning',color:'var(--s1)',values:ma(DATA.cliff['Q-learning'].curve,10).map(v=>Math.max(v,-100))}]});
+lineChart('c-bias',{x:DATA.bias['Q-learning'].map((_,i)=>i+1),yMin:0,yMax:100,dec:0,tipDec:1,xEvery:30,xTitle:'episode',xName:'Episode',tipX:x=>`Episode ${x}`,tableEvery:10,
+  refs:[{y:5,label:'optimal 5%',start:true}],
+  series:[{name:'Q-learning',color:'var(--s1)',values:DATA.bias['Q-learning']},{name:'Double Q-learning',color:'var(--s3)',values:DATA.bias['Double Q-learning']}]});
+</script>
+</body>
+</html>

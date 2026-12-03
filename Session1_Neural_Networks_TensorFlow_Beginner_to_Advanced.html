@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 1 — Neural Networks & TensorFlow/Keras: Beginner to Advanced</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;line-height:1.65;color:#1f2937;background:#f7f8fb;margin:0}
+.container{max-width:1100px;margin:auto;background:white;padding:38px 55px}
+h1{font-size:36px;margin-bottom:8px;color:#111827}
+h2{font-size:28px;color:#173b63;border-bottom:2px solid #dbe5f0;padding-bottom:8px;margin-top:48px}
+h3{font-size:21px;color:#245b8e;margin-top:30px}
+h4{font-size:17px;color:#374151}
+p{margin:10px 0}
+code{font-family:Consolas,monospace}
+pre{background:#111827;color:#e5e7eb;padding:18px;border-radius:8px;overflow:auto;line-height:1.45}
+.note{background:#eef6ff;border-left:5px solid #2563eb;padding:14px 18px;margin:18px 0}
+.warn{background:#fff7ed;border-left:5px solid #f97316;padding:14px 18px;margin:18px 0}
+.tip{background:#ecfdf5;border-left:5px solid #10b981;padding:14px 18px;margin:18px 0}
+.box{border:1px solid #d1d5db;border-radius:8px;padding:18px;margin:18px 0;background:#fafafa}
+table{width:100%;border-collapse:collapse;margin:18px 0}
+th,td{border:1px solid #d1d5db;padding:10px;text-align:left;vertical-align:top}
+th{background:#eaf1f8}
+.math{font-family:"Times New Roman",serif;font-size:20px;background:#f3f4f6;padding:12px;text-align:center;border-radius:6px}
+.flow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin:25px 0}
+.flow div{padding:14px 18px;border-radius:8px;background:#e8f1fb;border:1px solid #9db8d2;font-weight:bold}
+.arrow{font-size:25px}
+.small{font-size:14px;color:#6b7280}
+.qa{margin:18px 0;padding:16px;border:1px solid #ddd;border-radius:8px}
+.question{font-weight:bold;color:#173b63}
+.answer{margin-top:8px}
+.toc{background:#f1f5f9;padding:20px;border-radius:8px}
+li{margin:5px 0}
+kbd{background:#e5e7eb;border:1px solid #cbd5e1;border-radius:4px;padding:2px 5px}
+hr{border:0;border-top:1px solid #ddd;margin:40px 0}
+@media(max-width:700px){.container{padding:22px}.flow{display:block}.flow div{margin:8px}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Session 1: Neural Networks and TensorFlow/Keras</h1>
+<p><strong>Learning level:</strong> Complete beginner → interview-ready → foundations for advanced deep learning</p>
+<p><strong>Goal:</strong> Understand not just <em>what</em> a neural network is, but <em>why</em> each component exists, what mathematics happens inside it, how training changes weights, and how the same ideas appear in TensorFlow/Keras.</p>
+
+<div class="note">
+<strong>Important learning rule:</strong> Do not memorize <code>model.fit()</code>. First understand what happens before, during, and after <code>fit()</code>. If you can explain the forward pass, loss, gradient, backpropagation and optimizer on paper, TensorFlow becomes much easier.
+</div>
+
+<div class="toc">
+<h3 style="margin-top:0">Contents</h3>
+<ol>
+<li>What is Machine Learning and Deep Learning?</li>
+<li>What is a Neural Network?</li>
+<li>What is a Neuron?</li>
+<li>Weights and Bias</li>
+<li>Activation Functions: Sigmoid, Tanh, ReLU</li>
+<li>Feed Forward Neural Network</li>
+<li>Layers and Shapes</li>
+<li>Forward Propagation</li>
+<li>Error vs Loss Function</li>
+<li>Training a Neural Network</li>
+<li>Gradient</li>
+<li>Gradient Descent</li>
+<li>Gradient Descent Variations</li>
+<li>Backpropagation</li>
+<li>Putting Everything Together</li>
+<li>TensorFlow and Keras</li>
+<li>Complete Python/Keras Example</li>
+<li>Manual Neural Network Without TensorFlow</li>
+<li>Common Beginner Mistakes</li>
+<li>Advanced Concepts You Should Know</li>
+<li>Interview Questions and Answers</li>
+<li>Revision Cheat Sheet</li>
+</ol>
+</div>
+
+<h2>1. First: What problem does a Neural Network solve?</h2>
+
+<p>Suppose you have historical data:</p>
+<table>
+<tr><th>Hours studied</th><th>Attendance</th><th>Exam result</th></tr>
+<tr><td>2</td><td>60%</td><td>Fail</td></tr>
+<tr><td>5</td><td>80%</td><td>Pass</td></tr>
+<tr><td>8</td><td>90%</td><td>Pass</td></tr>
+<tr><td>1</td><td>50%</td><td>Fail</td></tr>
+</table>
+
+<p>You want a model that learns the relationship between inputs and output.</p>
+
+<div class="flow">
+<div>Input<br>Hours, Attendance</div><div class="arrow">→</div>
+<div>Neural Network<br>learns weights</div><div class="arrow">→</div>
+<div>Prediction<br>Pass/Fail</div>
+</div>
+
+<p>A neural network is therefore a mathematical function whose parameters are learned from data.</p>
+
+<div class="math">ŷ = f(X; W, b)</div>
+
+<p>Here:</p>
+<ul>
+<li><strong>X</strong> = input data</li>
+<li><strong>W</strong> = weights learned by the model</li>
+<li><strong>b</strong> = bias learned by the model</li>
+<li><strong>ŷ</strong> = prediction</li>
+</ul>
+
+<h3>Machine Learning vs Deep Learning</h3>
+<table>
+<tr><th>Machine Learning</th><th>Deep Learning</th></tr>
+<tr><td>Often requires engineered features</td><td>Can learn useful representations through multiple layers</td></tr>
+<tr><td>Examples: Linear Regression, Random Forest, XGBoost</td><td>Examples: MLP, CNN, RNN, Transformer</td></tr>
+<tr><td>Can work very well on tabular data</td><td>Especially powerful for images, audio, language and large-scale representation learning</td></tr>
+</table>
+
+<h2>2. What is a Neural Network?</h2>
+
+<p>A neural network is a collection of interconnected computational units called <strong>neurons</strong>, arranged into layers.</p>
+
+<div class="flow">
+<div>Input Layer</div><div class="arrow">→</div>
+<div>Hidden Layer 1</div><div class="arrow">→</div>
+<div>Hidden Layer 2</div><div class="arrow">→</div>
+<div>Output Layer</div>
+</div>
+
+<p>A network with one or more hidden layers can learn nonlinear relationships.</p>
+
+<h3>Why do we need hidden layers?</h3>
+<p>Consider XOR:</p>
+<table>
+<tr><th>A</th><th>B</th><th>XOR</th></tr>
+<tr><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>0</td></tr>
+</table>
+
+<p>A simple linear model cannot represent XOR. A network with nonlinear activation functions can create nonlinear decision boundaries.</p>
+
+<div class="tip"><strong>Key idea:</strong> A neural network is not magical. It repeatedly performs weighted sums, nonlinear transformations, computes an error, calculates how each parameter contributed to that error, and updates parameters.</div>
+
+<h2>3. The Neuron — the smallest building block</h2>
+
+<p>Start with one neuron and two inputs:</p>
+
+<div class="flow">
+<div>x₁</div><div>× w₁</div><div>+</div><div>x₂</div><div>× w₂</div><div>+</div><div>b</div><div>→</div><div>Activation</div><div>→</div><div>Output</div>
+</div>
+
+<p>The neuron first calculates a weighted sum:</p>
+
+<div class="math">z = x₁w₁ + x₂w₂ + b</div>
+
+<p>Then it applies an activation function:</p>
+
+<div class="math">a = f(z)</div>
+
+<h3>Example</h3>
+<p>Suppose:</p>
+<ul><li>x₁ = 2</li><li>x₂ = 3</li><li>w₁ = 0.5</li><li>w₂ = 0.2</li><li>b = 0.1</li></ul>
+
+<div class="math">z = (2 × 0.5) + (3 × 0.2) + 0.1 = 1.7</div>
+
+<p>If we use ReLU:</p>
+<div class="math">ReLU(1.7) = 1.7</div>
+
+<h3>Python from scratch</h3>
+<pre><code>x1 = 2
+x2 = 3
+
+w1 = 0.5
+w2 = 0.2
+b = 0.1
+
+z = x1*w1 + x2*w2 + b
+a = max(0, z)   # ReLU
+
+print("z =", z)
+print("output =", a)</code></pre>
+
+<h2>4. Weights and Bias — understand these deeply</h2>
+
+<h3>Weights</h3>
+<p>A weight controls how strongly an input influences a neuron.</p>
+<p>If <code>w1</code> is large and positive, increasing <code>x1</code> strongly increases the neuron's pre-activation value. A negative weight means the relationship is in the opposite direction.</p>
+
+<h3>Bias</h3>
+<p>Bias allows the neuron to shift its activation independently of the input.</p>
+
+<div class="math">z = wᵀx + b</div>
+
+<p>Without bias, the model is constrained to pass through the origin in a simple linear case. Bias gives the model additional flexibility.</p>
+
+<h3>Interview-level distinction</h3>
+<p><strong>Weight:</strong> controls the contribution of an input feature.</p>
+<p><strong>Bias:</strong> shifts the weighted sum before activation.</p>
+
+<h2>5. Activation Functions</h2>
+
+<p>If every layer only performed a linear operation, stacking layers would still produce a linear transformation. Nonlinear activation functions allow neural networks to model nonlinear relationships.</p>
+
+<h3>5.1 Sigmoid</h3>
+
+<div class="math">σ(x) = 1 / (1 + e<sup>−x</sup>)</div>
+
+<p>Output range:</p>
+<div class="math">0 &lt; σ(x) &lt; 1</div>
+
+<table>
+<tr><th>x</th><th>Sigmoid(x)</th></tr>
+<tr><td>-10</td><td>≈ 0.00005</td></tr>
+<tr><td>-1</td><td>≈ 0.269</td></tr>
+<tr><td>0</td><td>0.5</td></tr>
+<tr><td>1</td><td>≈ 0.731</td></tr>
+<tr><td>10</td><td>≈ 0.99995</td></tr>
+</table>
+
+<p>Sigmoid is useful when an output naturally represents a probability for a binary classification setup. It is usually not the default activation for hidden layers of modern deep networks because its gradients can become very small in saturated regions.</p>
+
+<pre><code>import numpy as np
+
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+print(sigmoid(-2))
+print(sigmoid(0))
+print(sigmoid(2))</code></pre>
+
+<h3>5.2 Tanh</h3>
+
+<div class="math">tanh(x) = (eˣ − e⁻ˣ) / (eˣ + e⁻ˣ)</div>
+
+<p>Range:</p>
+<div class="math">−1 &lt; tanh(x) &lt; 1</div>
+
+<p>Unlike sigmoid, tanh is zero-centered. It can still suffer from saturation and vanishing gradients.</p>
+
+<pre><code>import numpy as np
+
+x = np.array([-2, -1, 0, 1, 2])
+print(np.tanh(x))</code></pre>
+
+<h3>5.3 ReLU</h3>
+
+<div class="math">ReLU(x) = max(0, x)</div>
+
+<table>
+<tr><th>x</th><th>ReLU(x)</th></tr>
+<tr><td>-3</td><td>0</td></tr>
+<tr><td>-1</td><td>0</td></tr>
+<tr><td>0</td><td>0</td></tr>
+<tr><td>2</td><td>2</td></tr>
+<tr><td>5</td><td>5</td></tr>
+</table>
+
+<p>ReLU is simple and computationally efficient and is widely used in hidden layers.</p>
+
+<pre><code>def relu(x):
+    return max(0, x)
+
+print(relu(-3))
+print(relu(4))</code></pre>
+
+<h3>Activation comparison</h3>
+<table>
+<tr><th>Function</th><th>Range</th><th>Typical role</th><th>Main issue</th></tr>
+<tr><td>Sigmoid</td><td>0 to 1</td><td>Binary output probability</td><td>Vanishing gradients when saturated</td></tr>
+<tr><td>Tanh</td><td>-1 to 1</td><td>Some hidden/recurrent settings</td><td>Can saturate</td></tr>
+<tr><td>ReLU</td><td>0 to ∞</td><td>Common hidden-layer activation</td><td>Dead ReLU for some units</td></tr>
+</table>
+
+<h2>6. Feed Forward Neural Network</h2>
+
+<p>A feed-forward neural network sends information from input toward output without a recurrent feedback loop.</p>
+
+<div class="flow">
+<div>Input<br>(features)</div><div class="arrow">→</div>
+<div>Dense Layer<br>weights + bias + activation</div><div class="arrow">→</div>
+<div>Dense Layer<br>weights + bias + activation</div><div class="arrow">→</div>
+<div>Output</div>
+</div>
+
+<p>At each layer:</p>
+
+<div class="math">Z<sup>(l)</sup> = A<sup>(l−1)</sup>W<sup>(l)</sup> + b<sup>(l)</sup></div>
+<div class="math">A<sup>(l)</sup> = f(Z<sup>(l)</sup>)</div>
+
+<p>This is the mathematical core of a dense neural network.</p>
+
+<h2>7. Layer Details and Shapes</h2>
+
+<p>Suppose the input has 3 features and the hidden layer has 4 neurons.</p>
+
+<div class="math">Input shape = (3,)</div>
+<div class="math">Weights shape = (3, 4)</div>
+<div class="math">Bias shape = (4,)</div>
+<div class="math">Output shape = (4,)</div>
+
+<p>Why?</p>
+
+<p>Input:</p>
+<div class="math">[x₁, x₂, x₃]</div>
+
+<p>Weights can be viewed as a 3 × 4 matrix because every input connects to every neuron in the next layer.</p>
+
+<pre><code>import numpy as np
+
+x = np.array([[1, 2, 3]])       # shape (1, 3)
+W = np.random.randn(3, 4)       # shape (3, 4)
+b = np.zeros(4)                 # shape (4,)
+
+z = x @ W + b
+
+print(x.shape)
+print(W.shape)
+print(b.shape)
+print(z.shape)                  # (1, 4)</code></pre>
+
+<div class="note"><strong>Important:</strong> The number of neurons in a Dense layer is the number of output units, not the number of input features.</div>
+
+<h2>8. Forward Propagation</h2>
+
+<p>Forward propagation means passing input through the network to produce a prediction.</p>
+
+<p>Example with two layers:</p>
+
+<div class="math">Z₁ = XW₁ + b₁</div>
+<div class="math">A₁ = ReLU(Z₁)</div>
+<div class="math">Z₂ = A₁W₂ + b₂</div>
+<div class="math">ŷ = Sigmoid(Z₂)</div>
+
+<p>Nothing is being learned during a single forward pass. We are simply using the current weights to produce a prediction.</p>
+
+<h2>9. Error and Loss Function</h2>
+
+<p>After prediction, we compare prediction with the true target.</p>
+
+<p>Suppose the actual value is:</p>
+<div class="math">y = 1</div>
+
+<p>and model predicts:</p>
+<div class="math">ŷ = 0.8</div>
+
+<p>There is a difference between the prediction and the target. A <strong>loss function</strong> converts this difference into a numerical quantity that training tries to minimize.</p>
+
+<h3>Mean Squared Error (MSE)</h3>
+
+<div class="math">MSE = (1/n) Σ(y − ŷ)²</div>
+
+<pre><code>import numpy as np
+
+y = np.array([1, 0, 1])
+y_pred = np.array([0.8, 0.2, 0.6])
+
+mse = np.mean((y - y_pred)**2)
+
+print(mse)</code></pre>
+
+<h3>Binary Cross-Entropy</h3>
+
+<p>For binary classification, a common loss is:</p>
+
+<div class="math">L = −[y log(ŷ) + (1−y)log(1−ŷ)]</div>
+
+<p>If the true label is 1, predicting 0.99 gives a small loss, while predicting 0.01 gives a large loss.</p>
+
+<h3>Loss vs Metric</h3>
+<table>
+<tr><th>Loss</th><th>Metric</th></tr>
+<tr><td>Used by the optimization process</td><td>Used to evaluate model performance</td></tr>
+<tr><td>Must be differentiable in the usual gradient-training setup</td><td>Does not necessarily need to be differentiable</td></tr>
+<tr><td>Examples: MSE, binary cross-entropy</td><td>Examples: accuracy, precision, recall</td></tr>
+</table>
+
+<h2>10. Training a Neural Network</h2>
+
+<p>Training means repeatedly adjusting weights and biases so the model's loss decreases on the training data.</p>
+
+<div class="flow">
+<div>Input</div><div class="arrow">→</div>
+<div>Forward Pass</div><div class="arrow">→</div>
+<div>Prediction</div><div class="arrow">→</div>
+<div>Loss</div><div class="arrow">→</div>
+<div>Gradient</div><div class="arrow">→</div>
+<div>Weight Update</div><div class="arrow">↺</div>
+</div>
+
+<p>This cycle repeats for many batches and epochs.</p>
+
+<h3>What is an epoch?</h3>
+<p>One epoch is one complete pass through the training dataset, assuming the full dataset is used once.</p>
+
+<h3>What is a batch?</h3>
+<p>A batch is a subset of training examples used for one gradient update.</p>
+
+<p>Example:</p>
+<ul>
+<li>1000 training samples</li>
+<li>batch size = 100</li>
+<li>approximately 10 updates per epoch</li>
+<li>10 epochs → approximately 100 updates</li>
+</ul>
+
+<h2>11. Gradient — the most important mathematical idea</h2>
+
+<p>Imagine loss as a landscape. Your parameters are your current position on that landscape. The gradient tells you how the loss changes with respect to each parameter.</p>
+
+<div class="math">∇L = [∂L/∂w₁, ∂L/∂w₂, ..., ∂L/∂b]</div>
+
+<p>If:</p>
+<div class="math">∂L/∂w = 5</div>
+<p>then increasing <code>w</code> slightly tends to increase the loss. To reduce loss, we move in the opposite direction.</p>
+
+<div class="note"><strong>Gradient ≠ gradient descent.</strong> Gradient is information about the slope. Gradient descent is the optimization procedure that uses that information to update parameters.</div>
+
+<h2>12. Gradient Descent</h2>
+
+<p>The basic update rule is:</p>
+
+<div class="math">w<sub>new</sub> = w<sub>old</sub> − η ∂L/∂w</div>
+
+<p>where <strong>η</strong> is the learning rate.</p>
+
+<h3>Simple numerical example</h3>
+<p>Suppose:</p>
+<ul><li>w = 2.0</li><li>gradient = 0.5</li><li>learning rate = 0.1</li></ul>
+
+<div class="math">w<sub>new</sub> = 2.0 − 0.1 × 0.5 = 1.95</div>
+
+<p>The parameter moved in the direction that should reduce loss.</p>
+
+<h3>Learning rate</h3>
+<table>
+<tr><th>Learning rate</th><th>Possible behavior</th></tr>
+<tr><td>Too small</td><td>Training can be very slow</td></tr>
+<tr><td>Reasonable</td><td>Loss generally decreases efficiently</td></tr>
+<tr><td>Too large</td><td>May overshoot, oscillate or diverge</td></tr>
+</table>
+
+<h2>13. Gradient Descent Variations</h2>
+
+<h3>Batch Gradient Descent</h3>
+<p>Uses the complete training dataset to calculate one update.</p>
+
+<h3>Stochastic Gradient Descent (SGD)</h3>
+<p>Uses one training example per update.</p>
+
+<h3>Mini-batch Gradient Descent</h3>
+<p>Uses a small batch of examples per update. This is very common in practical deep learning.</p>
+
+<table>
+<tr><th>Method</th><th>Data per update</th><th>Characteristic</th></tr>
+<tr><td>Batch GD</td><td>Entire dataset</td><td>Stable but potentially expensive</td></tr>
+<tr><td>SGD</td><td>1 example</td><td>Noisy but frequent updates</td></tr>
+<tr><td>Mini-batch</td><td>e.g. 32/64/128</td><td>Practical compromise</td></tr>
+</table>
+
+<h3>Adam</h3>
+<p>Adam is an adaptive optimizer that maintains running information about gradients and squared gradients. It generally requires less manual tuning than plain SGD for many problems.</p>
+
+<pre><code>optimizer = tf.keras.optimizers.Adam(learning_rate=0.001)</code></pre>
+
+<div class="note">Do not say “Adam is gradient descent replacement.” Adam is an optimization algorithm built around gradient-based parameter updates.</div>
+
+<h2>14. Backpropagation</h2>
+
+<p>Backpropagation answers this question:</p>
+
+<div class="box"><strong>“How much did each weight and bias contribute to the final loss?”</strong></div>
+
+<p>It calculates derivatives of the loss with respect to model parameters using the chain rule.</p>
+
+<h3>Very small example</h3>
+
+<p>Suppose:</p>
+
+<div class="math">z = wx</div>
+<div class="math">ŷ = z</div>
+<div class="math">L = (y − ŷ)²</div>
+
+<p>We want:</p>
+
+<div class="math">∂L/∂w</div>
+
+<p>Using the chain rule:</p>
+
+<div class="math">∂L/∂w = (∂L/∂ŷ)(∂ŷ/∂z)(∂z/∂w)</div>
+
+<p>We know:</p>
+
+<div class="math">∂L/∂ŷ = 2(ŷ − y)</div>
+<div class="math">∂ŷ/∂z = 1</div>
+<div class="math">∂z/∂w = x</div>
+
+<p>Therefore:</p>
+
+<div class="math">∂L/∂w = 2(ŷ − y)x</div>
+
+<p>Backpropagation applies this idea systematically through all layers.</p>
+
+<h3>Forward vs Backward</h3>
+<table>
+<tr><th>Forward propagation</th><th>Backpropagation</th></tr>
+<tr><td>Input → output</td><td>Loss → gradients toward parameters</td></tr>
+<tr><td>Calculates prediction</td><td>Calculates derivatives</td></tr>
+<tr><td>Uses current parameters</td><td>Uses chain rule</td></tr>
+<tr><td>Direction: left → right</td><td>Conceptually right → left</td></tr>
+</table>
+
+<h2>15. The Complete Training Loop</h2>
+
+<p>Now combine everything:</p>
+
+<ol>
+<li>Initialize weights and biases.</li>
+<li>Take a batch of input data.</li>
+<li>Perform forward propagation.</li>
+<li>Calculate predictions.</li>
+<li>Calculate loss.</li>
+<li>Run backpropagation.</li>
+<li>Calculate gradients.</li>
+<li>Optimizer updates weights and biases.</li>
+<li>Repeat for all batches.</li>
+<li>Repeat for multiple epochs.</li>
+</ol>
+
+<div class="flow">
+<div>Initialize W,b</div><div class="arrow">→</div>
+<div>Forward</div><div class="arrow">→</div>
+<div>Loss</div><div class="arrow">→</div>
+<div>Backprop</div><div class="arrow">→</div>
+<div>Gradients</div><div class="arrow">→</div>
+<div>Optimizer</div><div class="arrow">→</div>
+<div>New W,b</div>
+</div>
+
+<h2>16. TensorFlow and Keras</h2>
+
+<p><strong>TensorFlow</strong> is a machine-learning/deep-learning framework. <strong>Keras</strong> provides a high-level API for building and training neural networks. Modern TensorFlow workflows commonly use Keras APIs.</p>
+
+<p>A Keras <code>Dense</code> layer performs a weighted operation followed by an optional activation: conceptually <code>activation(input · weights + bias)</code>. citeturn0search1turn0search2</p>
+
+<h3>Install</h3>
+<pre><code>pip install tensorflow</code></pre>
+
+<h3>Import</h3>
+<pre><code>import tensorflow as tf
+from tensorflow import keras
+from tensorflow.keras import layers</code></pre>
+
+<h2>17. Your First Keras Neural Network</h2>
+
+<p>Suppose we want binary classification with 4 input features.</p>
+
+<pre><code>import tensorflow as tf
+from tensorflow import keras
+from tensorflow.keras import layers
+
+model = keras.Sequential([
+    layers.Input(shape=(4,)),
+    layers.Dense(8, activation="relu"),
+    layers.Dense(4, activation="relu"),
+    layers.Dense(1, activation="sigmoid")
+])
+
+model.summary()</code></pre>
+
+<p>A Sequential model is appropriate when the model is a straightforward stack where each layer has one input and one output tensor. citeturn0search3</p>
+
+<h3>Understand every line</h3>
+
+<pre><code>layers.Input(shape=(4,))</code></pre>
+<p>The model expects 4 features per sample.</p>
+
+<pre><code>layers.Dense(8, activation="relu")</code></pre>
+<p>Create a fully connected layer with 8 output neurons.</p>
+
+<pre><code>layers.Dense(4, activation="relu")</code></pre>
+<p>Create another hidden layer with 4 neurons.</p>
+
+<pre><code>layers.Dense(1, activation="sigmoid")</code></pre>
+<p>Create one output unit producing a value between 0 and 1.</p>
+
+<h2>18. Compile — What does it actually mean?</h2>
+
+<pre><code>model.compile(
+    optimizer="adam",
+    loss="binary_crossentropy",
+    metrics=["accuracy"]
+)</code></pre>
+
+<p><strong>Optimizer:</strong> determines how parameters are updated.</p>
+<p><strong>Loss:</strong> tells the training process what quantity to minimize.</p>
+<p><strong>Metrics:</strong> provide measurements of performance.</p>
+
+<p>Keras' model API supports specifying optimizer, loss and metrics through <code>compile()</code>, and <code>fit()</code> performs training for the specified epochs/batches. citeturn0search0</p>
+
+<h2>19. Complete Example: Binary Classification</h2>
+
+<pre><code>import numpy as np
+import tensorflow as tf
+from tensorflow import keras
+from tensorflow.keras import layers
+
+# Reproducibility
+np.random.seed(42)
+tf.random.set_seed(42)
+
+# 4 input features
+X = np.array([
+    [2, 60, 1, 0],
+    [5, 80, 1, 1],
+    [8, 90, 1, 1],
+    [1, 50, 0, 0],
+    [6, 85, 1, 1],
+    [3, 65, 0, 1],
+    [9, 95, 1, 1],
+    [2, 55, 0, 0]
+], dtype=np.float32)
+
+# 0 = fail, 1 = pass
+y = np.array([0, 1, 1, 0, 1, 0, 1, 0], dtype=np.float32)
+
+model = keras.Sequential([
+    layers.Input(shape=(4,)),
+    layers.Dense(8, activation="relu"),
+    layers.Dense(4, activation="relu"),
+    layers.Dense(1, activation="sigmoid")
+])
+
+model.compile(
+    optimizer=keras.optimizers.Adam(learning_rate=0.001),
+    loss="binary_crossentropy",
+    metrics=["accuracy"]
+)
+
+history = model.fit(
+    X, y,
+    epochs=100,
+    batch_size=4,
+    verbose=0
+)
+
+loss, accuracy = model.evaluate(X, y, verbose=0)
+
+print("Loss:", loss)
+print("Accuracy:", accuracy)
+
+predictions = model.predict(X, verbose=0)
+print(predictions)</code></pre>
+
+<div class="warn"><strong>Important:</strong> This tiny dataset is for learning code flow, not for judging real-world predictive performance. A serious project needs train/validation/test splits, preprocessing, appropriate metrics and enough representative data.</div>
+
+<h2>20. Prediction: probability vs class</h2>
+
+<pre><code>probabilities = model.predict(X, verbose=0)
+
+classes = (probabilities >= 0.5).astype(int)
+
+print(probabilities)
+print(classes)</code></pre>
+
+<p>The sigmoid output is a continuous value. The threshold converts it into a class label. The threshold should not automatically be assumed to be 0.5 in every production problem; it depends on the application and error costs.</p>
+
+<h2>21. See the Model's Parameters</h2>
+
+<pre><code>for layer in model.layers:
+    print(layer.name)
+    print("Weights:", layer.get_weights())</code></pre>
+
+<p>For a Dense layer, the trainable parameters include the kernel/weight matrix and bias vector.</p>
+
+<p>For a layer with 4 inputs and 8 neurons:</p>
+
+<div class="math">Weights = 4 × 8 = 32</div>
+<div class="math">Biases = 8</div>
+<div class="math">Total parameters = 40</div>
+
+<p>For the next layer with 8 inputs and 4 neurons:</p>
+
+<div class="math">8 × 4 + 4 = 36</div>
+
+<h2>22. Manual Neural Network Without TensorFlow</h2>
+
+<p>This is extremely useful for learning because it removes the framework abstraction.</p>
+
+<pre><code>import numpy as np
+
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+def sigmoid_derivative(a):
+    return a * (1 - a)
+
+# One input feature, one output
+x = 2.0
+y = 1.0
+
+w = 0.5
+b = 0.0
+
+learning_rate = 0.1
+
+for step in range(10):
+
+    # Forward pass
+    z = w * x + b
+    y_pred = sigmoid(z)
+
+    # Binary cross entropy
+    eps = 1e-7
+    loss = -(y*np.log(y_pred + eps) +
+             (1-y)*np.log(1-y_pred + eps))
+
+    # For sigmoid + binary cross entropy:
+    # dL/dz = y_pred - y
+    dL_dz = y_pred - y
+
+    # Chain rule
+    dL_dw = dL_dz * x
+    dL_db = dL_dz
+
+    # Gradient descent
+    w = w - learning_rate * dL_dw
+    b = b - learning_rate * dL_db
+
+    print(
+        f"step={step}, "
+        f"pred={y_pred:.4f}, "
+        f"loss={loss:.4f}, "
+        f"w={w:.4f}, "
+        f"b={b:.4f}"
+    )</code></pre>
+
+<div class="tip"><strong>This small program contains the heart of neural-network training:</strong> forward pass → loss → derivative → parameter update → repeat.</div>
+
+<h2>23. What TensorFlow Automates</h2>
+
+<p>In manual code, you calculate derivatives yourself. In TensorFlow, automatic differentiation can calculate gradients for you.</p>
+
+<pre><code>import tensorflow as tf
+
+x = tf.Variable(2.0)
+
+with tf.GradientTape() as tape:
+    y = x**2
+
+gradient = tape.gradient(y, x)
+
+print(gradient.numpy())</code></pre>
+
+<p>Since:</p>
+
+<div class="math">y = x²</div>
+<div class="math">dy/dx = 2x</div>
+
+<p>at x = 2, the gradient is 4.</p>
+
+<h2>24. A More Explicit TensorFlow Training Step</h2>
+
+<pre><code>import tensorflow as tf
+
+model = tf.keras.Sequential([
+    tf.keras.layers.Input(shape=(2,)),
+    tf.keras.layers.Dense(4, activation="relu"),
+    tf.keras.layers.Dense(1, activation="sigmoid")
+])
+
+optimizer = tf.keras.optimizers.Adam(learning_rate=0.001)
+loss_fn = tf.keras.losses.BinaryCrossentropy()
+
+x_batch = tf.constant([
+    [1.0, 2.0],
+    [2.0, 3.0]
+])
+
+y_batch = tf.constant([
+    [0.0],
+    [1.0]
+])
+
+with tf.GradientTape() as tape:
+    predictions = model(x_batch, training=True)
+    loss = loss_fn(y_batch, predictions)
+
+gradients = tape.gradient(loss, model.trainable_variables)
+
+optimizer.apply_gradients(
+    zip(gradients, model.trainable_variables)
+)
+
+print("Loss:", loss.numpy())</code></pre>
+
+<p>This is conceptually close to what happens during training:</p>
+
+<div class="flow">
+<div>model(x)</div><div class="arrow">→</div>
+<div>loss</div><div class="arrow">→</div>
+<div>GradientTape</div><div class="arrow">→</div>
+<div>gradients</div><div class="arrow">→</div>
+<div>optimizer</div>
+</div>
+
+<h2>25. Why Gradients Can Vanish or Explode</h2>
+
+<h3>Vanishing gradient</h3>
+<p>During backpropagation, gradients are multiplied through many derivatives. If many of those derivatives are small, the resulting gradient can become extremely small.</p>
+
+<p>This is one reason sigmoid/tanh can be problematic in very deep networks when they operate in saturated regions.</p>
+
+<h3>Exploding gradient</h3>
+<p>If repeated multiplication produces very large values, gradients can become huge. Training may become unstable.</p>
+
+<h3>Common techniques</h3>
+<ul>
+<li>Use suitable activations such as ReLU-family functions where appropriate.</li>
+<li>Use sensible initialization.</li>
+<li>Use normalization when appropriate.</li>
+<li>Use residual/skip connections in architectures where they help optimization.</li>
+<li>Use gradient clipping when exploding gradients are a concern.</li>
+<li>Choose an appropriate optimizer and learning rate.</li>
+</ul>
+
+<h2>26. Initialization</h2>
+
+<p>Weights should not normally all start at exactly the same value. Randomized initialization breaks symmetry so different neurons can learn different features.</p>
+
+<p>Keras Dense layers use configurable kernel and bias initializers; the Dense API documents <code>glorot_uniform</code> and zero bias as defaults in the TensorFlow/Keras API. citeturn0search1</p>
+
+<h3>Why not initialize every weight to zero?</h3>
+<p>If neurons in the same layer start identically and receive identical gradients, they can remain identical and fail to learn diverse representations.</p>
+
+<h2>27. Regularization and Overfitting</h2>
+
+<p>A model can memorize training data instead of learning patterns that generalize.</p>
+
+<h3>Overfitting</h3>
+<p>Training performance is very good but performance on unseen validation/test data is substantially worse.</p>
+
+<h3>Common controls</h3>
+<ul>
+<li>More representative training data</li>
+<li>Early stopping</li>
+<li>Dropout</li>
+<li>L1/L2 regularization</li>
+<li>Reducing model complexity</li>
+<li>Data augmentation for suitable domains</li>
+</ul>
+
+<h2>28. Train / Validation / Test</h2>
+
+<table>
+<tr><th>Dataset</th><th>Purpose</th></tr>
+<tr><td>Training</td><td>Learn parameters</td></tr>
+<tr><td>Validation</td><td>Choose/tune model settings and monitor generalization</td></tr>
+<tr><td>Test</td><td>Final unbiased-ish evaluation after decisions are complete</td></tr>
+</table>
+
+<div class="warn"><strong>Data leakage:</strong> Information from validation/test data must not improperly influence training or preprocessing decisions. For example, fitting a scaler using the entire dataset before splitting can leak information.</div>
+
+<h2>29. Interview Questions and Answers</h2>
+
+<div class="qa"><div class="question">Q1. What is a neural network?</div><div class="answer">A neural network is a parameterized function composed of interconnected layers of neurons. It learns weights and biases from data so that its predictions minimize a chosen loss function.</div></div>
+
+<div class="qa"><div class="question">Q2. What is a neuron?</div><div class="answer">A neuron computes a weighted sum of its inputs plus a bias and then applies an activation function: <code>a = f(wᵀx + b)</code>.</div></div>
+
+<div class="qa"><div class="question">Q3. Why do we need an activation function?</div><div class="answer">Without nonlinear activations, stacking linear layers still produces a linear function. Nonlinear activations allow the network to learn nonlinear relationships.</div></div>
+
+<div class="qa"><div class="question">Q4. What is the difference between weight and bias?</div><div class="answer">Weights determine how strongly input features contribute to a neuron. Bias shifts the neuron's pre-activation value and provides an additional degree of freedom.</div></div>
+
+<div class="qa"><div class="question">Q5. Why is ReLU commonly used in hidden layers?</div><div class="answer">ReLU is simple, computationally efficient and does not saturate on its positive side. It has a derivative of 1 for positive inputs, which can help gradient flow compared with saturating activations. It can, however, have dead units for persistently negative pre-activations.</div></div>
+
+<div class="qa"><div class="question">Q6. What is sigmoid?</div><div class="answer">Sigmoid maps a real-valued input to the interval (0,1). It is commonly used as the output activation for binary classification when the output is interpreted as a probability.</div></div>
+
+<div class="qa"><div class="question">Q7. Sigmoid vs tanh?</div><div class="answer">Sigmoid ranges from 0 to 1, while tanh ranges from -1 to 1 and is zero-centered. Both can saturate and cause small gradients in saturated regions.</div></div>
+
+<div class="qa"><div class="question">Q8. What is forward propagation?</div><div class="answer">It is the process of passing inputs through each layer using the current weights and biases to calculate the final prediction.</div></div>
+
+<div class="qa"><div class="question">Q9. What is a loss function?</div><div class="answer">A loss function maps the model's prediction and target to a numerical value representing how undesirable the prediction is according to the training objective. The optimizer tries to reduce it.</div></div>
+
+<div class="qa"><div class="question">Q10. Loss vs error?</div><div class="answer">“Error” is often used informally for the difference between prediction and target. A loss function is a defined mathematical objective that aggregates prediction discrepancies into a quantity used for optimization.</div></div>
+
+<div class="qa"><div class="question">Q11. What is gradient?</div><div class="answer">The gradient is the vector of partial derivatives of the loss with respect to model parameters. It indicates how the loss changes as the parameters change.</div></div>
+
+<div class="qa"><div class="question">Q12. What is gradient descent?</div><div class="answer">Gradient descent updates parameters in the opposite direction of the gradient: <code>w := w - learning_rate × gradient</code>.</div></div>
+
+<div class="qa"><div class="question">Q13. What happens if learning rate is too high?</div><div class="answer">Updates can overshoot useful parameter values, causing oscillation, unstable training or divergence.</div></div>
+
+<div class="qa"><div class="question">Q14. What happens if learning rate is too low?</div><div class="answer">Training can become unnecessarily slow and may make poor progress within a practical training budget.</div></div>
+
+<div class="qa"><div class="question">Q15. What is backpropagation?</div><div class="answer">Backpropagation is the algorithmic application of the chain rule used to compute gradients of the loss with respect to parameters throughout a network.</div></div>
+
+<div class="qa"><div class="question">Q16. Is backpropagation the same as gradient descent?</div><div class="answer">No. Backpropagation computes gradients. Gradient-based optimization, such as SGD or Adam, uses those gradients to update parameters.</div></div>
+
+<div class="qa"><div class="question">Q17. What is an epoch?</div><div class="answer">One epoch generally means one complete pass through the training dataset.</div></div>
+
+<div class="qa"><div class="question">Q18. What is a batch?</div><div class="answer">A batch is a subset of training examples processed together for one parameter update.</div></div>
+
+<div class="qa"><div class="question">Q19. What is a Dense layer?</div><div class="answer">A Dense layer is a fully connected layer where each output unit is connected to the inputs through a learned weight matrix and bias vector, followed optionally by an activation.</div></div>
+
+<div class="qa"><div class="question">Q20. How many parameters are in Dense(8) with 4 input features?</div><div class="answer">Weights = 4 × 8 = 32. Biases = 8. Total = 40 trainable parameters.</div></div>
+
+<div class="qa"><div class="question">Q21. Why can't we use accuracy as the only training objective?</div><div class="answer">Accuracy is not generally a smooth differentiable objective suitable for gradient-based optimization. A differentiable loss such as cross-entropy provides a training signal, while accuracy can be tracked as a metric.</div></div>
+
+<div class="qa"><div class="question">Q22. What is Adam?</div><div class="answer">Adam is a gradient-based adaptive optimization algorithm that maintains moving estimates related to the first and second moments of gradients and uses them to scale parameter updates.</div></div>
+
+<div class="qa"><div class="question">Q23. Why does a neural network need multiple layers?</div><div class="answer">Multiple layers allow the network to compose transformations and learn increasingly complex representations. The exact benefit depends on architecture and data.</div></div>
+
+<div class="qa"><div class="question">Q24. What is vanishing gradient?</div><div class="answer">It occurs when gradients become extremely small during backpropagation, making early layers learn very slowly or effectively stop learning.</div></div>
+
+<div class="qa"><div class="question">Q25. What is exploding gradient?</div><div class="answer">It occurs when gradients become extremely large, producing unstable or excessively large parameter updates.</div></div>
+
+<div class="qa"><div class="question">Q26. Why do we normalize input features?</div><div class="answer">Putting features on compatible numerical scales can make optimization better conditioned and can improve training stability and speed. The exact preprocessing should be fitted using training data only and then applied consistently.</div></div>
+
+<div class="qa"><div class="question">Q27. What is overfitting?</div><div class="answer">Overfitting occurs when a model learns training-specific patterns too closely and performs worse on unseen data.</div></div>
+
+<div class="qa"><div class="question">Q28. What does model.compile() do?</div><div class="answer">It configures the training setup, including the optimizer, loss function and metrics.</div></div>
+
+<div class="qa"><div class="question">Q29. What does model.fit() do?</div><div class="answer">It executes the training process over the supplied data for the requested epochs, performing batches and parameter updates according to the configured training setup.</div></div>
+
+<div class="qa"><div class="question">Q30. What is GradientTape?</div><div class="answer">TensorFlow's GradientTape records operations so TensorFlow can compute gradients of a target, such as a loss, with respect to variables or trainable parameters.</div></div>
+
+<h2>30. Advanced Interview Follow-ups</h2>
+
+<div class="qa"><div class="question">Q31. Explain the chain rule in a neural network.</div><div class="answer">If a parameter affects an intermediate value, which affects the prediction, which affects the loss, the derivative of the loss with respect to that parameter is the product of the derivatives along the computational path. Backpropagation organizes these chain-rule calculations efficiently.</div></div>
+
+<div class="qa"><div class="question">Q32. Why is softmax commonly used for multi-class classification?</div><div class="answer">Softmax converts a vector of logits into positive values that sum to 1, allowing the outputs to be interpreted as a categorical probability distribution. It is commonly paired with categorical or sparse categorical cross-entropy.</div></div>
+
+<div class="qa"><div class="question">Q33. Binary classification: sigmoid or softmax?</div><div class="answer">A single sigmoid output is a common formulation for binary classification. A two-unit softmax is another formulation. The chosen output/loss combination must be internally consistent with target encoding.</div></div>
+
+<div class="qa"><div class="question">Q34. Why can ReLU die?</div><div class="answer">For negative inputs, ReLU's derivative is zero. If a unit remains in the negative region for its training inputs, it may receive no gradient through that activation and stop updating effectively.</div></div>
+
+<div class="qa"><div class="question">Q35. What is an optimizer's role?</div><div class="answer">The optimizer takes gradients and applies an update rule to trainable parameters. Different optimizers use different strategies for step size, momentum, adaptive scaling and related behavior.</div></div>
+
+<div class="qa"><div class="question">Q36. What is a parameter?</div><div class="answer">A parameter is a learned value such as a weight or bias that is updated during training.</div></div>
+
+<div class="qa"><div class="question">Q37. What is a hyperparameter?</div><div class="answer">A hyperparameter is a configuration selected outside the ordinary gradient update process, such as learning rate, batch size, number of layers, hidden units, regularization strength or number of epochs.</div></div>
+
+<h2>31. Common Beginner Confusions</h2>
+
+<table>
+<tr><th>Confusion</th><th>Correct understanding</th></tr>
+<tr><td>Gradient = gradient descent</td><td>Gradient is the derivative information; gradient descent is an update procedure.</td></tr>
+<tr><td>Backpropagation updates weights</td><td>Backprop computes gradients; optimizer applies updates.</td></tr>
+<tr><td>Epoch = one weight update</td><td>An epoch can contain many batches and therefore many updates.</td></tr>
+<tr><td>Neuron = activation function</td><td>A neuron includes weighted sum + bias + activation.</td></tr>
+<tr><td>Loss = accuracy</td><td>Loss is a training objective; accuracy is a performance metric.</td></tr>
+<tr><td>More layers always means better</td><td>More capacity can help or hurt depending on data, architecture, optimization and regularization.</td></tr>
+<tr><td>TensorFlow is the algorithm</td><td>TensorFlow is a framework; the underlying ideas are mathematical algorithms.</td></tr>
+</table>
+
+<h2>32. One Mental Model to Remember Everything</h2>
+
+<div class="box">
+<p><strong>Think like this:</strong></p>
+<ol>
+<li><strong>Neuron:</strong> weighted sum + bias + activation.</li>
+<li><strong>Layer:</strong> many neurons operating together.</li>
+<li><strong>Network:</strong> multiple layers chained together.</li>
+<li><strong>Forward pass:</strong> calculate prediction.</li>
+<li><strong>Loss:</strong> measure how bad the prediction is according to the objective.</li>
+<li><strong>Gradient:</strong> determine how the loss changes with each parameter.</li>
+<li><strong>Backpropagation:</strong> efficiently calculate those gradients using the chain rule.</li>
+<li><strong>Optimizer:</strong> use gradients to update parameters.</li>
+<li><strong>Epoch:</strong> repeat across the dataset.</li>
+<li><strong>TensorFlow/Keras:</strong> automate and scale these computations.</li>
+</ol>
+</div>
+
+<h2>33. Suggested Hands-on Exercises</h2>
+
+<ol>
+<li>Implement sigmoid, tanh and ReLU using NumPy.</li>
+<li>Implement one neuron manually.</li>
+<li>Implement a two-neuron hidden layer using matrix multiplication.</li>
+<li>Calculate MSE manually.</li>
+<li>Calculate binary cross-entropy manually.</li>
+<li>Implement one gradient-descent update by hand.</li>
+<li>Implement a one-neuron classifier without TensorFlow.</li>
+<li>Rebuild it using Keras.</li>
+<li>Print the model's weights before and after training.</li>
+<li>Change learning rate from 0.001 to 0.1 and observe behavior.</li>
+<li>Change the number of hidden neurons and observe training/validation behavior.</li>
+<li>Use <code>GradientTape</code> to inspect gradients.</li>
+</ol>
+
+<h2>34. Final Revision Cheat Sheet</h2>
+
+<table>
+<tr><th>Concept</th><th>Remember</th></tr>
+<tr><td>Neuron</td><td>z = wᵀx + b; a = f(z)</td></tr>
+<tr><td>Weight</td><td>Controls input contribution</td></tr>
+<tr><td>Bias</td><td>Shifts pre-activation</td></tr>
+<tr><td>Activation</td><td>Adds nonlinearity</td></tr>
+<tr><td>Sigmoid</td><td>0 to 1</td></tr>
+<tr><td>Tanh</td><td>-1 to 1</td></tr>
+<tr><td>ReLU</td><td>max(0,x)</td></tr>
+<tr><td>Forward pass</td><td>Input → prediction</td></tr>
+<tr><td>Loss</td><td>Training objective</td></tr>
+<tr><td>Gradient</td><td>Partial derivatives of loss w.r.t. parameters</td></tr>
+<tr><td>Backpropagation</td><td>Chain-rule computation of gradients</td></tr>
+<tr><td>Gradient descent</td><td>Move opposite gradient</td></tr>
+<tr><td>Learning rate</td><td>Controls update step size</td></tr>
+<tr><td>Batch</td><td>Samples used for one update</td></tr>
+<tr><td>Epoch</td><td>One pass through training data</td></tr>
+<tr><td>Optimizer</td><td>Applies parameter-update strategy</td></tr>
+<tr><td>TensorFlow</td><td>Deep-learning framework</td></tr>
+<tr><td>Keras</td><td>High-level API for model construction/training</td></tr>
+</table>
+
+<h2>35. Recommended Learning Sequence After This Session</h2>
+
+<ol>
+<li>Linear algebra for neural networks: vectors, matrices, dot products and matrix multiplication.</li>
+<li>Calculus: derivative, partial derivative and chain rule.</li>
+<li>Loss functions: MSE, binary cross-entropy, categorical cross-entropy.</li>
+<li>Optimizers: SGD, momentum, RMSProp, Adam.</li>
+<li>Initialization, normalization and regularization.</li>
+<li>MLP classification/regression projects.</li>
+<li>CNNs for computer vision.</li>
+<li>RNN/LSTM/GRU concepts.</li>
+<li>Attention and Transformers.</li>
+<li>Embeddings, NLP and RAG.</li>
+</ol>
+
+<div class="tip">
+<strong>For your next step:</strong> Before moving to Transformers, become comfortable deriving a tiny network on paper. In particular, be able to calculate <code>Z</code>, activation, loss, one gradient and one weight update manually. That foundation will make attention, embeddings and backpropagation through modern architectures much easier.
+</div>
+
+<hr>
+<p class="small"><strong>References:</strong> TensorFlow/Keras official documentation for Dense layers, Sequential models and model training APIs. The Dense API documents the operation as activation(dot(input, kernel) + bias), and the Sequential guide describes linear stacks of layers. citeturn0search1turn0search3turn0search0</p>
+
+</div>
+</body>
+</html>

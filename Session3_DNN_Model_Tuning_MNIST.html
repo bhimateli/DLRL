@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 3 — Deep Neural Networks, Initialization, Regularization & Model Tuning</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;line-height:1.65;color:#1f2937;background:#f7f8fb;margin:0}
+.container{max-width:1120px;margin:auto;background:white;padding:38px 55px}
+h1{font-size:36px;margin-bottom:8px;color:#111827}
+h2{font-size:28px;color:#173b63;border-bottom:2px solid #dbe5f0;padding-bottom:8px;margin-top:48px}
+h3{font-size:21px;color:#245b8e;margin-top:30px}
+h4{font-size:17px;color:#374151}
+p{margin:10px 0}
+pre{background:#111827;color:#e5e7eb;padding:18px;border-radius:8px;overflow:auto;line-height:1.45}
+code{font-family:Consolas,monospace}
+.note{background:#eef6ff;border-left:5px solid #2563eb;padding:14px 18px;margin:18px 0}
+.warn{background:#fff7ed;border-left:5px solid #f97316;padding:14px 18px;margin:18px 0}
+.tip{background:#ecfdf5;border-left:5px solid #10b981;padding:14px 18px;margin:18px 0}
+.box{border:1px solid #d1d5db;border-radius:8px;padding:18px;margin:18px 0;background:#fafafa}
+table{width:100%;border-collapse:collapse;margin:18px 0}
+th,td{border:1px solid #d1d5db;padding:10px;text-align:left;vertical-align:top}
+th{background:#eaf1f8}
+.math{font-family:"Times New Roman",serif;font-size:20px;background:#f3f4f6;padding:12px;text-align:center;border-radius:6px;margin:10px 0}
+.flow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin:25px 0}
+.flow div{padding:14px 18px;border-radius:8px;background:#e8f1fb;border:1px solid #9db8d2;font-weight:bold;text-align:center}
+.arrow{font-size:25px;background:none!important;border:0!important}
+.small{font-size:14px;color:#6b7280}
+.qa{margin:18px 0;padding:16px;border:1px solid #ddd;border-radius:8px}
+.question{font-weight:bold;color:#173b63}
+.answer{margin-top:8px}
+.toc{background:#f1f5f9;padding:20px;border-radius:8px}
+li{margin:5px 0}
+hr{border:0;border-top:1px solid #ddd;margin:40px 0}
+.highlight{font-weight:bold;color:#0f4c81}
+@media(max-width:700px){.container{padding:22px}.flow{display:block}.flow div{margin:8px}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Session 3: Deep Neural Networks (DNN) and Model Tuning</h1>
+<p><strong>Level:</strong> Beginner → intermediate → advanced interview preparation</p>
+<p><strong>Hands-on:</strong> Build and tune a Deep Neural Network for image classification using the MNIST dataset with TensorFlow/Keras.</p>
+
+<div class="note">
+<strong>Prerequisite:</strong> Sessions 1 and 2. You should already understand neurons, Dense layers, activations, forward propagation, loss, Softmax, cross-entropy, gradients, backpropagation and basic Keras training.
+<br><br>
+<strong>Session 3 goal:</strong> Understand what changes when a network becomes <strong>deep</strong>, why deep networks can become difficult to train, how initialization/Batch Normalization/Dropout help, and how to choose and tune an architecture systematically.
+</div>
+
+<div class="toc">
+<h3 style="margin-top:0">Contents</h3>
+<ol>
+<li>What makes a network “deep”?</li>
+<li>Why do we need deep neural networks?</li>
+<li>DNN architecture</li>
+<li>What happens as depth increases?</li>
+<li>Weight initialization</li>
+<li>Why initialization matters</li>
+<li>Zero initialization and symmetry</li>
+<li>Glorot/Xavier initialization</li>
+<li>He initialization</li>
+<li>Vanishing gradients</li>
+<li>Exploding gradients</li>
+<li>Diagnosing gradient problems</li>
+<li>Solutions for vanishing/exploding gradients</li>
+<li>Regularization and overfitting</li>
+<li>L1 and L2 regularization</li>
+<li>Dropout</li>
+<li>Batch Normalization</li>
+<li>BatchNorm vs Dropout</li>
+<li>Choosing the right architecture</li>
+<li>Underfitting vs overfitting</li>
+<li>Model capacity</li>
+<li>Learning rate</li>
+<li>Batch size and epochs</li>
+<li>Hyperparameters</li>
+<li>Hyperparameter optimization</li>
+<li>Manual tuning strategy</li>
+<li>MNIST dataset</li>
+<li>MNIST preprocessing</li>
+<li>Baseline DNN</li>
+<li>Learning-rate tuning</li>
+<li>Dropout tuning</li>
+<li>BatchNorm model</li>
+<li>Early stopping</li>
+<li>Complete MNIST project</li>
+<li>Comparing experiments</li>
+<li>Inspecting model weights and gradients</li>
+<li>Common mistakes</li>
+<li>Advanced concepts</li>
+<li>Interview questions and answers</li>
+<li>Scenario-based interview questions</li>
+<li>Revision cheat sheet</li>
+<li>Hands-on exercises</li>
+</ol>
+</div>
+
+<h2>1. What Makes a Neural Network “Deep”?</h2>
+
+<p>A neural network becomes <strong>deep</strong> when it contains multiple hidden layers between the input and output.</p>
+
+<p>Compare:</p>
+
+<div class="flow">
+<div>Input</div><div class="arrow">→</div><div>Dense</div><div class="arrow">→</div><div>Output</div>
+</div>
+
+<p>This is a shallow network.</p>
+
+<p>A deeper network could be:</p>
+
+<div class="flow">
+<div>Input</div><div class="arrow">→</div>
+<div>Dense</div><div class="arrow">→</div>
+<div>Dense</div><div class="arrow">→</div>
+<div>Dense</div><div class="arrow">→</div>
+<div>Dense</div><div class="arrow">→</div>
+<div>Output</div>
+</div>
+
+<p>There is no universally fixed number of layers at which a network officially becomes “deep”; the term generally refers to multiple layers of learned representation.</p>
+
+<h3>DNN vs MLP</h3>
+
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>MLP</td><td>Multi-Layer Perceptron; typically a feedforward network built from Dense layers.</td></tr>
+<tr><td>DNN</td><td>Deep Neural Network; emphasizes multiple hidden layers/depth.</td></tr>
+<tr><td>CNN</td><td>Convolutional Neural Network; uses convolutional operations, especially useful for images.</td></tr>
+<tr><td>RNN</td><td>Recurrent Neural Network; uses recurrent connections for sequence processing.</td></tr>
+</table>
+
+<h2>2. Why Do We Need Deep Networks?</h2>
+
+<p>A single neuron can learn a simple decision boundary. Hidden layers allow the network to build increasingly complex representations.</p>
+
+<p>Think conceptually about an image of a handwritten digit:</p>
+
+<div class="flow">
+<div>Pixels</div><div class="arrow">→</div>
+<div>Simple patterns</div><div class="arrow">→</div>
+<div>Shapes</div><div class="arrow">→</div>
+<div>Digit structure</div><div class="arrow">→</div>
+<div>Class</div>
+</div>
+
+<p>A DNN can learn hierarchical representations. However, for images, CNNs are generally more parameter-efficient and exploit spatial structure better than a plain fully connected DNN.</p>
+
+<div class="note"><strong>Important:</strong> This session uses a DNN on MNIST because the goal is to learn deep-network training and tuning. It is not meant to claim that a fully connected DNN is the best architecture for image problems in general.</div>
+
+<h2>3. A Typical DNN Architecture</h2>
+
+<p>For MNIST, each image is 28 × 28 pixels.</p>
+
+<div class="math">28 × 28 = 784 input values</div>
+
+<p>A simple DNN could be:</p>
+
+<div class="flow">
+<div>784 inputs</div><div class="arrow">→</div>
+<div>Dense 256<br>ReLU</div><div class="arrow">→</div>
+<div>Dense 128<br>ReLU</div><div class="arrow">→</div>
+<div>Dense 64<br>ReLU</div><div class="arrow">→</div>
+<div>Dense 10<br>Softmax</div>
+</div>
+
+<p>The output contains 10 probabilities corresponding to digits 0–9.</p>
+
+<h2>4. What Happens as Depth Increases?</h2>
+
+<p>Every extra layer introduces another transformation:</p>
+
+<div class="math">A¹ = f(XW¹ + b¹)</div>
+<div class="math">A² = f(A¹W² + b²)</div>
+<div class="math">A³ = f(A²W³ + b³)</div>
+
+<p>During backpropagation, gradients must travel through these layers in the reverse direction.</p>
+
+<div class="flow">
+<div>Loss</div><div class="arrow">←</div>
+<div>Layer 4</div><div class="arrow">←</div>
+<div>Layer 3</div><div class="arrow">←</div>
+<div>Layer 2</div><div class="arrow">←</div>
+<div>Layer 1</div>
+</div>
+
+<p>This creates an important challenge:</p>
+
+<div class="box">
+<strong>Gradients can become extremely small or extremely large as they propagate through many layers.</strong>
+</div>
+
+<p>This leads directly to the vanishing-gradient and exploding-gradient problems.</p>
+
+<h2>5. Weight Initialization</h2>
+
+<p>Before training starts, the network needs initial values for its weights and biases.</p>
+
+<p>For example:</p>
+
+<pre><code>W = np.random.randn(4, 8)
+b = np.zeros(8)</code></pre>
+
+<p>The initial values matter because they influence:</p>
+
+<ul>
+<li>activation magnitudes;</li>
+<li>gradient magnitudes;</li>
+<li>symmetry between neurons;</li>
+<li>how quickly optimization starts.</li>
+</ul>
+
+<div class="tip"><strong>Initialization does not learn the model.</strong> It provides the starting point from which gradient-based training begins.</div>
+
+<h2>6. Why Not Initialize Every Weight to Zero?</h2>
+
+<p>Consider two neurons in the same layer:</p>
+
+<div class="box">
+Neuron 1: all weights = 0<br>
+Neuron 2: all weights = 0
+</div>
+
+<p>If they receive the same input and have the same bias, they produce the same output. During backpropagation, they receive the same gradient and continue to behave identically.</p>
+
+<p>This is called a <strong>symmetry problem</strong>.</p>
+
+<p>Randomized initialization helps different neurons start differently so they can learn different representations.</p>
+
+<h2>7. Initialization and Activation Functions</h2>
+
+<p>Initialization should be chosen with the network architecture and activation functions in mind.</p>
+
+<p>Two famous initialization strategies are:</p>
+
+<ul>
+<li><strong>Glorot/Xavier initialization</strong></li>
+<li><strong>He initialization</strong></li>
+</ul>
+
+<h2>8. Glorot / Xavier Initialization</h2>
+
+<p>Glorot initialization was designed to keep the scale of activations and gradients reasonably controlled across layers.</p>
+
+<p>A simplified intuition is that the variance of the weights depends on the number of input and output units.</p>
+
+<div class="math">Var(W) ≈ 2 / (fan_in + fan_out)</div>
+
+<p>For a uniform distribution, a corresponding bound is commonly derived from this variance.</p>
+
+<p>It is commonly associated with tanh and related activations, although the exact best choice depends on the architecture.</p>
+
+<h3>Keras</h3>
+
+<pre><code>layers.Dense(
+    128,
+    activation="tanh",
+    kernel_initializer="glorot_uniform"
+)</code></pre>
+
+<h2>9. He Initialization</h2>
+
+<p>He initialization was designed with ReLU-like activations in mind.</p>
+
+<div class="math">Var(W) ≈ 2 / fan_in</div>
+
+<p>Because ReLU sets negative activations to zero, its activation behavior differs from symmetric activations such as tanh.</p>
+
+<h3>Keras</h3>
+
+<pre><code>layers.Dense(
+    128,
+    activation="relu",
+    kernel_initializer="he_normal"
+)</code></pre>
+
+<div class="note"><strong>Practical rule:</strong> ReLU-family hidden layers commonly work well with He-style initialization; tanh commonly pairs with Glorot-style initialization. Framework defaults are often already sensible, but understanding the reason is important for interviews and debugging.</div>
+
+<h2>10. Weight Initialization — Visual Intuition</h2>
+
+<div class="flow">
+<div>Bad initialization</div><div class="arrow">→</div>
+<div>Activations too large/small</div><div class="arrow">→</div>
+<div>Gradients unstable</div><div class="arrow">→</div>
+<div>Training problems</div>
+</div>
+
+<p>Good initialization attempts to keep signals in a useful numerical range as they pass through the network.</p>
+
+<h2>11. Vanishing Gradient</h2>
+
+<p>The <strong>vanishing gradient problem</strong> occurs when gradients become extremely small as they propagate backward through the network.</p>
+
+<p>Suppose the gradient passed through each layer is multiplied by approximately 0.1:</p>
+
+<div class="math">0.1 × 0.1 × 0.1 × 0.1 × 0.1 = 0.00001</div>
+
+<p>After many layers, the gradient can become tiny.</p>
+
+<p>Earlier layers then receive almost no useful learning signal.</p>
+
+<h3>What happens?</h3>
+
+<ul>
+<li>Early layers learn very slowly.</li>
+<li>Weights barely change.</li>
+<li>Training can appear stuck.</li>
+<li>Deep networks can become difficult to optimize.</li>
+</ul>
+
+<h2>12. Why Sigmoid/Tanh Can Cause Vanishing Gradients</h2>
+
+<p>Sigmoid has derivative:</p>
+
+<div class="math">σ'(x) = σ(x)(1−σ(x))</div>
+
+<p>The maximum derivative is 0.25.</p>
+
+<p>So repeated multiplication through many sigmoid layers can make gradients very small.</p>
+
+<p>Tanh also saturates for large positive or negative values, where its derivative becomes small.</p>
+
+<div class="note"><strong>This is one reason ReLU-family activations became popular in deep networks.</strong></div>
+
+<h2>13. Exploding Gradient</h2>
+
+<p>The opposite problem occurs when gradients become extremely large.</p>
+
+<p>For example, if gradients are multiplied by 2 repeatedly:</p>
+
+<div class="math">2 × 2 × 2 × 2 × 2 × 2 = 64</div>
+
+<p>With many layers, values can become enormous.</p>
+
+<h3>Symptoms</h3>
+
+<ul>
+<li>Loss suddenly becomes huge.</li>
+<li>Loss becomes NaN.</li>
+<li>Weights become extremely large.</li>
+<li>Training becomes unstable.</li>
+<li>Predictions can become meaningless.</li>
+</ul>
+
+<h2>14. Vanishing vs Exploding Gradient</h2>
+
+<table>
+<tr><th>Problem</th><th>What happens</th><th>Typical symptom</th></tr>
+<tr><td>Vanishing gradient</td><td>Gradient becomes extremely small</td><td>Early layers learn very slowly</td></tr>
+<tr><td>Exploding gradient</td><td>Gradient becomes extremely large</td><td>Unstable training / NaN loss</td></tr>
+</table>
+
+<h2>15. How Do We Reduce Gradient Problems?</h2>
+
+<p>Several techniques help:</p>
+
+<ul>
+<li>Appropriate weight initialization</li>
+<li>ReLU-family activations</li>
+<li>Batch Normalization</li>
+<li>Residual/skip connections in suitable architectures</li>
+<li>Appropriate learning rate</li>
+<li>Gradient clipping</li>
+<li>Careful architecture design</li>
+</ul>
+
+<h2>16. Gradient Clipping</h2>
+
+<p>If gradients become too large, we can limit their magnitude.</p>
+
+<h3>TensorFlow/Keras</h3>
+
+<pre><code>optimizer = keras.optimizers.Adam(
+    learning_rate=0.001,
+    clipnorm=1.0
+)</code></pre>
+
+<p><code>clipnorm</code> limits the norm of the gradient. Another approach is clipping individual values.</p>
+
+<pre><code>optimizer = keras.optimizers.Adam(
+    learning_rate=0.001,
+    clipvalue=0.5
+)</code></pre>
+
+<div class="note"><strong>Interview distinction:</strong> Gradient clipping primarily addresses exploding gradients. It does not solve the fundamental cause of vanishing gradients.</div>
+
+<h2>17. Regularization</h2>
+
+<p>A high-capacity network can memorize training data.</p>
+
+<p>Regularization techniques are methods that encourage better generalization or reduce the tendency to overfit.</p>
+
+<div class="flow">
+<div>High model capacity</div><div class="arrow">→</div>
+<div>Possible overfitting</div><div class="arrow">→</div>
+<div>Regularization</div><div class="arrow">→</div>
+<div>Better generalization</div>
+</div>
+
+<p>Common techniques include:</p>
+
+<ul>
+<li>L1 regularization</li>
+<li>L2 regularization</li>
+<li>Dropout</li>
+<li>Early stopping</li>
+<li>Data augmentation where appropriate</li>
+<li>Batch Normalization can sometimes have a regularizing effect</li>
+</ul>
+
+<h2>18. L2 Regularization</h2>
+
+<p>L2 adds a penalty proportional to the squared magnitude of weights:</p>
+
+<div class="math">L<sub>total</sub> = L<sub>data</sub> + λΣw²</div>
+
+<p>The model is encouraged not to use excessively large weights.</p>
+
+<h3>Keras</h3>
+
+<pre><code>from tensorflow.keras import regularizers
+
+layers.Dense(
+    128,
+    activation="relu",
+    kernel_regularizer=regularizers.l2(0.001)
+)</code></pre>
+
+<h2>19. L1 Regularization</h2>
+
+<p>L1 adds the absolute value of weights:</p>
+
+<div class="math">L<sub>total</sub> = L<sub>data</sub> + λΣ|w|</div>
+
+<p>L1 can encourage some weights toward exactly zero and can therefore create sparse models.</p>
+
+<pre><code>layers.Dense(
+    128,
+    activation="relu",
+    kernel_regularizer=regularizers.l1(0.001)
+)</code></pre>
+
+<h2>20. L1 vs L2</h2>
+
+<table>
+<tr><th>L1</th><th>L2</th></tr>
+<tr><td>Penalty uses |w|</td><td>Penalty uses w²</td></tr>
+<tr><td>Can encourage sparsity</td><td>Generally shrinks weights smoothly</td></tr>
+<tr><td>Can push some weights to zero</td><td>Usually does not make them exactly zero</td></tr>
+</table>
+
+<h2>21. Dropout</h2>
+
+<p>Dropout is a regularization technique that randomly sets a fraction of activations to zero during training.</p>
+
+<p>Suppose:</p>
+
+<pre><code>layers.Dropout(0.3)</code></pre>
+
+<p>Conceptually, during training some activations are randomly removed.</p>
+
+<div class="flow">
+<div>Dense activations</div><div class="arrow">→</div>
+<div>Randomly drop some</div><div class="arrow">→</div>
+<div>Next layer</div>
+</div>
+
+<p>The idea is to prevent the network from relying too heavily on particular neurons or combinations of neurons.</p>
+
+<h3>Important: Dropout behaves differently during training and inference</h3>
+
+<p>During training:</p>
+
+<div class="math">Some activations are randomly dropped</div>
+
+<p>During inference:</p>
+
+<div class="math">Dropout is disabled</div>
+
+<p>Modern implementations use scaling during training so that expected activation magnitudes remain consistent.</p>
+
+<h3>Keras example</h3>
+
+<pre><code>model = keras.Sequential([
+    layers.Input(shape=(784,)),
+    layers.Dense(256, activation="relu"),
+    layers.Dropout(0.3),
+    layers.Dense(128, activation="relu"),
+    layers.Dropout(0.3),
+    layers.Dense(10, activation="softmax")
+])</code></pre>
+
+<h2>22. How Much Dropout?</h2>
+
+<p>Common values may be around 0.1–0.5, but there is no universal correct value.</p>
+
+<table>
+<tr><th>Dropout</th><th>Interpretation</th></tr>
+<tr><td>0</td><td>No dropout</td></tr>
+<tr><td>0.1</td><td>Light regularization</td></tr>
+<tr><td>0.3</td><td>Moderate regularization</td></tr>
+<tr><td>0.5</td><td>Strong regularization</td></tr>
+</table>
+
+<p>The correct value depends on the dataset and architecture.</p>
+
+<h2>23. Batch Normalization</h2>
+
+<p>Batch Normalization (BatchNorm) normalizes intermediate activations using statistics computed from a mini-batch during training, with learned scale and shift parameters.</p>
+
+<p>Conceptually:</p>
+
+<div class="math">x̂ = (x − μ<sub>batch</sub>) / √(σ²<sub>batch</sub> + ε)</div>
+
+<p>Then:</p>
+
+<div class="math">y = γx̂ + β</div>
+
+<p>Here:</p>
+
+<ul>
+<li><strong>μ</strong> = batch mean</li>
+<li><strong>σ²</strong> = batch variance</li>
+<li><strong>ε</strong> = small value for numerical stability</li>
+<li><strong>γ</strong> = learned scale</li>
+<li><strong>β</strong> = learned shift</li>
+</ul>
+
+<h2>24. Why Do We Need Batch Normalization?</h2>
+
+<p>It can help make optimization easier and more stable by controlling the scale of intermediate activations.</p>
+
+<p>It can also allow some models to train effectively with larger learning rates, although the exact behavior depends on the architecture and optimizer.</p>
+
+<h3>Keras</h3>
+
+<pre><code>model = keras.Sequential([
+    layers.Input(shape=(784,)),
+    layers.Dense(256),
+    layers.BatchNormalization(),
+    layers.ReLU(),
+    layers.Dense(128),
+    layers.BatchNormalization(),
+    layers.ReLU(),
+    layers.Dense(10, activation="softmax")
+])</code></pre>
+
+<h2>25. Where Should BatchNorm Go?</h2>
+
+<p>One common arrangement is:</p>
+
+<div class="flow">
+<div>Dense</div><div class="arrow">→</div>
+<div>BatchNorm</div><div class="arrow">→</div>
+<div>Activation</div>
+</div>
+
+<p>However, placement can vary by architecture. Modern architectures often use carefully designed normalization/activation orderings.</p>
+
+<div class="note"><strong>Do not memorize “BatchNorm must always go here.”</strong> Learn the principle and understand the architecture being used.</div>
+
+<h2>26. Batch Normalization vs Dropout</h2>
+
+<table>
+<tr><th>Batch Normalization</th><th>Dropout</th></tr>
+<tr><td>Normalizes activations</td><td>Randomly drops activations during training</td></tr>
+<tr><td>Has learned scale/shift</td><td>No learned scale/shift in the dropout layer</td></tr>
+<tr><td>Can improve optimization stability</td><td>Primarily used as regularization</td></tr>
+<tr><td>Training/inference behavior differs because batch statistics vs moving statistics are used</td><td>Dropout is active during training and disabled during inference</td></tr>
+</table>
+
+<p>They solve different problems, although both can affect generalization and training behavior.</p>
+
+<h2>27. Can We Use BatchNorm and Dropout Together?</h2>
+
+<p>Yes, but whether it helps depends on the model and data.</p>
+
+<p>Do not automatically add every regularization method.</p>
+
+<div class="tip"><strong>Good model tuning is experimental:</strong> establish a baseline, change one or a small number of important variables, compare validation performance, and keep the simpler configuration when performance is similar.</div>
+
+<h2>28. Choosing the Right Architecture</h2>
+
+<p>Architecture depends strongly on the type of data.</p>
+
+<table>
+<tr><th>Data</th><th>Common architecture family</th></tr>
+<tr><td>Tabular numerical/categorical data</td><td>MLP/DNN can be used; tree-based models are also important baselines</td></tr>
+<tr><td>Images</td><td>CNNs or modern vision architectures</td></tr>
+<tr><td>Sequences/text</td><td>Transformers are commonly used; RNNs remain useful for some settings</td></tr>
+<tr><td>Time series</td><td>Depends on forecasting structure; temporal models/Transformers/MLPs can be considered</td></tr>
+</table>
+
+<p>For this session, we intentionally use an MLP/DNN on MNIST to learn deep-network tuning concepts.</p>
+
+<h2>29. Architecture Decisions</h2>
+
+<p>When designing a DNN, you may need to choose:</p>
+
+<ul>
+<li>Number of hidden layers</li>
+<li>Number of neurons per layer</li>
+<li>Activation function</li>
+<li>Initialization</li>
+<li>Dropout rate</li>
+<li>BatchNorm placement</li>
+<li>Regularization strength</li>
+<li>Learning rate</li>
+<li>Optimizer</li>
+<li>Batch size</li>
+</ul>
+
+<p>These are mostly hyperparameters.</p>
+
+<h2>30. Model Capacity</h2>
+
+<p>Model capacity refers roughly to the complexity of functions a model can represent.</p>
+
+<p>Increasing:</p>
+
+<ul>
+<li>number of layers;</li>
+<li>number of neurons;</li>
+<li>other architecture complexity;</li>
+</ul>
+
+<p>usually increases capacity.</p>
+
+<h3>Too little capacity</h3>
+
+<p>The model may underfit.</p>
+
+<h3>Too much capacity</h3>
+
+<p>The model may overfit if data/regularization/optimization do not support it.</p>
+
+<div class="flow">
+<div>Too small</div><div class="arrow">→</div><div>Underfitting</div>
+<div class="arrow">↔</div>
+<div>Good capacity</div>
+<div class="arrow">↔</div>
+<div>Too large</div><div class="arrow">→</div><div>Overfitting risk</div>
+</div>
+
+<h2>31. Underfitting vs Overfitting</h2>
+
+<table>
+<tr><th></th><th>Training</th><th>Validation/Test</th><th>Likely interpretation</th></tr>
+<tr><td>Underfitting</td><td>Poor</td><td>Poor</td><td>Model may be too simple or optimization insufficient</td></tr>
+<tr><td>Good fit</td><td>Good</td><td>Good</td><td>Reasonable generalization</td></tr>
+<tr><td>Overfitting</td><td>Very good</td><td>Significantly worse</td><td>Model fits training data too closely</td></tr>
+</table>
+
+<h2>32. Learning Rate</h2>
+
+<p>The learning rate controls how large the optimizer's parameter updates are.</p>
+
+<div class="math">W<sub>new</sub> = W<sub>old</sub> − η∇W L</div>
+
+<p>where η is the learning rate.</p>
+
+<table>
+<tr><th>Learning rate</th><th>Possible effect</th></tr>
+<tr><td>Very small</td><td>Slow training</td></tr>
+<tr><td>Reasonable</td><td>Efficient convergence</td></tr>
+<tr><td>Too large</td><td>Oscillation/divergence/unstable training</td></tr>
+</table>
+
+<h2>33. Learning Rate Is Often More Important Than Adding Layers</h2>
+
+<p>Suppose your model is not learning.</p>
+
+<p>Do not immediately add five more layers.</p>
+
+<p>First investigate:</p>
+
+<ul>
+<li>Input preprocessing</li>
+<li>Labels</li>
+<li>Output/loss compatibility</li>
+<li>Learning rate</li>
+<li>Gradient behavior</li>
+<li>Initialization</li>
+</ul>
+
+<p>A poorly chosen learning rate can make a good architecture look like a bad model.</p>
+
+<h2>34. Learning Rate Experiments</h2>
+
+<h3>Experiment A</h3>
+
+<pre><code>optimizer = keras.optimizers.Adam(
+    learning_rate=0.0001
+)</code></pre>
+
+<h3>Experiment B</h3>
+
+<pre><code>optimizer = keras.optimizers.Adam(
+    learning_rate=0.001
+)</code></pre>
+
+<h3>Experiment C</h3>
+
+<pre><code>optimizer = keras.optimizers.Adam(
+    learning_rate=0.01
+)</code></pre>
+
+<p>Compare:</p>
+
+<ul>
+<li>training loss</li>
+<li>validation loss</li>
+<li>training accuracy</li>
+<li>validation accuracy</li>
+<li>training stability</li>
+</ul>
+
+<h2>35. Batch Size</h2>
+
+<p>Batch size determines how many examples contribute to one gradient calculation.</p>
+
+<p>Common values:</p>
+
+<pre><code>16
+32
+64
+128
+256</code></pre>
+
+<p>There is no universally best batch size.</p>
+
+<p>Larger batches can use more memory and can produce smoother gradient estimates; smaller batches can introduce more gradient noise and may sometimes generalize differently.</p>
+
+<h2>36. Epochs</h2>
+
+<p>An epoch is one pass through the training data.</p>
+
+<p>More epochs are not automatically better.</p>
+
+<div class="math">Too few epochs → under-training</div>
+<div class="math">Too many epochs → possible overfitting</div>
+
+<p>Early stopping can help decide when to stop.</p>
+
+<h2>37. Hyperparameters</h2>
+
+<p>A hyperparameter is configured outside the normal learned parameter update process.</p>
+
+<table>
+<tr><th>Hyperparameter</th><th>Example</th></tr>
+<tr><td>Learning rate</td><td>0.001</td></tr>
+<tr><td>Batch size</td><td>64</td></tr>
+<tr><td>Epochs</td><td>50</td></tr>
+<tr><td>Hidden layers</td><td>3</td></tr>
+<tr><td>Neurons</td><td>256, 128, 64</td></tr>
+<tr><td>Dropout</td><td>0.3</td></tr>
+<tr><td>L2 strength</td><td>0.001</td></tr>
+<tr><td>Optimizer</td><td>Adam</td></tr>
+</table>
+
+<p>Weights and biases are parameters; learning rate and dropout rate are hyperparameters.</p>
+
+<h2>38. Hyperparameter Optimization</h2>
+
+<p>Instead of manually choosing one value, we can search through possible values.</p>
+
+<h3>Grid Search</h3>
+
+<p>Try every combination in a predefined grid.</p>
+
+<pre><code>learning_rates = [0.0001, 0.001, 0.01]
+dropouts = [0.0, 0.2, 0.4]</code></pre>
+
+<p>This gives:</p>
+
+<div class="math">3 × 3 = 9 combinations</div>
+
+<h3>Random Search</h3>
+
+<p>Randomly sample combinations from specified distributions/ranges.</p>
+
+<h3>Bayesian Optimization</h3>
+
+<p>Uses results from previous experiments to choose promising future configurations more intelligently.</p>
+
+<h3>Hyperband / Successive Halving</h3>
+
+<p>Allocates more training resources to promising configurations and stops weak configurations early.</p>
+
+<h2>39. Manual Tuning Strategy</h2>
+
+<p>For a beginner, use this sequence:</p>
+
+<ol>
+<li>Build a simple baseline.</li>
+<li>Make sure the pipeline works.</li>
+<li>Record validation performance.</li>
+<li>Tune learning rate.</li>
+<li>Check model capacity.</li>
+<li>Address overfitting with dropout/L2/early stopping.</li>
+<li>Try BatchNorm if appropriate.</li>
+<li>Adjust batch size.</li>
+<li>Run a small systematic search.</li>
+</ol>
+
+<div class="tip"><strong>Do not change 10 things at once.</strong> If the result improves, you won't know which change caused it.</div>
+
+<h2>40. MNIST Dataset</h2>
+
+<p>MNIST contains handwritten grayscale images of digits 0–9.</p>
+
+<p>Each image:</p>
+
+<div class="math">28 × 28 pixels</div>
+
+<p>Each pixel is represented by an intensity value.</p>
+
+<p>The classification problem has:</p>
+
+<div class="math">10 classes: 0,1,2,3,4,5,6,7,8,9</div>
+
+<h2>41. Load MNIST with Keras</h2>
+
+<pre><code>import tensorflow as tf
+from tensorflow import keras
+
+(X_train, y_train), (X_test, y_test) = \
+    keras.datasets.mnist.load_data()
+
+print("Train:", X_train.shape)
+print("Test :", X_test.shape)
+print("Labels:", y_train.shape)</code></pre>
+
+<p>Typical shapes:</p>
+
+<pre><code>Train: (60000, 28, 28)
+Test : (10000, 28, 28)</code></pre>
+
+<h2>42. Inspect an MNIST Image</h2>
+
+<pre><code>import matplotlib.pyplot as plt
+
+plt.imshow(X_train[0], cmap="gray")
+plt.title(f"Label: {y_train[0]}")
+plt.axis("off")
+plt.show()</code></pre>
+
+<p>The image is a 2D matrix of pixel values.</p>
+
+<h2>43. Flattening the Image</h2>
+
+<p>A Dense layer expects a vector per sample, so for a basic DNN we flatten:</p>
+
+<div class="math">28 × 28 → 784</div>
+
+<pre><code>X_train = X_train.reshape(-1, 784)
+X_test = X_test.reshape(-1, 784)</code></pre>
+
+<p>Or more cleanly in Keras:</p>
+
+<pre><code>layers.Flatten(input_shape=(28, 28))</code></pre>
+
+<h2>44. Pixel Normalization</h2>
+
+<p>Original MNIST pixel values are commonly in:</p>
+
+<div class="math">0 to 255</div>
+
+<p>Scale them to:</p>
+
+<div class="math">0 to 1</div>
+
+<pre><code>X_train = X_train.astype("float32") / 255.0
+X_test = X_test.astype("float32") / 255.0</code></pre>
+
+<p>This gives the optimizer more manageable numerical values.</p>
+
+<h2>45. Baseline DNN</h2>
+
+<pre><code>model = keras.Sequential([
+    layers.Input(shape=(784,)),
+    layers.Dense(256, activation="relu"),
+    layers.Dense(128, activation="relu"),
+    layers.Dense(10, activation="softmax")
+])
+
+model.summary()</code></pre>
+
+<h3>Compile</h3>
+
+<pre><code>model.compile(
+    optimizer=keras.optimizers.Adam(
+        learning_rate=0.001
+    ),
+    loss="sparse_categorical_crossentropy",
+    metrics=["accuracy"]
+)</code></pre>
+
+<h3>Train</h3>
+
+<pre><code>history = model.fit(
+    X_train,
+    y_train,
+    validation_split=0.1,
+    epochs=10,
+    batch_size=128
+)</code></pre>
+
+<h2>46. Why Does Dense(10) Have Softmax?</h2>
+
+<p>There are ten mutually exclusive digit classes.</p>
+
+<p>The final layer therefore has:</p>
+
+<div class="math">10 output units</div>
+
+<p>Softmax converts them into ten probabilities:</p>
+
+<div class="math">[P(0),P(1),...,P(9)]</div>
+
+<p>The probabilities sum to 1.</p>
+
+<h2>47. Add Dropout</h2>
+
+<pre><code>dropout_model = keras.Sequential([
+    layers.Input(shape=(784,)),
+    layers.Dense(256, activation="relu"),
+    layers.Dropout(0.3),
+    layers.Dense(128, activation="relu"),
+    layers.Dropout(0.3),
+    layers.Dense(10, activation="softmax")
+])
+
+dropout_model.compile(
+    optimizer=keras.optimizers.Adam(
+        learning_rate=0.001
+    ),
+    loss="sparse_categorical_crossentropy",
+    metrics=["accuracy"]
+)</code></pre>
+
+<h3>Train</h3>
+
+<pre><code>history_dropout = dropout_model.fit(
+    X_train,
+    y_train,
+    validation_split=0.1,
+    epochs=10,
+    batch_size=128
+)</code></pre>
+
+<h2>48. Why Dropout Can Reduce Training Accuracy</h2>
+
+<p>During training, some activations are randomly removed.</p>
+
+<p>Therefore the training network is intentionally made harder to fit.</p>
+
+<p>You may see:</p>
+
+<div class="math">Training accuracy with Dropout &lt; Training accuracy without Dropout</div>
+
+<p>That is not automatically a problem.</p>
+
+<p>The important question is whether validation/test generalization improves.</p>
+
+<h2>49. Add Batch Normalization</h2>
+
+<pre><code>bn_model = keras.Sequential([
+    layers.Input(shape=(784,)),
+    layers.Dense(256),
+    layers.BatchNormalization(),
+    layers.ReLU(),
+
+    layers.Dense(128),
+    layers.BatchNormalization(),
+    layers.ReLU(),
+
+    layers.Dense(10, activation="softmax")
+])
+
+bn_model.compile(
+    optimizer=keras.optimizers.Adam(
+        learning_rate=0.001
+    ),
+    loss="sparse_categorical_crossentropy",
+    metrics=["accuracy"]
+)</code></pre>
+
+<h2>50. BatchNorm + Dropout</h2>
+
+<p>You can experiment with both:</p>
+
+<pre><code>combined_model = keras.Sequential([
+    layers.Input(shape=(784,)),
+
+    layers.Dense(256),
+    layers.BatchNormalization(),
+    layers.ReLU(),
+    layers.Dropout(0.3),
+
+    layers.Dense(128),
+    layers.BatchNormalization(),
+    layers.ReLU(),
+    layers.Dropout(0.3),
+
+    layers.Dense(10, activation="softmax")
+])</code></pre>
+
+<p>But do not assume this will automatically outperform simpler models.</p>
+
+<h2>51. Learning Rate Tuning on MNIST</h2>
+
+<p>Create a function so experiments are repeatable:</p>
+
+<pre><code>def build_model(learning_rate=0.001, dropout_rate=0.0):
+
+    model = keras.Sequential([
+        layers.Input(shape=(784,)),
+        layers.Dense(256, activation="relu"),
+        layers.Dropout(dropout_rate),
+        layers.Dense(128, activation="relu"),
+        layers.Dropout(dropout_rate),
+        layers.Dense(10, activation="softmax")
+    ])
+
+    optimizer = keras.optimizers.Adam(
+        learning_rate=learning_rate
+    )
+
+    model.compile(
+        optimizer=optimizer,
+        loss="sparse_categorical_crossentropy",
+        metrics=["accuracy"]
+    )
+
+    return model</code></pre>
+
+<h3>Experiment 1</h3>
+
+<pre><code>model_001 = build_model(
+    learning_rate=0.001,
+    dropout_rate=0.0
+)</code></pre>
+
+<h3>Experiment 2</h3>
+
+<pre><code>model_0001 = build_model(
+    learning_rate=0.0001,
+    dropout_rate=0.0
+)</code></pre>
+
+<h3>Experiment 3</h3>
+
+<pre><code>model_01 = build_model(
+    learning_rate=0.01,
+    dropout_rate=0.0
+)</code></pre>
+
+<p>Compare the validation curves.</p>
+
+<h2>52. Dropout Tuning</h2>
+
+<p>Try:</p>
+
+<pre><code>dropout_rates = [
+    0.0,
+    0.2,
+    0.3,
+    0.5
+]</code></pre>
+
+<p>For each configuration:</p>
+
+<ol>
+<li>Build the same architecture.</li>
+<li>Use the same train/validation split.</li>
+<li>Use the same number of epochs.</li>
+<li>Record best validation accuracy/loss.</li>
+<li>Compare results.</li>
+</ol>
+
+<h2>53. Simple Hyperparameter Experiment Loop</h2>
+
+<pre><code>results = []
+
+for dropout_rate in [0.0, 0.2, 0.4]:
+
+    model = build_model(
+        learning_rate=0.001,
+        dropout_rate=dropout_rate
+    )
+
+    history = model.fit(
+        X_train,
+        y_train,
+        validation_split=0.1,
+        epochs=10,
+        batch_size=128,
+        verbose=0
+    )
+
+    best_val_accuracy = max(
+        history.history["val_accuracy"]
+    )
+
+    results.append({
+        "dropout": dropout_rate,
+        "best_val_accuracy": best_val_accuracy
+    })
+
+print(results)</code></pre>
+
+<div class="note">This is a basic hyperparameter experiment, not a statistically rigorous benchmark. For serious comparisons, use fixed splits/seeds, repeated runs where practical, appropriate validation strategy and track compute/time as well as metrics.</div>
+
+<h2>54. Early Stopping on MNIST</h2>
+
+<pre><code>early_stopping = keras.callbacks.EarlyStopping(
+    monitor="val_loss",
+    patience=3,
+    restore_best_weights=True
+)
+
+model = build_model(
+    learning_rate=0.001,
+    dropout_rate=0.3
+)
+
+history = model.fit(
+    X_train,
+    y_train,
+    validation_split=0.1,
+    epochs=50,
+    batch_size=128,
+    callbacks=[early_stopping]
+)</code></pre>
+
+<p>This lets the model stop before the maximum number of epochs if validation loss stops improving.</p>
+
+<h2>55. Learning Rate Scheduling</h2>
+
+<p>Instead of keeping the learning rate fixed, it can change during training.</p>
+
+<h3>ReduceLROnPlateau</h3>
+
+<pre><code>reduce_lr = keras.callbacks.ReduceLROnPlateau(
+    monitor="val_loss",
+    factor=0.5,
+    patience=2,
+    min_lr=1e-6
+)</code></pre>
+
+<p>If validation loss stops improving, the learning rate can be reduced.</p>
+
+<h2>56. Plot MNIST Training Curves</h2>
+
+<pre><code>import matplotlib.pyplot as plt
+
+plt.plot(
+    history.history["loss"],
+    label="Training loss"
+)
+
+plt.plot(
+    history.history["val_loss"],
+    label="Validation loss"
+)
+
+plt.xlabel("Epoch")
+plt.ylabel("Loss")
+plt.legend()
+plt.show()</code></pre>
+
+<p>Accuracy:</p>
+
+<pre><code>plt.plot(
+    history.history["accuracy"],
+    label="Training accuracy"
+)
+
+plt.plot(
+    history.history["val_accuracy"],
+    label="Validation accuracy"
+)
+
+plt.xlabel("Epoch")
+plt.ylabel("Accuracy")
+plt.legend()
+plt.show()</code></pre>
+
+<h2>57. Evaluate the MNIST Model</h2>
+
+<pre><code>test_loss, test_accuracy = model.evaluate(
+    X_test,
+    y_test,
+    verbose=0
+)
+
+print("Test loss:", test_loss)
+print("Test accuracy:", test_accuracy)</code></pre>
+
+<p>The test set should be used for final evaluation rather than repeatedly using it to choose hyperparameters.</p>
+
+<h2>58. Predict MNIST Digits</h2>
+
+<pre><code>probabilities = model.predict(
+    X_test[:10],
+    verbose=0
+)
+
+predictions = np.argmax(
+    probabilities,
+    axis=1
+)
+
+print("Predictions:", predictions)
+print("Actual     :", y_test[:10])</code></pre>
+
+<h2>59. Display Predictions</h2>
+
+<pre><code>plt.figure(figsize=(12, 4))
+
+for i in range(10):
+
+    plt.subplot(2, 5, i + 1)
+
+    plt.imshow(
+        X_test[i].reshape(28, 28),
+        cmap="gray"
+    )
+
+    plt.title(
+        f"Pred: {predictions[i]} | "
+        f"Actual: {y_test[i]}"
+    )
+
+    plt.axis("off")
+
+plt.tight_layout()
+plt.show()</code></pre>
+
+<h2>60. Complete MNIST DNN Project</h2>
+
+<pre><code>import numpy as np
+import tensorflow as tf
+
+from tensorflow import keras
+from tensorflow.keras import layers
+
+import matplotlib.pyplot as plt
+
+# -----------------------------------
+# 1. Load MNIST
+# -----------------------------------
+(X_train, y_train), (X_test, y_test) = \
+    keras.datasets.mnist.load_data()
+
+# -----------------------------------
+# 2. Normalize pixels
+# -----------------------------------
+X_train = X_train.astype("float32") / 255.0
+X_test = X_test.astype("float32") / 255.0
+
+# -----------------------------------
+# 3. Build DNN
+# -----------------------------------
+model = keras.Sequential([
+    layers.Input(shape=(28, 28)),
+
+    layers.Flatten(),
+
+    layers.Dense(
+        256,
+        activation="relu",
+        kernel_initializer="he_normal"
+    ),
+
+    layers.Dropout(0.3),
+
+    layers.Dense(
+        128,
+        activation="relu",
+        kernel_initializer="he_normal"
+    ),
+
+    layers.Dropout(0.3),
+
+    layers.Dense(
+        10,
+        activation="softmax"
+    )
+])
+
+# -----------------------------------
+# 4. Compile
+# -----------------------------------
+model.compile(
+    optimizer=keras.optimizers.Adam(
+        learning_rate=0.001
+    ),
+    loss="sparse_categorical_crossentropy",
+    metrics=["accuracy"]
+)
+
+# -----------------------------------
+# 5. Callbacks
+# -----------------------------------
+early_stopping = keras.callbacks.EarlyStopping(
+    monitor="val_loss",
+    patience=3,
+    restore_best_weights=True
+)
+
+reduce_lr = keras.callbacks.ReduceLROnPlateau(
+    monitor="val_loss",
+    factor=0.5,
+    patience=2,
+    min_lr=1e-6
+)
+
+# -----------------------------------
+# 6. Train
+# -----------------------------------
+history = model.fit(
+    X_train,
+    y_train,
+    validation_split=0.1,
+    epochs=30,
+    batch_size=128,
+    callbacks=[
+        early_stopping,
+        reduce_lr
+    ],
+    verbose=1
+)
+
+# -----------------------------------
+# 7. Test
+# -----------------------------------
+test_loss, test_accuracy = model.evaluate(
+    X_test,
+    y_test,
+    verbose=0
+)
+
+print("Test loss:", test_loss)
+print("Test accuracy:", test_accuracy)
+
+# -----------------------------------
+# 8. Predictions
+# -----------------------------------
+probabilities = model.predict(
+    X_test,
+    verbose=0
+)
+
+predictions = np.argmax(
+    probabilities,
+    axis=1
+)
+
+print("First 20 predictions:")
+print(predictions[:20])
+
+print("First 20 actual:")
+print(y_test[:20])</code></pre>
+
+<h2>61. What Each Part of the MNIST Model Is Doing</h2>
+
+<table>
+<tr><th>Component</th><th>Purpose</th></tr>
+<tr><td>Flatten</td><td>Converts 28×28 image into 784-value vector</td></tr>
+<tr><td>Dense(256)</td><td>Learns first hidden representation</td></tr>
+<tr><td>ReLU</td><td>Adds nonlinearity</td></tr>
+<tr><td>He initialization</td><td>Provides suitable starting weight scale for ReLU</td></tr>
+<tr><td>Dropout(0.3)</td><td>Regularization during training</td></tr>
+<tr><td>Dense(128)</td><td>Learns deeper representation</td></tr>
+<tr><td>Dropout(0.3)</td><td>Additional regularization</td></tr>
+<tr><td>Dense(10)</td><td>One output score per digit</td></tr>
+<tr><td>Softmax</td><td>Converts scores to class probabilities</td></tr>
+<tr><td>Cross-entropy</td><td>Measures classification loss</td></tr>
+<tr><td>Adam</td><td>Updates trainable parameters using gradients</td></tr>
+<tr><td>EarlyStopping</td><td>Stops when validation loss stops improving</td></tr>
+<tr><td>ReduceLROnPlateau</td><td>Reduces learning rate when validation progress stalls</td></tr>
+</table>
+
+<h2>62. Inspect Trainable Parameters</h2>
+
+<pre><code>model.summary()
+
+print(
+    "Total parameters:",
+    model.count_params()
+)</code></pre>
+
+<p>You can also inspect individual layer weights:</p>
+
+<pre><code>for layer in model.layers:
+
+    weights = layer.get_weights()
+
+    if weights:
+        print(
+            layer.name,
+            [w.shape for w in weights]
+        )</code></pre>
+
+<h2>63. Understanding Parameter Count in MNIST</h2>
+
+<p>First Dense layer:</p>
+
+<div class="math">784 × 256 + 256</div>
+
+<p>That is:</p>
+
+<div class="math">200,704 + 256 = 200,960</div>
+
+<p>Second Dense layer:</p>
+
+<div class="math">256 × 128 + 128 = 32,896</div>
+
+<p>Output layer:</p>
+
+<div class="math">128 × 10 + 10 = 1,290</div>
+
+<p>Total:</p>
+
+<div class="math">200,960 + 32,896 + 1,290 = 235,146</div>
+
+<p>So even this small DNN has over 235 thousand trainable parameters.</p>
+
+<div class="note"><strong>This is one reason CNNs are useful for images:</strong> a fully connected network ignores the spatial locality and weight sharing that convolutional architectures exploit.</div>
+
+<h2>64. Inspect Gradients with GradientTape</h2>
+
+<p>TensorFlow can expose the gradients of a loss with respect to trainable variables.</p>
+
+<pre><code>loss_fn = keras.losses.SparseCategoricalCrossentropy()
+
+x_batch = X_train[:32]
+y_batch = y_train[:32]
+
+with tf.GradientTape() as tape:
+
+    predictions = model(
+        x_batch,
+        training=True
+    )
+
+    loss = loss_fn(
+        y_batch,
+        predictions
+    )
+
+gradients = tape.gradient(
+    loss,
+    model.trainable_variables
+)
+
+for variable, gradient in zip(
+    model.trainable_variables,
+    gradients
+):
+    if gradient is not None:
+        print(
+            variable.name,
+            gradient.shape,
+            tf.reduce_mean(
+                tf.abs(gradient)
+            ).numpy()
+        )</code></pre>
+
+<p>This is useful when investigating whether gradients are extremely small, unusually large or missing.</p>
+
+<h2>65. Detecting Vanishing/Exploding Gradients</h2>
+
+<p>A simple diagnostic:</p>
+
+<pre><code>for variable, gradient in zip(
+    model.trainable_variables,
+    gradients
+):
+
+    if gradient is None:
+        print(variable.name, "NO GRADIENT")
+        continue
+
+    grad_norm = tf.norm(gradient)
+
+    print(
+        variable.name,
+        "gradient norm:",
+        grad_norm.numpy()
+    )</code></pre>
+
+<p>This does not provide a universal threshold for “good” gradients. Interpret the values in the context of the architecture, data and training behavior.</p>
+
+<h2>66. Why Initialization and Learning Rate Are Connected</h2>
+
+<p>Imagine weights are initialized very large.</p>
+
+<p>Then activations may become large, which can produce problematic gradients and make optimization unstable.</p>
+
+<p>Imagine weights are extremely small.</p>
+
+<p>Activations and gradients may become too small.</p>
+
+<div class="flow">
+<div>Initialization</div><div class="arrow">→</div>
+<div>Activation scale</div><div class="arrow">→</div>
+<div>Gradient scale</div><div class="arrow">→</div>
+<div>Optimizer behavior</div>
+</div>
+
+<p>Therefore initialization and learning rate should not be considered completely independent concerns.</p>
+
+<h2>67. Choosing Architecture — Practical Strategy</h2>
+
+<p>For a new problem:</p>
+
+<ol>
+<li>Understand the input type.</li>
+<li>Choose an architecture appropriate to the data.</li>
+<li>Build the smallest reasonable baseline.</li>
+<li>Verify the pipeline.</li>
+<li>Monitor training and validation metrics.</li>
+<li>Increase capacity if underfitting.</li>
+<li>Add regularization if overfitting.</li>
+<li>Tune learning rate.</li>
+<li>Try architecture variations.</li>
+<li>Use systematic hyperparameter search if needed.</li>
+</ol>
+
+<div class="tip"><strong>Start simple.</strong> A simple baseline gives you a reference point. Without a baseline, “better” has no clear meaning.</div>
+
+<h2>68. How to Decide Whether to Add Layers</h2>
+
+<p>If both training and validation performance are poor, possible causes include:</p>
+
+<ul>
+<li>model capacity too low;</li>
+<li>learning rate problem;</li>
+<li>bad preprocessing;</li>
+<li>poor feature representation;</li>
+<li>insufficient training;</li>
+<li>optimization problem.</li>
+</ul>
+
+<p>If training performance is excellent but validation performance is much worse:</p>
+
+<ul>
+<li>reduce capacity;</li>
+<li>add regularization;</li>
+<li>add dropout;</li>
+<li>use early stopping;</li>
+<li>get more data if possible;</li>
+<li>check data mismatch.</li>
+</ul>
+
+<h2>69. What Is a Good Tuning Order?</h2>
+
+<p>A practical order is:</p>
+
+<div class="flow">
+<div>Data pipeline</div><div class="arrow">→</div>
+<div>Baseline</div><div class="arrow">→</div>
+<div>Learning rate</div><div class="arrow">→</div>
+<div>Capacity</div><div class="arrow">→</div>
+<div>Regularization</div><div class="arrow">→</div>
+<div>Batch size</div><div class="arrow">→</div>
+<div>Fine tuning</div>
+</div>
+
+<p>Do not spend hours searching dropout values when the model has an incorrect label encoding or the learning rate is fundamentally wrong.</p>
+
+<h2>70. Common Beginner Mistakes</h2>
+
+<h3>Mistake 1: Adding more layers whenever accuracy is low</h3>
+
+<p>Low accuracy can come from preprocessing, learning rate, labels, architecture mismatch or insufficient training.</p>
+
+<h3>Mistake 2: Using huge learning rates</h3>
+
+<p>This can cause unstable training.</p>
+
+<h3>Mistake 3: Applying Dropout during evaluation manually</h3>
+
+<p>Keras handles training/inference behavior when the layer is used normally.</p>
+
+<h3>Mistake 4: Treating BatchNorm as simple input normalization</h3>
+
+<p>BatchNorm is a trainable layer operating on activations inside the network; it is not the same thing as scaling your raw input dataset.</p>
+
+<h3>Mistake 5: Using test data to tune hyperparameters</h3>
+
+<p>This compromises the role of the test set as a final evaluation.</p>
+
+<h3>Mistake 6: Comparing experiments with different data splits</h3>
+
+<p>Use a consistent validation setup when comparing configurations.</p>
+
+<h3>Mistake 7: Looking only at accuracy</h3>
+
+<p>Loss curves, confusion matrices, per-class metrics and training stability can reveal problems hidden by aggregate accuracy.</p>
+
+<h2>71. Advanced: BatchNorm Training vs Inference</h2>
+
+<p>During training, BatchNorm uses statistics associated with the current batch and updates moving estimates.</p>
+
+<p>During inference, BatchNorm uses the learned moving statistics rather than treating the test example batch as a new training batch.</p>
+
+<div class="note"><strong>Interview point:</strong> This is one reason the model's training/inference mode matters for layers such as BatchNorm and Dropout.</div>
+
+<h2>72. Advanced: Dropout and Inference</h2>
+
+<p>Dropout is active during training but not during inference.</p>
+
+<p>Conceptually:</p>
+
+<div class="math">training=True → random dropping</div>
+<div class="math">training=False → no random dropping</div>
+
+<p>Keras manages this behavior when you use the model through the normal training/evaluation/prediction APIs.</p>
+
+<h2>73. Advanced: Why BatchNorm Can Have a Regularizing Effect</h2>
+
+<p>Batch statistics introduce some variation into activations during training. This can act as a form of noise and sometimes improve generalization.</p>
+
+<p>However:</p>
+
+<div class="box"><strong>BatchNorm is primarily a normalization/optimization technique, not simply a replacement for Dropout.</strong></div>
+
+<h2>74. Advanced: Residual Connections</h2>
+
+<p>Residual/skip connections help deep networks by providing an easier path for information and gradients.</p>
+
+<p>Instead of:</p>
+
+<div class="math">y = F(x)</div>
+
+<p>a residual block can learn:</p>
+
+<div class="math">y = F(x) + x</div>
+
+<p>This idea became fundamental in architectures such as ResNet and later influenced many deep-network designs.</p>
+
+<h2>75. Advanced: Why Residual Connections Help Gradients</h2>
+
+<p>Conceptually, the identity path gives gradients a direct route backward:</p>
+
+<div class="flow">
+<div>Output</div><div class="arrow">←</div>
+<div>F(x)</div><div class="arrow">+</div>
+<div>Identity x</div><div class="arrow">←</div>
+<div>Earlier layers</div>
+</div>
+
+<p>This can make optimization of very deep networks easier than relying only on a long chain of transformations.</p>
+
+<h2>76. Advanced: Hyperparameter Search vs Training Parameters</h2>
+
+<table>
+<tr><th>Learned during backpropagation</th><th>Selected/tuned externally</th></tr>
+<tr><td>Weights</td><td>Learning rate</td></tr>
+<tr><td>Biases</td><td>Batch size</td></tr>
+<tr><td>BatchNorm gamma</td><td>Dropout rate</td></tr>
+<tr><td>BatchNorm beta</td><td>Number of layers</td></tr>
+<tr><td></td><td>Number of neurons</td></tr>
+</table>
+
+<h2>77. Advanced: Hyperparameter Search Can Overfit Validation Data</h2>
+
+<p>This is a subtle but important concept.</p>
+
+<p>If you try hundreds of architectures and choose the one with the best validation score, your repeated decisions can indirectly overfit the validation set.</p>
+
+<p>That is another reason to preserve a final test set that is not repeatedly used during model selection.</p>
+
+<h2>78. Advanced: Reproducibility</h2>
+
+<p>For fair experiments, control random seeds where practical:</p>
+
+<pre><code>import numpy as np
+import tensorflow as tf
+
+np.random.seed(42)
+tf.random.set_seed(42)</code></pre>
+
+<p>Exact reproducibility can still depend on hardware, TensorFlow version, parallelism and other implementation details.</p>
+
+<h2>79. Advanced: Build an Experiment Table</h2>
+
+<p>When tuning, keep a record:</p>
+
+<table>
+<tr><th>Experiment</th><th>LR</th><th>Dropout</th><th>Layers</th><th>Best Val Acc</th><th>Notes</th></tr>
+<tr><td>Baseline</td><td>0.001</td><td>0</td><td>2</td><td>record</td><td>Reference</td></tr>
+<tr><td>Exp 2</td><td>0.0001</td><td>0</td><td>2</td><td>record</td><td>Slower</td></tr>
+<tr><td>Exp 3</td><td>0.001</td><td>0.3</td><td>2</td><td>record</td><td>Regularized</td></tr>
+<tr><td>Exp 4</td><td>0.001</td><td>0.3</td><td>3</td><td>record</td><td>Higher capacity</td></tr>
+</table>
+
+<p>This makes tuning scientific rather than random trial and error.</p>
+
+<h2>80. Interview Questions and Answers</h2>
+
+<div class="qa"><div class="question">Q1. What is a DNN?</div><div class="answer">A Deep Neural Network is a neural network with multiple learned hidden layers that compose transformations to learn complex representations.</div></div>
+
+<div class="qa"><div class="question">Q2. What is the difference between MLP and DNN?</div><div class="answer">MLP describes a feedforward network typically composed of fully connected layers. DNN emphasizes depth. A sufficiently deep MLP is a DNN.</div></div>
+
+<div class="qa"><div class="question">Q3. Why does increasing depth create training challenges?</div><div class="answer">Backpropagation must propagate gradients through many transformations. Gradients can become extremely small or large, making optimization difficult.</div></div>
+
+<div class="qa"><div class="question">Q4. What is weight initialization?</div><div class="answer">It is the procedure used to assign initial values to trainable weights before optimization begins.</div></div>
+
+<div class="qa"><div class="question">Q5. Why can't all weights be initialized to zero?</div><div class="answer">Neurons in the same layer can remain symmetric, receiving identical inputs, outputs and gradients, preventing them from learning distinct representations.</div></div>
+
+<div class="qa"><div class="question">Q6. What is Xavier/Glorot initialization?</div><div class="answer">An initialization strategy designed to maintain reasonable activation and gradient scales across layers, with variance related to both fan-in and fan-out.</div></div>
+
+<div class="qa"><div class="question">Q7. What is He initialization?</div><div class="answer">An initialization strategy designed especially for ReLU-like activations, commonly using variance approximately 2/fan-in.</div></div>
+
+<div class="qa"><div class="question">Q8. Why is He initialization often paired with ReLU?</div><div class="answer">Its variance scaling accounts for the activation behavior of ReLU and helps maintain useful signal magnitudes across layers.</div></div>
+
+<div class="qa"><div class="question">Q9. What is vanishing gradient?</div><div class="answer">A condition where gradients become extremely small during backpropagation, causing earlier layers to learn very slowly.</div></div>
+
+<div class="qa"><div class="question">Q10. What causes vanishing gradients?</div><div class="answer">Repeated multiplication of small derivatives through many layers is a major mechanism. Saturating activations such as sigmoid/tanh can contribute strongly.</div></div>
+
+<div class="qa"><div class="question">Q11. What is exploding gradient?</div><div class="answer">A condition where gradients become extremely large, causing unstable updates, huge weights or NaN loss.</div></div>
+
+<div class="qa"><div class="question">Q12. How can exploding gradients be controlled?</div><div class="answer">Gradient clipping, appropriate initialization, suitable learning rates, normalization and architecture choices can help.</div></div>
+
+<div class="qa"><div class="question">Q13. Does gradient clipping solve vanishing gradients?</div><div class="answer">No. Clipping is mainly used to limit excessively large gradients. It does not directly fix gradients that have become too small.</div></div>
+
+<div class="qa"><div class="question">Q14. What is regularization?</div><div class="answer">Regularization refers to techniques that constrain or modify training to reduce overfitting and improve generalization.</div></div>
+
+<div class="qa"><div class="question">Q15. What is L2 regularization?</div><div class="answer">It adds a penalty proportional to the squared magnitude of weights to the training objective.</div></div>
+
+<div class="qa"><div class="question">Q16. What is L1 regularization?</div><div class="answer">It adds a penalty proportional to the absolute value of weights and can encourage sparse solutions.</div></div>
+
+<div class="qa"><div class="question">Q17. What is Dropout?</div><div class="answer">Dropout randomly sets a fraction of activations to zero during training, reducing reliance on particular neurons and acting as a regularizer.</div></div>
+
+<div class="qa"><div class="question">Q18. Does Dropout operate during inference?</div><div class="answer">No. Standard dropout is disabled during inference; Keras manages this through training/inference mode.</div></div>
+
+<div class="qa"><div class="question">Q19. What is Batch Normalization?</div><div class="answer">BatchNorm normalizes intermediate activations using batch statistics during training and applies learned scale and shift parameters.</div></div>
+
+<div class="qa"><div class="question">Q20. What are gamma and beta in BatchNorm?</div><div class="answer">Gamma is a learned scale parameter and beta is a learned shift parameter applied after normalization.</div></div>
+
+<div class="qa"><div class="question">Q21. Is BatchNorm the same as input StandardScaler?</div><div class="answer">No. StandardScaler usually preprocesses input features using dataset-level training statistics. BatchNorm is a trainable network layer applied to intermediate activations.</div></div>
+
+<div class="qa"><div class="question">Q22. Can BatchNorm and Dropout be used together?</div><div class="answer">Yes, but they have different purposes and their combination should be validated experimentally rather than assumed to be beneficial.</div></div>
+
+<div class="qa"><div class="question">Q23. What is underfitting?</div><div class="answer">The model cannot adequately fit the training data and also performs poorly on unseen data.</div></div>
+
+<div class="qa"><div class="question">Q24. What is overfitting?</div><div class="answer">The model performs very well on training data but substantially worse on unseen data.</div></div>
+
+<div class="qa"><div class="question">Q25. What is model capacity?</div><div class="answer">It is the model's ability to represent complex functions. More layers or neurons generally increase capacity.</div></div>
+
+<div class="qa"><div class="question">Q26. What should you do if training and validation accuracy are both low?</div><div class="answer">Investigate data and labels, preprocessing, learning rate, model capacity, optimization and whether the architecture is appropriate before assuming regularization is needed.</div></div>
+
+<div class="qa"><div class="question">Q27. What should you do if training accuracy is high but validation accuracy is much lower?</div><div class="answer">Investigate overfitting, regularization, model capacity, data mismatch, leakage and whether more representative data is needed.</div></div>
+
+<div class="qa"><div class="question">Q28. What is a hyperparameter?</div><div class="answer">A configuration selected outside ordinary gradient-based parameter learning, such as learning rate, batch size, dropout rate or number of layers.</div></div>
+
+<div class="qa"><div class="question">Q29. What is hyperparameter optimization?</div><div class="answer">The systematic process of evaluating different hyperparameter configurations to identify configurations that perform well according to a validation objective.</div></div>
+
+<div class="qa"><div class="question">Q30. Grid search vs random search?</div><div class="answer">Grid search evaluates every predefined combination. Random search samples configurations, often exploring a larger continuous/discrete space more efficiently when only some hyperparameters strongly matter.</div></div>
+
+<div class="qa"><div class="question">Q31. What is Bayesian optimization?</div><div class="answer">It builds a model of the relationship between hyperparameters and observed performance and uses that information to select promising configurations for subsequent evaluation.</div></div>
+
+<div class="qa"><div class="question">Q32. Why tune learning rate before adding many layers?</div><div class="answer">A poor learning rate can prevent an otherwise suitable model from learning. Fixing optimization fundamentals often provides more useful information than increasing architecture complexity immediately.</div></div>
+
+<div class="qa"><div class="question">Q33. Why use EarlyStopping?</div><div class="answer">To stop training when validation performance stops improving and optionally restore the best weights, reducing unnecessary training and helping control overfitting.</div></div>
+
+<div class="qa"><div class="question">Q34. What is ReduceLROnPlateau?</div><div class="answer">A callback that reduces the learning rate when a monitored metric stops improving for a specified patience period.</div></div>
+
+<div class="qa"><div class="question">Q35. Why normalize MNIST pixels?</div><div class="answer">Scaling pixel values from approximately 0–255 to 0–1 gives the network inputs on a smaller, consistent numerical scale and can make optimization easier.</div></div>
+
+<div class="qa"><div class="question">Q36. Why flatten MNIST for a DNN?</div><div class="answer">A Dense layer expects a feature vector, so a 28×28 image is represented as a 784-element vector for a basic fully connected network.</div></div>
+
+<div class="qa"><div class="question">Q37. Why are CNNs usually more suitable for images than a plain DNN?</div><div class="answer">CNNs exploit spatial locality and parameter sharing, whereas a fully connected layer treats every pixel as an independent input connection and can require many more parameters.</div></div>
+
+<div class="qa"><div class="question">Q38. What is a residual connection?</div><div class="answer">A shortcut connection that adds an input to a learned transformation, often written y = F(x) + x, helping information and gradients flow through deep networks.</div></div>
+
+<div class="qa"><div class="question">Q39. Why is test data not used for hyperparameter tuning?</div><div class="answer">Repeatedly using the test set to make decisions can cause the model-selection process to overfit the test set, weakening its role as an unbiased final evaluation.</div></div>
+
+<div class="qa"><div class="question">Q40. What is the difference between a parameter and hyperparameter?</div><div class="answer">Weights and biases are learned parameters. Learning rate, dropout rate, batch size and architecture choices are hyperparameters selected outside the ordinary gradient update process.</div></div>
+
+<h2>81. Scenario-Based Interview Questions</h2>
+
+<div class="qa"><div class="question">Scenario 1: Your deep network's loss becomes NaN after a few batches. What do you investigate?</div>
+<div class="answer">Check the learning rate, input data for NaN/Inf, numerical stability, exploding gradients, initialization, loss/output compatibility and optimizer configuration. Inspect gradient norms and reduce the learning rate or use gradient clipping if appropriate.</div></div>
+
+<div class="qa"><div class="question">Scenario 2: The first layer's gradients are almost zero while the final layer gradients are normal.</div>
+<div class="answer">This can indicate vanishing gradients. Investigate activation functions, initialization, network depth and normalization/residual architecture. Inspect gradients across layers rather than only looking at the final loss.</div></div>
+
+<div class="qa"><div class="question">Scenario 3: Training accuracy reaches 99% but validation accuracy stops at 97% and then declines.</div>
+<div class="answer">This is consistent with overfitting. Compare validation curves, consider early stopping, dropout/L2 regularization, reducing model capacity or obtaining more representative data.</div></div>
+
+<div class="qa"><div class="question">Scenario 4: Adding Dropout reduces training accuracy but improves validation accuracy.</div>
+<div class="answer">That is consistent with regularization reducing overfitting. Lower training accuracy is not necessarily bad if unseen-data performance improves.</div></div>
+
+<div class="qa"><div class="question">Scenario 5: You increase layers from 3 to 10 and validation accuracy becomes worse.</div>
+<div class="answer">More depth does not guarantee better performance. Investigate optimization difficulty, gradient flow, initialization, normalization, learning rate, model capacity and whether the added layers are useful for the problem.</div></div>
+
+<div class="qa"><div class="question">Scenario 6: Learning rate 0.01 diverges but 0.001 trains normally.</div>
+<div class="answer">The larger learning rate is likely producing overly large parameter updates for that configuration. Use the stable configuration or search around a suitable range rather than assuming a larger learning rate is better.</div></div>
+
+<h2>82. Practical Tuning Workflow</h2>
+
+<div class="box">
+<p><strong>Step 1 — Baseline</strong><br>Build a small model and verify the entire pipeline.</p>
+
+<p><strong>Step 2 — Learning rate</strong><br>Try a small set such as 1e-4, 1e-3 and 1e-2 while watching stability.</p>
+
+<p><strong>Step 3 — Capacity</strong><br>Change hidden-layer width/depth if the model underfits.</p>
+
+<p><strong>Step 4 — Regularization</strong><br>If training is much better than validation, try dropout/L2/early stopping.</p>
+
+<p><strong>Step 5 — Normalization</strong><br>Experiment with BatchNorm where appropriate.</p>
+
+<p><strong>Step 6 — Batch size</strong><br>Try a few values based on compute and training behavior.</p>
+
+<p><strong>Step 7 — Systematic search</strong><br>Once the problem is understood, automate experiments.</p>
+</div>
+
+<h2>83. A Good Experiment Report</h2>
+
+<p>For each experiment record:</p>
+
+<table>
+<tr><th>Field</th><th>Example</th></tr>
+<tr><td>Model</td><td>256-128-10</td></tr>
+<tr><td>Activation</td><td>ReLU</td></tr>
+<tr><td>Initialization</td><td>He Normal</td></tr>
+<tr><td>Optimizer</td><td>Adam</td></tr>
+<tr><td>Learning rate</td><td>0.001</td></tr>
+<tr><td>Batch size</td><td>128</td></tr>
+<tr><td>Dropout</td><td>0.3</td></tr>
+<tr><td>BatchNorm</td><td>No</td></tr>
+<tr><td>Epochs</td><td>30</td></tr>
+<tr><td>Best validation accuracy</td><td>Record result</td></tr>
+<tr><td>Test accuracy</td><td>Record only after model selection</td></tr>
+<tr><td>Training time</td><td>Record</td></tr>
+</table>
+
+<h2>84. The Complete Mental Model</h2>
+
+<div class="box">
+<p><strong>Initialization:</strong> Where do the weights start?</p>
+<p>↓</p>
+<p><strong>Forward propagation:</strong> What prediction does the network make?</p>
+<p>↓</p>
+<p><strong>Loss:</strong> How wrong is the prediction?</p>
+<p>↓</p>
+<p><strong>Backpropagation:</strong> How did each parameter contribute to the loss?</p>
+<p>↓</p>
+<p><strong>Optimizer:</strong> How should parameters change?</p>
+<p>↓</p>
+<p><strong>Repeat:</strong> Does the model generalize?</p>
+<p>↓</p>
+<p><strong>Tuning:</strong> Should we change learning rate, capacity, regularization or architecture?</p>
+</div>
+
+<h2>85. Most Important Formulas</h2>
+
+<div class="math">Zˡ = Aˡ⁻¹Wˡ + bˡ</div>
+
+<div class="math">Aˡ = f(Zˡ)</div>
+
+<div class="math">W<sub>new</sub> = W<sub>old</sub> − η∇W L</div>
+
+<div class="math">Var(W)<sub>He</sub> ≈ 2/fan_in</div>
+
+<div class="math">Var(W)<sub>Glorot</sub> ≈ 2/(fan_in + fan_out)</div>
+
+<div class="math">L<sub>L2</sub> = L<sub>data</sub> + λΣw²</div>
+
+<div class="math">L<sub>L1</sub> = L<sub>data</sub> + λΣ|w|</div>
+
+<div class="math">x̂ = (x − μ<sub>batch</sub>)/√(σ²<sub>batch</sub> + ε)</div>
+
+<div class="math">y = γx̂ + β</div>
+
+<div class="math">Residual: y = F(x) + x</div>
+
+<h2>86. Session 3 Revision Cheat Sheet</h2>
+
+<table>
+<tr><th>Concept</th><th>Remember</th></tr>
+<tr><td>DNN</td><td>Multiple hidden layers learn hierarchical representations.</td></tr>
+<tr><td>Initialization</td><td>Sets starting values for trainable weights.</td></tr>
+<tr><td>Zero initialization</td><td>Can cause symmetry and identical neuron learning.</td></tr>
+<tr><td>Glorot/Xavier</td><td>Controls activation/gradient scale using fan-in and fan-out.</td></tr>
+<tr><td>He initialization</td><td>Commonly suited to ReLU-family activations.</td></tr>
+<tr><td>Vanishing gradient</td><td>Gradients become too small.</td></tr>
+<tr><td>Exploding gradient</td><td>Gradients become too large.</td></tr>
+<tr><td>Gradient clipping</td><td>Limits excessively large gradients.</td></tr>
+<tr><td>Regularization</td><td>Techniques to reduce overfitting/improve generalization.</td></tr>
+<tr><td>L1</td><td>Absolute-value weight penalty; encourages sparsity.</td></tr>
+<tr><td>L2</td><td>Squared-weight penalty; encourages smaller weights.</td></tr>
+<tr><td>Dropout</td><td>Randomly drops activations during training.</td></tr>
+<tr><td>BatchNorm</td><td>Normalizes intermediate activations with learned scale/shift.</td></tr>
+<tr><td>Capacity</td><td>Ability to represent complex functions.</td></tr>
+<tr><td>Learning rate</td><td>Controls optimizer step size.</td></tr>
+<tr><td>Hyperparameter</td><td>Configuration selected outside normal parameter learning.</td></tr>
+<tr><td>Grid search</td><td>Evaluates all specified combinations.</td></tr>
+<tr><td>Random search</td><td>Samples configurations.</td></tr>
+<tr><td>Early stopping</td><td>Stops based on validation behavior.</td></tr>
+<tr><td>MNIST</td><td>28×28 grayscale handwritten digits, 10 classes.</td></tr>
+</table>
+
+<h2>87. Hands-on Exercises</h2>
+
+<ol>
+<li>Build a baseline MNIST DNN with two Dense layers.</li>
+<li>Change 256 neurons to 128 and compare.</li>
+<li>Add a third hidden layer.</li>
+<li>Change ReLU to tanh.</li>
+<li>Compare Glorot and He initialization.</li>
+<li>Try learning rates 0.0001, 0.001 and 0.01.</li>
+<li>Add Dropout 0.2, 0.3 and 0.5.</li>
+<li>Add BatchNorm and compare training curves.</li>
+<li>Use EarlyStopping.</li>
+<li>Use ReduceLROnPlateau.</li>
+<li>Inspect model parameter counts.</li>
+<li>Inspect gradient norms with GradientTape.</li>
+<li>Record every experiment in a table.</li>
+<li>Plot training vs validation loss.</li>
+<li>Identify an experiment showing overfitting.</li>
+<li>Identify an experiment showing unstable optimization.</li>
+<li>Try gradient clipping.</li>
+<li>Explain why the DNN is not exploiting image locality.</li>
+<li>Compare the conceptual DNN architecture with a CNN.</li>
+</ol>
+
+<h2>88. What You Should Be Able to Explain After Session 3</h2>
+
+<div class="box">
+<p>You should now be able to explain:</p>
+
+<p><strong>“A deep neural network contains multiple learned transformations. As depth increases, gradients can vanish or explode during backpropagation. Appropriate initialization helps control signal scale; ReLU-family activations can improve gradient flow; Batch Normalization can stabilize activation distributions and optimization; Dropout and weight regularization can reduce overfitting; and architecture/hyperparameters such as depth, width, learning rate, batch size and regularization strength must be selected using validation-based experiments.”</strong></p>
+</div>
+
+<h2>89. Where Session 3 Takes You Next</h2>
+
+<div class="flow">
+<div>Neural Network Basics</div><div class="arrow">→</div>
+<div>MLP</div><div class="arrow">→</div>
+<div>DNN + Tuning</div><div class="arrow">→</div>
+<div>CNN</div><div class="arrow">→</div>
+<div>RNN/LSTM</div><div class="arrow">→</div>
+<div>Attention</div><div class="arrow">→</div>
+<div>Transformers</div><div class="arrow">→</div>
+<div>LLMs/RAG</div>
+</div>
+
+<p>The next major step is to understand why a plain DNN is not ideal for image structure and how <strong>CNNs</strong> solve that problem using convolution, filters, feature maps, pooling and parameter sharing.</p>
+
+<div class="tip">
+<strong>Best way to study this session:</strong> Do not only run the MNIST code. Run at least three experiments: baseline, different learning rate, and dropout. Plot validation curves and explain <em>why</em> the behavior changed. Then inspect gradients with GradientTape. That will turn the tuning concepts into practical understanding.
+</div>
+
+<hr>
+<p class="small"><strong>Reference note:</strong> The examples use TensorFlow/Keras APIs for Dense, Dropout, BatchNormalization, optimizers and callbacks, together with the Keras MNIST dataset interface. Exact training results can vary with TensorFlow version, hardware, random seeds and runtime configuration.</p>
+
+</div>
+</body>
+</html>

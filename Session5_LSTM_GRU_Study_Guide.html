@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 5 — LSTM &amp; GRU Networks: Complete Study Guide</title>
+<style>
+:root{
+  --bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--border:#2d3748;
+  --text:#d6dde6;--muted:#8b98a9;--head:#f0f6fc;
+  --accent:#58a6ff;--accent2:#7ee787;--warn:#f0b72f;--bad:#ff7b72;--purple:#d2a8ff;
+  --code:#0b0f15;
+  /* chart series (validated: dark mode, surface #161b22, all checks pass) */
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s-neutral:#c9d1d9;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+nav{position:fixed;top:0;left:0;bottom:0;width:270px;background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;padding:22px 16px}
+nav h2{font-size:15px;color:var(--accent);margin:0 0 12px;letter-spacing:.5px;text-transform:uppercase}
+nav a{display:block;color:var(--muted);text-decoration:none;font-size:14px;padding:5px 10px;border-radius:6px;border-left:2px solid transparent}
+nav a:hover{color:var(--head);background:var(--panel2);border-left-color:var(--accent)}
+nav a.sub{padding-left:24px;font-size:13px}
+main{margin-left:270px;padding:40px 56px 80px;max-width:1120px}
+header.hero{background:linear-gradient(135deg,#1f2a44,#2a1f3d);border:1px solid var(--border);border-radius:14px;padding:34px 38px;margin-bottom:36px}
+header.hero h1{margin:0 0 6px;color:var(--head);font-size:32px}
+header.hero p{margin:4px 0;color:var(--muted)}
+.tags span{display:inline-block;background:#0d1117aa;border:1px solid var(--border);border-radius:20px;padding:2px 12px;margin:10px 6px 0 0;font-size:13px;color:var(--accent2)}
+section{margin-bottom:56px}
+h2.sec{color:var(--head);font-size:26px;border-bottom:2px solid var(--border);padding-bottom:8px;margin-top:0}
+h2.sec .num{color:var(--accent);margin-right:10px}
+h3{color:var(--accent);font-size:20px;margin-top:30px}
+h4{color:var(--purple);font-size:17px;margin:22px 0 8px}
+p{margin:10px 0}
+strong{color:var(--head)}
+code{background:var(--panel2);color:#ffa657;padding:1px 6px;border-radius:4px;font-family:"JetBrains Mono",Consolas,monospace;font-size:14px}
+pre{background:var(--code);border:1px solid var(--border);border-radius:10px;padding:16px 18px;overflow-x:auto;font:13.5px/1.55 "JetBrains Mono",Consolas,monospace;color:#c9d1d9;position:relative}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+.tk-c{color:#8b949e;font-style:italic}.tk-k{color:#ff7b72}.tk-s{color:#a5d6ff}.tk-n{color:#79c0ff}.tk-f{color:#d2a8ff}
+.copy{position:absolute;top:8px;right:8px;background:var(--panel2);color:var(--muted);border:1px solid var(--border);border-radius:6px;font-size:12px;padding:3px 10px;cursor:pointer}
+.copy:hover{color:var(--head)}
+.output{background:#0a1a10;border:1px solid #23462e;color:#a7f3b5}
+.output::before{content:"OUTPUT (actual run)";display:block;color:var(--accent2);font-size:11px;letter-spacing:1px;margin-bottom:6px;font-weight:600}
+.def{background:var(--panel);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:12px 18px;margin:14px 0}
+.def b.t{color:var(--accent);display:block;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.note{background:#2a2410;border-left:4px solid var(--warn);border-radius:0 8px 8px 0;padding:12px 18px;margin:14px 0}
+.note b.t{color:var(--warn)}
+.danger{background:#2a1414;border-left:4px solid var(--bad);border-radius:0 8px 8px 0;padding:12px 18px;margin:14px 0}
+.danger b.t{color:var(--bad)}
+.good{background:#10261a;border-left:4px solid var(--accent2);border-radius:0 8px 8px 0;padding:12px 18px;margin:14px 0}
+.good b.t{color:var(--accent2)}
+.eq{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px 22px;margin:14px 0;font:16px/2 "Cambria Math","Times New Roman",serif;color:var(--head);overflow-x:auto}
+.eq .lbl{font:12px "Segoe UI",sans-serif;color:var(--muted);float:right}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}
+th{background:var(--panel2);color:var(--head);text-align:left;padding:10px 12px;border:1px solid var(--border)}
+td{padding:9px 12px;border:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:#121820}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.win{color:var(--accent2);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:16px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.card h5{margin:0 0 6px;color:var(--accent2);font-size:15px}
+.card p{margin:0;font-size:14px;color:var(--muted)}
+.fig{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;margin:18px 0;text-align:center}
+.fig figcaption{color:var(--muted);font-size:13px;margin-top:8px}
+.step{display:flex;gap:14px;margin:12px 0}
+.step .n{flex:0 0 34px;height:34px;border-radius:50%;background:var(--accent);color:#0d1117;font-weight:700;display:flex;align-items:center;justify-content:center}
+.step .b{flex:1}
+details.qa{background:var(--panel);border:1px solid var(--border);border-radius:10px;margin:10px 0;padding:0 18px}
+details.qa summary{cursor:pointer;padding:13px 0;color:var(--head);font-weight:600;list-style:none}
+details.qa summary::before{content:"Q";display:inline-block;background:var(--accent);color:#0d1117;border-radius:5px;padding:0 7px;margin-right:10px;font-size:13px}
+details.qa[open] summary{border-bottom:1px solid var(--border)}
+details.qa .ans{padding:10px 0 14px}
+.lvl{font-size:11px;padding:1px 8px;border-radius:10px;margin-left:8px;vertical-align:middle}
+.l1{background:#163a24;color:var(--accent2)}.l2{background:#3a3016;color:var(--warn)}.l3{background:#3a1616;color:var(--bad)}
+ul,ol{padding-left:24px}li{margin:4px 0}
+/* charts */
+.chart{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 18px 10px;margin:18px 0;position:relative}
+.chart h5{margin:0;color:var(--head);font-size:15px}
+.chart .sub{color:var(--muted);font-size:13px;margin:2px 0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--text);margin:4px 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart svg text{fill:var(--muted);font:11px "Segoe UI",sans-serif}
+.tip{position:absolute;pointer-events:none;background:#0b0f15;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12.5px;color:var(--text);box-shadow:0 6px 20px #0008;display:none;white-space:nowrap;z-index:5}
+.tip b{color:var(--head)}
+.tip .row{display:flex;align-items:center;gap:6px}
+.tip .sw{width:10px;height:2px;display:inline-block}
+.chart details{margin-top:6px;font-size:13px}
+.chart details summary{cursor:pointer;color:var(--muted)}
+.chart details table{font-size:12.5px}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--border);padding-top:18px}
+@media(max-width:900px){nav{display:none}main{margin-left:0;padding:24px}}
+</style>
+</head>
+<body>
+
+<nav>
+  <h2>Session 5 · LSTM / GRU</h2>
+  <a href="#s1">1. Motivation</a>
+  <a href="#s2">2. LSTM Architecture</a>
+  <a class="sub" href="#s2a">The cell at a glance</a>
+  <a class="sub" href="#s2b">Full equations</a>
+  <a href="#s3">3. The Three Gates</a>
+  <a class="sub" href="#s3a">Forget gate</a>
+  <a class="sub" href="#s3b">Input gate + candidate</a>
+  <a class="sub" href="#s3c">Output gate</a>
+  <a href="#s4">4. Cell State vs Hidden State</a>
+  <a class="sub" href="#s4a">Why gradients survive</a>
+  <a class="sub" href="#s4b">Worked numeric example</a>
+  <a class="sub" href="#s4c">NumPy LSTM = Keras</a>
+  <a href="#s5">5. GRU</a>
+  <a class="sub" href="#s5a">Update &amp; reset gates</a>
+  <a class="sub" href="#s5b">GRU worked example</a>
+  <a href="#s6">6. RNN vs LSTM vs GRU</a>
+  <a class="sub" href="#s6a">Theory comparison</a>
+  <a class="sub" href="#s6b">Experiment: long memory</a>
+  <a href="#s7">7. Project: CO₂ Forecasting</a>
+  <a class="sub" href="#s7a">Plan &amp; dataset</a>
+  <a class="sub" href="#s7b">Full code</a>
+  <a class="sub" href="#s7c">Output</a>
+  <a class="sub" href="#s7d">Charts &amp; analysis</a>
+  <a class="sub" href="#s7e">Production checklist</a>
+  <a href="#s8">8. Interview Q&amp;A</a>
+  <a href="#s9">9. Cheat Sheet</a>
+</nav>
+
+<main>
+<header class="hero">
+  <h1>Session 5 — LSTM Networks &amp; GRU</h1>
+  <p>Motivation · gates · cell state vs hidden state · GRU · RNN vs LSTM vs GRU · end-to-end LSTM forecasting project</p>
+  <p>All code, outputs and charts come from actual runs (TensorFlow 2.21, statsmodels, CPU). Nothing is illustrative.</p>
+  <div class="tags"><span>Concepts</span><span>Equations</span><span>NumPy from scratch</span><span>Keras project</span><span>Real dataset</span><span>Interview Q&amp;A</span></div>
+</header>
+
+<!-- ============================ 1 ============================ -->
+<section id="s1">
+<h2 class="sec"><span class="num">1</span>Motivation: Why We Need LSTM</h2>
+<p>Session 4 ended with the core weakness of the vanilla RNN. Its gradient through time is a <strong>product of Jacobians</strong>, ∂h<sub>t</sub>/∂h<sub>k</sub> = Π diag(tanh′)·W<sub>hh</sub>, which shrinks or grows exponentially. A factor of 0.9 per step leaves only 0.9<sup>100</sup> ≈ 2.7 × 10<sup>−5</sup> of the signal after 100 steps. In practice a SimpleRNN has <strong>short-term memory only</strong>.</p>
+
+<div class="def"><b class="t">The long-term dependency problem</b>
+The output at time t depends on an input from many steps earlier, with many irrelevant inputs in between.
+<ul style="margin:6px 0 0">
+<li><em>Language:</em> "The <strong>keys</strong> that I left on the kitchen table next to the old books <strong>are</strong> missing." The verb's number depends on a word 11 tokens back.</li>
+<li><em>Time series:</em> this December's demand depends on last December (12 steps back for monthly data, 365 for daily data).</li>
+<li><em>Logs / QA:</em> a failure at step 900 caused by a config value set at step 3.</li>
+</ul></div>
+
+<h4>The key idea (Hochreiter &amp; Schmidhuber, 1997)</h4>
+<p>Give the network a separate memory lane, the <strong>cell state c<sub>t</sub></strong>, that is updated <strong>additively</strong> rather than by repeated matrix multiplication and squashing. Then add learned <strong>gates</strong>, which are small sigmoid networks that output values between 0 and 1, to decide what to <em>erase</em>, what to <em>write</em>, and what to <em>read</em>.</p>
+<div class="grid">
+  <div class="card"><h5>Vanilla RNN</h5><p>h<sub>t</sub> = tanh(W·[h<sub>t−1</sub>, x<sub>t</sub>] + b). Memory is <em>overwritten</em> every step, so the gradient is multiplied by W·tanh′ each step.</p></div>
+  <div class="card"><h5>LSTM</h5><p>c<sub>t</sub> = f<sub>t</sub>⊙c<sub>t−1</sub> + i<sub>t</sub>⊙g<sub>t</sub>. Memory is <em>edited</em>. The gradient along c is multiplied by f<sub>t</sub>, which the model can learn to keep ≈ 1.</p></div>
+  <div class="card"><h5>History</h5><p>1997: LSTM (Hochreiter &amp; Schmidhuber). 2000: forget gate added (Gers et al.); the original had none. 2014: GRU (Cho et al.).</p></div>
+</div>
+<p><strong>Analogy:</strong> a vanilla RNN is a whiteboard you must completely rewrite every second. An LSTM is a notebook. Each second you may cross out some lines (forget), add some notes (input), and choose which notes to read aloud (output). Untouched notes survive unchanged for as long as needed.</p>
+</section>
+
+<!-- ============================ 2 ============================ -->
+<section id="s2">
+<h2 class="sec"><span class="num">2</span>LSTM Architecture</h2>
+<h3 id="s2a">2.1 The cell at a glance</h3>
+<div class="fig">
+<svg viewBox="0 0 900 430" width="100%" style="max-width:880px" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,sans-serif">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8z" fill="#8b98a9"/></marker>
+<marker id="ab" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8z" fill="#7ee787"/></marker>
+</defs>
+<rect x="120" y="40" width="660" height="330" rx="18" fill="#11161d" stroke="#2d3748" stroke-width="2"/>
+<!-- cell state highway -->
+<line x1="40" y1="90" x2="858" y2="90" stroke="#7ee787" stroke-width="3.5" marker-end="url(#ab)"/>
+<text x="40" y="78" fill="#7ee787" font-size="14">c<tspan font-size="10" dy="3">t−1</tspan></text>
+<text x="842" y="78" fill="#7ee787" font-size="14">c<tspan font-size="10" dy="3">t</tspan></text>
+<text x="450" y="30" fill="#7ee787" font-size="13" text-anchor="middle">CELL STATE: the long-term memory "highway" (only ⊙ and +, no squashing)</text>
+<!-- multiply forget -->
+<circle cx="260" cy="90" r="17" fill="#1c2330" stroke="#ff7b72" stroke-width="2"/><text x="260" y="96" fill="#ff7b72" font-size="18" text-anchor="middle">×</text>
+<!-- add -->
+<circle cx="450" cy="90" r="17" fill="#1c2330" stroke="#7ee787" stroke-width="2"/><text x="450" y="97" fill="#7ee787" font-size="20" text-anchor="middle">+</text>
+<!-- gates boxes -->
+<g font-size="14" text-anchor="middle">
+<rect x="218" y="228" width="84" height="56" rx="8" fill="#2a1414" stroke="#ff7b72"/><text x="260" y="250" fill="#ff7b72">σ</text><text x="260" y="273" fill="#ff7b72" font-size="11">forget f</text>
+<rect x="328" y="228" width="84" height="56" rx="8" fill="#10203a" stroke="#58a6ff"/><text x="370" y="250" fill="#58a6ff">σ</text><text x="370" y="273" fill="#58a6ff" font-size="11">input i</text>
+<rect x="418" y="228" width="84" height="56" rx="8" fill="#1f1a33" stroke="#d2a8ff"/><text x="460" y="250" fill="#d2a8ff">tanh</text><text x="460" y="273" fill="#d2a8ff" font-size="11">candidate g</text>
+<rect x="553" y="228" width="84" height="56" rx="8" fill="#2a2410" stroke="#f0b72f"/><text x="595" y="250" fill="#f0b72f">σ</text><text x="595" y="273" fill="#f0b72f" font-size="11">output o</text>
+</g>
+<!-- input bus -->
+<line x1="40" y1="340" x2="640" y2="340" stroke="#8b98a9" stroke-width="2"/>
+<text x="40" y="330" fill="#d6dde6" font-size="14">h<tspan font-size="10" dy="3">t−1</tspan></text>
+<line x1="150" y1="410" x2="150" y2="343" stroke="#8b98a9" stroke-width="2" marker-end="url(#a)"/>
+<text x="150" y="425" fill="#d6dde6" font-size="14" text-anchor="middle">x<tspan font-size="10" dy="3">t</tspan></text>
+<g stroke="#8b98a9" stroke-width="2">
+<line x1="260" y1="340" x2="260" y2="287" marker-end="url(#a)"/><line x1="370" y1="340" x2="370" y2="287" marker-end="url(#a)"/>
+<line x1="460" y1="340" x2="460" y2="287" marker-end="url(#a)"/><line x1="595" y1="340" x2="595" y2="287" marker-end="url(#a)"/>
+<line x1="260" y1="228" x2="260" y2="110" marker-end="url(#a)"/>
+<!-- i * g -->
+</g>
+<circle cx="415" cy="180" r="15" fill="#1c2330" stroke="#58a6ff" stroke-width="2"/><text x="415" y="186" fill="#58a6ff" font-size="16" text-anchor="middle">×</text>
+<g stroke="#8b98a9" stroke-width="2" fill="none">
+<path d="M370,228 L370,180 L398,180" marker-end="url(#a)"/>
+<path d="M460,228 L460,180 L432,180" marker-end="url(#a)"/>
+<path d="M415,165 L415,130 L450,130 L450,110" marker-end="url(#a)"/>
+</g>
+<!-- output path -->
+<rect x="660" y="140" width="64" height="34" rx="8" fill="#1f1a33" stroke="#d2a8ff"/><text x="692" y="162" fill="#d2a8ff" font-size="13" text-anchor="middle">tanh</text>
+<circle cx="692" cy="225" r="15" fill="#1c2330" stroke="#f0b72f" stroke-width="2"/><text x="692" y="231" fill="#f0b72f" font-size="16" text-anchor="middle">×</text>
+<g stroke="#8b98a9" stroke-width="2" fill="none">
+<path d="M692,92 L692,137" marker-end="url(#a)"/>
+<path d="M692,174 L692,208" marker-end="url(#a)"/>
+<path d="M637,256 L660,256 L660,225 L675,225" marker-end="url(#a)"/>
+<path d="M692,240 L692,320 L858,320" marker-end="url(#a)"/>
+<path d="M760,320 L760,10" marker-end="url(#a)"/>
+</g>
+<text x="842" y="312" fill="#d6dde6" font-size="14">h<tspan font-size="10" dy="3">t</tspan></text>
+<text x="772" y="22" fill="#d6dde6" font-size="13">output h<tspan font-size="9" dy="3">t</tspan></text>
+</svg>
+<figcaption>Figure 1 — An LSTM cell. The green line is the cell state; three sigmoid gates control erase (forget), write (input × candidate) and read (output).</figcaption>
+</div>
+
+<table>
+<tr><th>Component</th><th>Activation</th><th>Range</th><th>Role</th></tr>
+<tr><td>Forget gate f<sub>t</sub></td><td>sigmoid σ</td><td>(0, 1)</td><td>How much of each old memory element to <strong>keep</strong> (1 = keep, 0 = erase).</td></tr>
+<tr><td>Input gate i<sub>t</sub></td><td>sigmoid σ</td><td>(0, 1)</td><td>How much of the new candidate to <strong>write</strong>.</td></tr>
+<tr><td>Candidate g<sub>t</sub> (also written c̃<sub>t</sub>)</td><td>tanh</td><td>(−1, 1)</td><td><strong>What</strong> new content could be written (with sign).</td></tr>
+<tr><td>Output gate o<sub>t</sub></td><td>sigmoid σ</td><td>(0, 1)</td><td>How much of the memory to <strong>expose</strong> as h<sub>t</sub>.</td></tr>
+<tr><td>Cell state c<sub>t</sub></td><td>none (linear)</td><td>unbounded</td><td>Long-term memory.</td></tr>
+<tr><td>Hidden state h<sub>t</sub></td><td>o ⊙ tanh(c)</td><td>(−1, 1)</td><td>Short-term / working memory and the cell's output.</td></tr>
+</table>
+<div class="note"><b class="t">Why sigmoid for gates and tanh for content?</b> A gate is a soft switch, so a 0–1 range means "fraction to let through". Content must be able to push memory up <em>or</em> down, so it needs a signed, zero-centred range (−1, 1).</div>
+
+<h3 id="s2b">2.2 Full LSTM equations</h3>
+<p>Notation: [h<sub>t−1</sub>, x<sub>t</sub>] is the concatenation of the previous hidden state and the current input, ⊙ is element-wise multiplication, and σ(z) = 1/(1+e<sup>−z</sup>).</p>
+<div class="eq">
+<span class="lbl">forget gate</span>f<sub>t</sub> = σ( W<sub>f</sub> [h<sub>t−1</sub>, x<sub>t</sub>] + b<sub>f</sub> )<br>
+<span class="lbl">input gate</span>i<sub>t</sub> = σ( W<sub>i</sub> [h<sub>t−1</sub>, x<sub>t</sub>] + b<sub>i</sub> )<br>
+<span class="lbl">candidate</span>g<sub>t</sub> = tanh( W<sub>g</sub> [h<sub>t−1</sub>, x<sub>t</sub>] + b<sub>g</sub> )<br>
+<span class="lbl">output gate</span>o<sub>t</sub> = σ( W<sub>o</sub> [h<sub>t−1</sub>, x<sub>t</sub>] + b<sub>o</sub> )<br>
+<span class="lbl">cell update</span><strong>c<sub>t</sub> = f<sub>t</sub> ⊙ c<sub>t−1</sub> + i<sub>t</sub> ⊙ g<sub>t</sub></strong><br>
+<span class="lbl">hidden state</span><strong>h<sub>t</sub> = o<sub>t</sub> ⊙ tanh(c<sub>t</sub>)</strong>
+</div>
+<h4>Parameter count</h4>
+<p>Four blocks (f, i, g, o), each with input weights (H×d), recurrent weights (H×H) and a bias (H):</p>
+<div class="eq">LSTM params = 4 · H · (d + H + 1) &nbsp;&nbsp;= 4 × SimpleRNN</div>
+<p>Keras stores these as a single <code>kernel</code> (d, 4H), <code>recurrent_kernel</code> (H, 4H) and <code>bias</code> (4H,) in gate order <strong>i, f, c(g), o</strong>. That's useful to know if you ever inspect weights (Section 4.3).</p>
+</section>
+
+<!-- ============================ 3 ============================ -->
+<section id="s3">
+<h2 class="sec"><span class="num">3</span>The Three Gates in Detail</h2>
+
+<h3 id="s3a">3.1 Forget gate: "what should I erase?"</h3>
+<div class="def"><b class="t">Definition</b>f<sub>t</sub> = σ(W<sub>f</sub>[h<sub>t−1</sub>, x<sub>t</sub>] + b<sub>f</sub>), a vector in (0,1)<sup>H</sup> that multiplies the old cell state element-wise. f = 1 keeps a memory slot fully, and f = 0 wipes it.</div>
+<ul>
+<li><strong>Language example:</strong> on seeing a new subject ("<em>Ravi</em> is tall. <em>Priya</em> …"), forget the old subject's gender/number and keep the topic.</li>
+<li><strong>Time-series example:</strong> after a structural break (a new pricing policy), forget the old level and keep the seasonal pattern.</li>
+<li><strong>Forget-gate bias trick:</strong> initialise b<sub>f</sub> = 1 so f ≈ σ(1) = 0.73 at the start. The network starts by <em>remembering</em> and learns to forget, which helps gradients flow early in training. Keras does this by default (<code>unit_forget_bias=True</code>).</li>
+</ul>
+
+<h3 id="s3b">3.2 Input gate + candidate: "what should I write?"</h3>
+<div class="def"><b class="t">Definition</b>The candidate g<sub>t</sub> = tanh(·) proposes new content. The input gate i<sub>t</sub> = σ(·) decides how much of it to write. The write is i<sub>t</sub> ⊙ g<sub>t</sub>, and it is <strong>added</strong> to the memory.</div>
+<p>Splitting "what" (g) from "how much" (i) lets the network decide <em>whether</em> a step matters independently of <em>what</em> it says. In the adding problem (Section 6.2), the input gate learns to open only when the marker is 1. That is the exact ability the vanilla RNN lacks.</p>
+
+<h3 id="s3c">3.3 Output gate: "what should I reveal right now?"</h3>
+<div class="def"><b class="t">Definition</b>o<sub>t</sub> = σ(·) filters the squashed memory tanh(c<sub>t</sub>) to produce h<sub>t</sub>. The cell can hold information it doesn't currently need to show.</div>
+<p><strong>Example:</strong> a language model may store "the subject is plural" in c<sub>t</sub> but expose it through h<sub>t</sub> only when a verb is about to be predicted.</p>
+
+<table>
+<tr><th>Gate values</th><th>Behaviour</th></tr>
+<tr><td>f≈1, i≈0</td><td><strong>Hold</strong>: memory passes through unchanged (long-term storage).</td></tr>
+<tr><td>f≈0, i≈1</td><td><strong>Overwrite</strong>: replace memory with the new content.</td></tr>
+<tr><td>f≈1, i≈1</td><td><strong>Accumulate</strong>: add the new content to the old (counting, summing).</td></tr>
+<tr><td>f≈0, i≈0</td><td><strong>Reset</strong>: clear the memory.</td></tr>
+<tr><td>o≈0</td><td>Keep the memory private and output ≈ 0.</td></tr>
+</table>
+</section>
+
+<!-- ============================ 4 ============================ -->
+<section id="s4">
+<h2 class="sec"><span class="num">4</span>Cell State and Hidden State</h2>
+<table>
+<tr><th>Aspect</th><th>Cell state c<sub>t</sub></th><th>Hidden state h<sub>t</sub></th></tr>
+<tr><td>Role</td><td>Long-term memory (the "notebook")</td><td>Working memory / output (what's "said aloud")</td></tr>
+<tr><td>Update</td><td>Additive: f⊙c + i⊙g</td><td>o ⊙ tanh(c)</td></tr>
+<tr><td>Range</td><td>Unbounded</td><td>(−1, 1)</td></tr>
+<tr><td>Passed to next step?</td><td>Yes (internal only)</td><td>Yes, and also to the next layer / output</td></tr>
+<tr><td>Seen by gates?</td><td>No (except in the "peephole" variant)</td><td>Yes, gates read [h<sub>t−1</sub>, x<sub>t</sub>]</td></tr>
+<tr><td>Keras access</td><td><code>return_state=True</code> → [output, h, c]</td><td>the default layer output</td></tr>
+</table>
+
+<h3 id="s4a">4.1 Why gradients survive: the constant error carousel</h3>
+<p>Differentiate the cell update along the direct path:</p>
+<div class="eq">∂c<sub>t</sub> / ∂c<sub>t−1</sub> = f<sub>t</sub> &nbsp;&nbsp;(element-wise, direct path) &nbsp;&nbsp;⇒&nbsp;&nbsp; ∂c<sub>t</sub> / ∂c<sub>k</sub> ≈ Π<sub>j=k+1..t</sub> f<sub>j</sub></div>
+<ul>
+<li>There is <strong>no W<sub>hh</sub> matrix and no tanh′</strong> in this product. Compare the RNN's Π diag(tanh′)·W<sub>hh</sub>.</li>
+<li>If the network learns f ≈ 1 for slots that matter, the product stays ≈ 1, so the error signal travels back hundreds of steps. Hochreiter called this the <strong>constant error carousel</strong>.</li>
+<li>The gradient is <em>controlled</em>: the model learns when to let it vanish (f ≈ 0, meaning "this history is irrelevant") instead of it vanishing by accident.</li>
+<li>LSTM <strong>reduces but does not eliminate</strong> vanishing gradients. The gate paths still contain sigmoids, and exploding gradients can still occur, so keep gradient clipping on.</li>
+</ul>
+
+<h3 id="s4b">4.2 Worked numeric example (one scalar LSTM step)</h3>
+<p>Suppose memory currently holds c<sub>t−1</sub> = 2, and the pre-activations for this step come out as z<sub>f</sub>=2, z<sub>i</sub>=−1, z<sub>g</sub>=0.5, z<sub>o</sub>=1.</p>
+<table>
+<tr><th>Quantity</th><th>Computation</th><th class="num">Value</th></tr>
+<tr><td>f<sub>t</sub></td><td>σ(2)</td><td class="num">0.8808</td></tr>
+<tr><td>i<sub>t</sub></td><td>σ(−1)</td><td class="num">0.2689</td></tr>
+<tr><td>g<sub>t</sub></td><td>tanh(0.5)</td><td class="num">0.4621</td></tr>
+<tr><td>o<sub>t</sub></td><td>σ(1)</td><td class="num">0.7311</td></tr>
+<tr><td>c<sub>t</sub></td><td>0.8808·2 + 0.2689·0.4621 = 1.7616 + 0.1243</td><td class="num"><strong>1.8859</strong></td></tr>
+<tr><td>h<sub>t</sub></td><td>0.7311 · tanh(1.8859) = 0.7311 · 0.9550</td><td class="num"><strong>0.6982</strong></td></tr>
+</table>
+<p><strong>Reading it:</strong> the forget gate kept 88% of the old memory, the input gate wrote only 27% of the candidate, and the memory barely moved (2 → 1.886). The output gate exposed about 73% of tanh(c). That is "mostly remember, write a little".</p>
+
+<h3 id="s4c">4.3 LSTM and GRU from scratch in NumPy, checked against Keras</h3>
+<p>The cleanest proof that you understand the equations: take a Keras layer's weights, recompute the output by hand, and get the same numbers.</p>
+<pre><code class="py">import os; os.environ["TF_CPP_MIN_LOG_LEVEL"]="3"
+import numpy as np, tensorflow as tf
+from tensorflow import keras
+from tensorflow.keras import layers
+np.random.seed(0); tf.random.set_seed(0)
+sigmoid=lambda z:1/(1+np.exp(-z))
+T,d,H=5,3,4
+x=np.random.randn(1,T,d).astype("float32")
+
+# ---------- LSTM from scratch vs Keras ----------
+lstm=layers.LSTM(H); keras_out=lstm(x).numpy()
+W,U,b=lstm.get_weights()            # W:(d,4H) U:(H,4H) b:(4H,) gate order i,f,c(g),o
+h=np.zeros(H); c=np.zeros(H)
+for t in range(T):
+    z=x[0,t]@W+h@U+b
+    i,f,g,o=np.split(z,4)
+    i,f,o=sigmoid(i),sigmoid(f),sigmoid(o); g=np.tanh(g)
+    c=f*c+i*g                        # cell state: forget old + write new
+    h=o*np.tanh(c)                   # hidden state: filtered view of cell
+print("LSTM params keras:",lstm.count_params()," formula 4H(d+H+1)=",4*H*(d+H+1))
+print("LSTM max |numpy - keras| =",np.abs(h-keras_out[0]).max())
+
+# ---------- GRU from scratch vs Keras (reset_after=True, Keras default) ----------
+gru=layers.GRU(H); keras_out=gru(x).numpy()
+W,U,b=gru.get_weights()             # W:(d,3H) U:(H,3H) b:(2,3H) order z,r,h
+bi,br=b
+h=np.zeros(H)
+for t in range(T):
+    xz,xr,xh=np.split(x[0,t]@W+bi,3)
+    hz,hr,hh=np.split(h@U+br,3)
+    zg=sigmoid(xz+hz); r=sigmoid(xr+hr)
+    cand=np.tanh(xh+r*hh)           # reset gate scales the recurrent contribution
+    h=zg*h+(1-zg)*cand              # Keras convention: z keeps the OLD state
+print("GRU params keras:",gru.count_params()," formula 3H(d+H+2)=",3*H*(d+H+2))
+print("GRU max |numpy - keras| =",np.abs(h-keras_out[0]).max())
+print("SimpleRNN params H(d+H+1)=",H*(d+H+1))
+</code></pre>
+<pre class="output">LSTM params keras: 128  formula 4H(d+H+1)= 128
+LSTM max |numpy - keras| = 1.72943255549729e-08
+GRU params keras: 108  formula 3H(d+H+2)= 108
+GRU max |numpy - keras| = 2.5767835865053712e-08
+SimpleRNN params H(d+H+1)= 32</pre>
+<p>A difference of about 10<sup>−8</sup> is float32 round-off, so the hand-written equations match Keras exactly. The parameter formulas are confirmed too.</p>
+</section>
+
+<!-- ============================ 5 ============================ -->
+<section id="s5">
+<h2 class="sec"><span class="num">5</span>GRU: Gated Recurrent Unit</h2>
+<div class="def"><b class="t">Definition</b>The <strong>GRU</strong> (Cho et al., 2014) is a simplified LSTM. It <strong>merges the cell and hidden state</strong> into a single h<sub>t</sub> and uses <strong>two gates instead of three</strong>: an <em>update</em> gate that combines LSTM's forget and input gates, and a <em>reset</em> gate. It has no separate output gate.</div>
+
+<h3 id="s5a">5.1 Update and reset gates</h3>
+<div class="eq">
+<span class="lbl">update gate</span>z<sub>t</sub> = σ( W<sub>z</sub> x<sub>t</sub> + U<sub>z</sub> h<sub>t−1</sub> + b<sub>z</sub> )<br>
+<span class="lbl">reset gate</span>r<sub>t</sub> = σ( W<sub>r</sub> x<sub>t</sub> + U<sub>r</sub> h<sub>t−1</sub> + b<sub>r</sub> )<br>
+<span class="lbl">candidate</span>h̃<sub>t</sub> = tanh( W<sub>h</sub> x<sub>t</sub> + r<sub>t</sub> ⊙ (U<sub>h</sub> h<sub>t−1</sub>) + b<sub>h</sub> )<br>
+<span class="lbl">new state</span><strong>h<sub>t</sub> = z<sub>t</sub> ⊙ h<sub>t−1</sub> + (1 − z<sub>t</sub>) ⊙ h̃<sub>t</sub></strong>
+</div>
+<div class="grid">
+<div class="card"><h5>Update gate z: "how much to keep?"</h5><p>An interpolation between old and new. z≈1 keeps the old state (like f=1, i=0). z≈0 replaces it with the candidate. Because keep + write = 1, it acts as a <em>coupled</em> forget/input gate.</p></div>
+<div class="card"><h5>Reset gate r: "how much past to use when proposing new content?"</h5><p>r≈0 makes the candidate ignore h<sub>t−1</sub> and depend only on x<sub>t</sub>, which is useful at boundaries such as a new sentence or a regime change. r≈1 uses the full history.</p></div>
+</div>
+<div class="note"><b class="t">Convention warning (a common interview trap):</b> papers and textbooks disagree on which side z multiplies. Cho et al. and Keras/PyTorch use h<sub>t</sub> = z⊙h<sub>t−1</sub> + (1−z)⊙h̃<sub>t</sub>, so z = "keep old". Many blogs write h<sub>t</sub> = (1−z)⊙h<sub>t−1</sub> + z⊙h̃<sub>t</sub>, so z = "take new". Both are equivalent; just state which you use. Also, Keras's default <code>reset_after=True</code> applies r <em>after</em> the matrix product, r⊙(U<sub>h</sub>h<sub>t−1</sub> + b), which is the cuDNN-compatible variant and the reason its bias has shape (2, 3H).</div>
+<div class="eq">GRU params (Keras, reset_after=True) = 3 · H · (d + H + 2) &nbsp;&nbsp;≈ ¾ of LSTM</div>
+
+<h3 id="s5b">5.2 GRU worked example (scalar)</h3>
+<p>h<sub>t−1</sub> = 0.5. Pre-activations: z-gate 1, r-gate −0.5, candidate input part 0.8, candidate recurrent part 0.6.</p>
+<table>
+<tr><th>Quantity</th><th>Computation</th><th class="num">Value</th></tr>
+<tr><td>z<sub>t</sub></td><td>σ(1)</td><td class="num">0.7311</td></tr>
+<tr><td>r<sub>t</sub></td><td>σ(−0.5)</td><td class="num">0.3775</td></tr>
+<tr><td>h̃<sub>t</sub></td><td>tanh(0.8 + 0.3775·0.6) = tanh(1.0265)</td><td class="num">0.7725</td></tr>
+<tr><td>h<sub>t</sub></td><td>0.7311·0.5 + 0.2689·0.7725 = 0.3655 + 0.2077</td><td class="num"><strong>0.5733</strong></td></tr>
+</table>
+<p>The reset gate cut the history's influence on the candidate to 38%, and the update gate kept 73% of the old state.</p>
+
+<h4>LSTM vs GRU: structure</h4>
+<table>
+<tr><th></th><th>LSTM</th><th>GRU</th></tr>
+<tr><td>Gates</td><td>3 (forget, input, output) + candidate</td><td>2 (update, reset) + candidate</td></tr>
+<tr><td>States</td><td>2 (c and h)</td><td>1 (h)</td></tr>
+<tr><td>Forget / write</td><td>Independent (f and i)</td><td>Coupled (z and 1−z)</td></tr>
+<tr><td>Output exposure</td><td>Controlled by o</td><td>Always fully exposed</td></tr>
+<tr><td>Params</td><td>4H(d+H+1)</td><td>3H(d+H+2)</td></tr>
+<tr><td>Speed</td><td>Slower</td><td>~25% fewer ops per step</td></tr>
+</table>
+</section>
+
+<!-- ============================ 6 ============================ -->
+<section id="s6">
+<h2 class="sec"><span class="num">6</span>LSTM vs GRU vs Traditional RNN: Performance</h2>
+<h3 id="s6a">6.1 Theory comparison</h3>
+<table>
+<tr><th>Criterion</th><th>SimpleRNN</th><th>LSTM</th><th>GRU</th></tr>
+<tr><td>Long-range dependencies</td><td>Poor (vanishing gradients)</td><td>Strong</td><td>Strong</td></tr>
+<tr><td>Parameters (same H)</td><td>1×</td><td>≈4×</td><td>≈3×</td></tr>
+<tr><td>Training speed per epoch</td><td>Fastest</td><td>Slowest</td><td>In between</td></tr>
+<tr><td>Data needed</td><td>Least</td><td>Most</td><td>Less than LSTM</td></tr>
+<tr><td>Exploding gradients</td><td>Common, so clip</td><td>Possible, so clip</td><td>Possible, so clip</td></tr>
+<tr><td>Best when</td><td>Short windows, small data, baselines</td><td>Long or complex dependencies, more data</td><td>Similar accuracy to LSTM with less compute; small or medium data</td></tr>
+</table>
+<p><strong>What the literature says:</strong> large empirical comparisons (e.g. Chung et al. 2014; Greff et al. 2017, "LSTM: A Search Space Odyssey"; Jozefowicz et al. 2015) found that GRU and LSTM perform <em>comparably</em> on most tasks, both clearly beat vanilla RNNs on long dependencies, and the forget gate is the most important LSTM component. There is no universal winner, so <strong>try both</strong>.</p>
+
+<h3 id="s6b">6.2 Experiment: long-range memory (run for this guide)</h3>
+<p>The <strong>adding problem</strong> (from the original LSTM paper) is a benchmark built to test long-term memory. Each sequence of length T=100 has two channels: random values U(0,1) and a marker channel that is 1 at exactly two positions (one in the first 10 steps, one in the second half). The target is the <em>sum of the two marked values</em>. To solve it, the model must notice the marker early, store the value, ignore about 90 distracting steps, and add.</p>
+<pre><code class="py"># Adding problem: channel 0 = random U(0,1) values, channel 1 = marker (1 at exactly two positions,
+# one in the first 10 steps, one in the second half). Target = sum of the two marked values.
+import os, sys; os.environ["TF_CPP_MIN_LOG_LEVEL"]="3"
+import numpy as np, tensorflow as tf
+from tensorflow import keras
+from tensorflow.keras import layers
+def data(n,T,seed):
+    r=np.random.default_rng(seed); v=r.uniform(size=(n,T)); m=np.zeros((n,T))
+    a=r.integers(0,10,n); b=r.integers(T//2,T,n); m[np.arange(n),a]=1; m[np.arange(n),b]=1
+    return np.stack([v,m],-1).astype("float32"), (v[np.arange(n),a]+v[np.arange(n),b]).astype("float32")
+T=int(sys.argv[1])
+Xtr,ytr=data(10000,T,1); Xte,yte=data(2000,T,2)
+for name,L in [("SimpleRNN",layers.SimpleRNN),("LSTM",layers.LSTM),("GRU",layers.GRU)]:
+    keras.utils.set_random_seed(0)
+    m=keras.Sequential([layers.Input((T,2)),L(32),layers.Dense(1)])
+    m.compile(keras.optimizers.Adam(3e-3,clipnorm=1.0),"mse")
+    h=m.fit(Xtr,ytr,epochs=40,batch_size=128,verbose=0,validation_data=(Xte,yte))
+    v=h.history["val_loss"]
+    print(f"T={T} {name:&lt;9} test MSE={v[-1]:.4f}  (epoch10={v[9]:.4f}, epoch20={v[19]:.4f}) baseline={np.var(yte):.4f}",flush=True)
+</code></pre>
+<pre class="output">T=100 SimpleRNN test MSE=0.1643  (epoch10=0.1690, epoch20=0.1666) baseline=0.1663
+T=100 LSTM      test MSE=0.0017  (epoch10=0.1653, epoch20=0.0053) baseline=0.1663
+T=100 GRU       test MSE=0.0001  (epoch10=0.0017, epoch20=0.0004) baseline=0.1663</pre>
+<table>
+<tr><th>Model (32 units, 40 epochs, T=100)</th><th class="num">Test MSE</th><th>Verdict</th></tr>
+<tr><td>Baseline: always predict the mean</td><td class="num">0.1663</td><td>—</td></tr>
+<tr><td>SimpleRNN</td><td class="num">0.1643</td><td style="color:var(--bad)">Failed. No better than guessing the mean.</td></tr>
+<tr><td>LSTM</td><td class="num">0.0017</td><td class="win">Solved (99% error reduction)</td></tr>
+<tr><td>GRU</td><td class="num">0.0001</td><td class="win">Solved, and fastest to converge (0.0017 by epoch 10)</td></tr>
+</table>
+<div class="good"><b class="t">This is the textbook result, reproduced.</b> When the task requires <em>selectively writing</em> on a cue and <em>holding</em> it across about 90 steps, gates are essential. GRU converged faster than LSTM here (fewer parameters to tune), which matches its reputation on smaller problems.</div>
+
+<div class="note"><b class="t">An honest counter-example from the same session.</b> A simpler task, "output the first value of a length-100 noise sequence" (no marker channel), gave the <em>opposite</em> ranking after 30 epochs over two seeds: SimpleRNN MSE 0.043 / 0.024, LSTM 1.014 / 1.010, GRU 1.025 / 1.020 (baseline ≈ 1.0). Our interpretation, which is a hypothesis we didn't test further: with no cue saying <em>which</em> step to store, the gates have no signal to learn to open and close on, and the gated models hadn't escaped the plateau within 30 epochs. <strong>Lesson:</strong> "LSTM always beats RNN on long sequences" is a rule of thumb, not a law. Optimisation, the task's structure and the training budget all matter, so always run the comparison on your own problem.</div>
+
+<p>The forecasting project below gives a third, realistic data point: on a smooth series with 24-step windows, all three architectures came out <em>statistically tied</em>.</p>
+</section>
+
+<!-- ============================ 7 ============================ -->
+<section id="s7">
+<h2 class="sec"><span class="num">7</span>Hands-on: Complete Time-Series Forecasting Project with LSTM</h2>
+
+<h3 id="s7a">7.1 Project plan and dataset</h3>
+<div class="def"><b class="t">Problem statement</b>Forecast monthly atmospheric CO₂ concentration (ppm, Mauna Loa Observatory) <strong>12 months ahead</strong> from the previous 24 months. The dataset is bundled with <code>statsmodels</code>, so there is nothing to download: 2,284 weekly readings from March 1958 to December 2001, with 59 missing values.</div>
+<div class="step"><div class="n">1</div><div class="b"><strong>Load and clean:</strong> resample weekly → monthly mean, then linearly interpolate the gaps.</div></div>
+<div class="step"><div class="n">2</div><div class="b"><strong>EDA:</strong> measure trend (ppm/yr) and seasonal profile, and test stationarity with ADF.</div></div>
+<div class="step"><div class="n">3</div><div class="b"><strong>Chronological split:</strong> train 1958–1989 · validation 1990–1995 · test 1996–2001.</div></div>
+<div class="step"><div class="n">4</div><div class="b"><strong>Stationarise and scale:</strong> first difference (the Session 4 lesson), then standardise with <em>train-only</em> statistics.</div></div>
+<div class="step"><div class="n">5</div><div class="b"><strong>Windows:</strong> W=24 inputs → H=12 outputs (MIMO, one-shot multi-step).</div></div>
+<div class="step"><div class="n">6</div><div class="b"><strong>Baselines:</strong> naive, seasonal naive, and seasonal naive + drift (a strong classical benchmark).</div></div>
+<div class="step"><div class="n">7</div><div class="b"><strong>Models:</strong> a 2-layer stacked SimpleRNN, LSTM and GRU with identical structure, EarlyStopping + ReduceLROnPlateau + gradient clipping, and <strong>3 seeds each</strong>.</div></div>
+<div class="step"><div class="n">8</div><div class="b"><strong>Evaluate:</strong> RMSE/MAE in ppm (after inverting the differencing), plus RMSE per horizon.</div></div>
+<div class="step"><div class="n">9</div><div class="b"><strong>Select, save and deploy:</strong> choose the champion by <em>validation</em> (never test), save as <code>.keras</code>, reload, verify, and forecast 2002.</div></div>
+
+<h4>Key technique: inverting differencing for multi-step forecasts</h4>
+<p>The model predicts the 12 future <em>changes</em> d̂<sub>t+1</sub> … d̂<sub>t+12</sub>. Levels are rebuilt from the last known value with a cumulative sum:</p>
+<div class="eq">ŷ<sub>t+k</sub> = y<sub>t</sub> + Σ<sub>j=1..k</sub> d̂<sub>t+j</sub> &nbsp;&nbsp;&nbsp;(after un-scaling d̂ = d̂<sub>scaled</sub>·σ + μ)</div>
+<p>The <strong>seasonal naive + drift</strong> baseline is ŷ<sub>t+k</sub> = y<sub>t+k−12</sub> + (y<sub>t</sub> − y<sub>t−12</sub>): "same month last year, plus last year's growth". It is hard to beat on series like this one.</p>
+
+<h3 id="s7b">7.2 Full project code</h3>
+<p>Run as one script (<code>pip install tensorflow statsmodels pandas</code>; about 3 minutes on CPU). It works unchanged in Colab.</p>
+<pre><code class="py">"""Session 5 hands-on: complete time-series forecasting project with LSTM.
+Dataset: Mauna Loa atmospheric CO2 (ppm), bundled with statsmodels (no download).
+Task: given the last 24 months, forecast the next 12 months (multi-output / MIMO).
+Compares SimpleRNN vs LSTM vs GRU (3 seeds each) against classical baselines.
+"""
+import os, time, json
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
+import numpy as np, pandas as pd, tensorflow as tf
+import statsmodels.api as sm
+from statsmodels.tsa.stattools import adfuller
+from tensorflow import keras
+from tensorflow.keras import layers
+
+# ============ STEP 1: Load &amp; clean ============
+raw = sm.datasets.co2.load_pandas().data                    # weekly, has NaNs
+print("Raw weekly rows:", len(raw), "| missing:", int(raw.co2.isna().sum()))
+y = raw.co2.resample("MS").mean().interpolate("linear")     # monthly mean, fill gaps
+print(f"Monthly series: {len(y)} months, {y.index[0]:%Y-%m} to {y.index[-1]:%Y-%m}")
+print(y.describe().round(2).to_string())
+
+# ============ STEP 2: EDA - trend, seasonality, stationarity ============
+annual = y.groupby(y.index.year).mean()
+print(f"Avg yearly increase: {annual.diff().mean():.2f} ppm/yr")
+seasonal = (y - y.rolling(12, center=True).mean()).groupby(y.index.month).mean()
+print("Seasonal profile (ppm vs trend), peak month:", seasonal.idxmax(),
+      f"(+{seasonal.max():.2f}) | trough month:", seasonal.idxmin(), f"({seasonal.min():.2f})")
+print(f"ADF p-value raw        : {adfuller(y)[1]:.4f}")
+print(f"ADF p-value 1st diff   : {adfuller(y.diff().dropna())[1]:.4f}")
+
+# ============ STEP 3: Chronological split ============
+TRAIN_END, VAL_END = "1989-12-01", "1995-12-01"
+vals = y.values.astype("float32"); dates = y.index
+i_tr = dates.get_loc(TRAIN_END); i_va = dates.get_loc(VAL_END)
+print(f"Train: {dates[0]:%Y-%m}..{dates[i_tr]:%Y-%m} ({i_tr+1})  "
+      f"Val: ..{dates[i_va]:%Y-%m} ({i_va-i_tr})  Test: ..{dates[-1]:%Y-%m} ({len(vals)-i_va-1})")
+
+# ============ STEP 4: Stationarise (difference) + scale with TRAIN stats ============
+d = np.diff(vals, prepend=np.nan)                 # d[t] = y[t] - y[t-1]; d[0] = NaN
+mu, sd = np.nanmean(d[1:i_tr+1]), np.nanstd(d[1:i_tr+1])
+ds = (d - mu) / sd
+
+# ============ STEP 5: Sliding windows (W=24 inputs -&gt; H=12 outputs) ============
+W, H = 24, 12
+def windows(first_target, last_target):
+    """Origins t: inputs ds[t-W+1..t], targets ds[t+1..t+H], all targets in [first,last]."""
+    X, Y, O = [], [], []
+    for t in range(max(W, first_target - 1), last_target - H + 1):
+        X.append(ds[t-W+1:t+1]); Y.append(ds[t+1:t+H+1]); O.append(t)
+    return np.array(X)[..., None], np.array(Y), np.array(O)
+X_tr, Y_tr, O_tr = windows(1, i_tr)
+X_va, Y_va, O_va = windows(i_tr + 1, i_va)
+X_te, Y_te, O_te = windows(i_va + 1, len(vals) - 1)
+print("Shapes  X_train", X_tr.shape, " X_val", X_va.shape, " X_test", X_te.shape)
+
+def to_levels(origins, d_scaled):
+    """Invert scaling + differencing: y[t+k] = y[t] + sum_{j&lt;=k} d[t+j]."""
+    return vals[origins][:, None] + np.cumsum(d_scaled * sd + mu, axis=1)
+actual_te = np.stack([vals[o+1:o+H+1] for o in O_te])
+
+# ============ STEP 6: Baselines (always!) ============
+naive  = np.repeat(vals[O_te][:, None], H, axis=1)                         # last value
+snaive = np.stack([vals[o+1-12:o+H+1-12] for o in O_te])                   # same month last yr
+sdrift = snaive + (vals[O_te] - vals[O_te-12])[:, None]                    # + last yr's growth
+rmse = lambda a, p: float(np.sqrt(np.mean((a - p) ** 2)))
+mae  = lambda a, p: float(np.mean(np.abs(a - p)))
+
+# ============ STEP 7: Models ============
+def build(kind, units=64):
+    L = {"SimpleRNN": layers.SimpleRNN, "LSTM": layers.LSTM, "GRU": layers.GRU}[kind]
+    m = keras.Sequential([
+        layers.Input((W, 1)),
+        L(units, return_sequences=True),
+        layers.Dropout(0.1),
+        L(units // 2),
+        layers.Dense(H),                     # MIMO: all 12 horizons at once
+    ], name=kind)
+    m.compile(optimizer=keras.optimizers.Adam(1e-3, clipnorm=1.0), loss="mse", metrics=["mae"])
+    return m
+
+results, best = {}, {}
+for kind in ["SimpleRNN", "LSTM", "GRU"]:
+    runs = []
+    for seed in [0, 1, 2]:
+        keras.utils.set_random_seed(seed)
+        m = build(kind)
+        cb = [keras.callbacks.EarlyStopping("val_loss", patience=15, restore_best_weights=True),
+              keras.callbacks.ReduceLROnPlateau("val_loss", factor=0.5, patience=6, min_lr=1e-5)]
+        t0 = time.time()
+        h = m.fit(X_tr, Y_tr, validation_data=(X_va, Y_va), epochs=300, batch_size=32,
+                  callbacks=cb, verbose=0)
+        secs = time.time() - t0
+        val_rmse = rmse(np.stack([vals[o+1:o+H+1] for o in O_va]),
+                        to_levels(O_va, m.predict(X_va, verbose=0)))
+        pred = to_levels(O_te, m.predict(X_te, verbose=0))
+        runs.append(dict(seed=seed, val=val_rmse, test=rmse(actual_te, pred),
+                         mae=mae(actual_te, pred), epochs=len(h.history["loss"]),
+                         sec_per_epoch=secs / len(h.history["loss"]), pred=pred,
+                         hist=h.history, model=m))
+    results[kind] = runs
+    best[kind] = min(runs, key=lambda r: r["val"])            # select by VALIDATION
+    tr = [r["test"] for r in runs]
+    print(f"{kind:&lt;9} params={runs[0]['model'].count_params():&gt;6,}  "
+          f"test RMSE mean={np.mean(tr):.3f} ± {np.std(tr):.3f}  "
+          f"(seeds: {', '.join(f'{v:.3f}' for v in tr)})  "
+          f"avg epochs={np.mean([r['epochs'] for r in runs]):.0f}  "
+          f"s/epoch={np.mean([r['sec_per_epoch'] for r in runs]):.3f}")
+
+# ============ STEP 8: Comparison table (12-month horizon, 61 test origins) ============
+print("\n=== TEST SET: forecast next 12 months, ppm ===")
+table = [("Naive (last value)", naive), ("Seasonal naive", snaive),
+         ("Seasonal naive + drift", sdrift)] + [(f"{k} (best-val seed)", best[k]["pred"]) for k in best]
+for name, p in table:
+    print(f"{name:&lt;26} RMSE={rmse(actual_te, p):.3f}  MAE={mae(actual_te, p):.3f}")
+
+print("\nRMSE by horizon (months ahead):  h=1   h=3   h=6   h=12")
+for name, p in table:
+    e = np.sqrt(np.mean((actual_te - p) ** 2, axis=0))
+    print(f"{name:&lt;26}  {e[0]:.3f} {e[2]:.3f} {e[5]:.3f} {e[11]:.3f}")
+
+# ============ STEP 9: Pick final model by validation, save, reload, forecast 2002 ============
+champion = min(best, key=lambda k: best[k]["val"])
+print(f"\nChampion by validation RMSE: {champion} (val RMSE={best[champion]['val']:.3f})")
+best[champion]["model"].save("co2_forecaster.keras")
+reloaded = keras.models.load_model("co2_forecaster.keras")
+same = np.allclose(reloaded.predict(X_te, verbose=0), best[champion]["model"].predict(X_te, verbose=0))
+print("Saved and reloaded co2_forecaster.keras | identical predictions:", same)
+last = len(vals) - 1
+fut = to_levels(np.array([last]), reloaded.predict(ds[last-W+1:last+1].reshape(1, W, 1), verbose=0))[0]
+print("Forecast Jan-Dec 2002:", np.round(fut, 1))
+
+# ---- export data for charts ----
+o_idx = int(np.where(O_te == dates.get_loc("2000-12-01"))[0][0])   # forecast made at Dec-2000
+json.dump({
+    "months": [f"{dt:%Y-%m}" for dt in dates[O_te[o_idx]+1:O_te[o_idx]+H+1]],
+    "actual": actual_te[o_idx].round(2).tolist(),
+    "preds": {k: best[k]["pred"][o_idx].round(2).tolist() for k in best},
+    "horizon": {n: np.sqrt(np.mean((actual_te - p) ** 2, axis=0)).round(3).tolist() for n, p in table},
+    "hist": {"loss": best["LSTM"]["hist"]["loss"], "val_loss": best["LSTM"]["hist"]["val_loss"]},
+    "series": {"dates": [f"{dt:%Y-%m}" for dt in dates], "values": vals.round(2).tolist()},
+}, open("chart_data.json", "w"))
+</code></pre>
+
+<h3 id="s7c">7.3 Actual output</h3>
+<pre class="output">Raw weekly rows: 2284 | missing: 59
+Monthly series: 526 months, 1958-03 to 2001-12
+count    526.00
+mean     339.62
+std       17.12
+min      313.40
+25%      324.02
+50%      337.91
+75%      354.54
+max      373.80
+Avg yearly increase: 1.29 ppm/yr
+Seasonal profile (ppm vs trend), peak month: 5 (+2.98) | trough month: 10 (-3.09)
+ADF p-value raw        : 0.9989
+ADF p-value 1st diff   : 0.0001
+Train: 1958-03..1989-12 (382)  Val: ..1995-12 (72)  Test: ..2001-12 (72)
+Shapes  X_train (346, 24, 1)  X_val (61, 24, 1)  X_test (61, 24, 1)
+SimpleRNN params= 7,724  test RMSE mean=0.716 ± 0.015  (seeds: 0.727, 0.696, 0.727)  avg epochs=49  s/epoch=0.293
+LSTM      params=29,708  test RMSE mean=0.713 ± 0.037  (seeds: 0.692, 0.683, 0.766)  avg epochs=61  s/epoch=0.380
+GRU       params=22,668  test RMSE mean=0.700 ± 0.006  (seeds: 0.704, 0.692, 0.704)  avg epochs=57  s/epoch=0.397
+
+=== TEST SET: forecast next 12 months, ppm ===
+Naive (last value)         RMSE=3.182  MAE=2.590
+Seasonal naive             RMSE=1.859  MAE=1.671
+Seasonal naive + drift     RMSE=0.965  MAE=0.749
+SimpleRNN (best-val seed)  RMSE=0.727  MAE=0.528
+LSTM (best-val seed)       RMSE=0.683  MAE=0.503
+GRU (best-val seed)        RMSE=0.704  MAE=0.513
+
+RMSE by horizon (months ahead):  h=1   h=3   h=6   h=12
+Naive (last value)          1.251 3.128 4.156 1.843
+Seasonal naive              1.885 1.873 1.862 1.843
+Seasonal naive + drift      0.420 0.599 0.884 1.382
+SimpleRNN (best-val seed)   0.348 0.511 0.710 0.934
+LSTM (best-val seed)        0.330 0.501 0.641 0.903
+GRU (best-val seed)         0.329 0.504 0.678 0.922
+
+Champion by validation RMSE: SimpleRNN (val RMSE=0.588)
+Saved and reloaded co2_forecaster.keras | identical predictions: True
+Forecast Jan-Dec 2002: [372.  372.8 373.5 374.6 375.  374.4 373.  371.  369.6 369.8 371.2 372.4]</pre>
+<p style="color:var(--muted);font-size:13px">TensorFlow retracing warnings and a statsmodels FutureWarning were removed from the log above; they don't affect results.</p>
+
+<h3 id="s7d">7.4 Charts and analysis</h3>
+<div class="chart" id="c-series"><h5>Monthly CO₂ at Mauna Loa, 1958–2001 (ppm)</h5><div class="sub">Clear upward trend (+1.29 ppm/yr) with a yearly cycle: peak in May, trough in October. Shaded bands show the train / validation / test split.</div></div>
+<p><strong>EDA findings:</strong> the ADF p-value is 0.9989 on the raw series, so it is clearly non-stationary. After first differencing, p = 0.0001, so it is stationary. That's why we model differences: the Session 4 experiment showed a raw-level RNN failing to extrapolate a trend.</p>
+
+<div class="chart" id="c-fc"><h5>12-month forecast made in December 2000 vs actual 2001 (ppm)</h5><div class="sub">One test origin shown. Every model tracks the seasonal shape closely; the differences between models are a fraction of a ppm.</div></div>
+
+<div class="chart" id="c-h"><h5>Test RMSE by forecast horizon (ppm, lower is better)</h5><div class="sub">Averaged over 61 test origins. All three networks beat the strongest classical baseline at every horizon, and the gap widens further ahead.</div></div>
+
+<div class="chart" id="c-loss"><h5>LSTM training curves (best-validation seed, scaled MSE)</h5><div class="sub">Both losses drop fast and flatten by about epoch 12; validation tracks training closely, so there's no sign of overfitting. EarlyStopping restored the best epoch.</div></div>
+
+<h4>Results summary</h4>
+<table>
+<tr><th>Model</th><th class="num">Params</th><th class="num">Test RMSE, mean ± sd over 3 seeds</th><th class="num">RMSE at h=12</th><th class="num">s / epoch</th></tr>
+<tr><td>Seasonal naive + drift</td><td class="num">0</td><td class="num">0.965</td><td class="num">1.382</td><td class="num">—</td></tr>
+<tr><td>SimpleRNN</td><td class="num">7,724</td><td class="num">0.716 ± 0.015</td><td class="num">0.934</td><td class="num">0.293</td></tr>
+<tr><td>LSTM</td><td class="num">29,708</td><td class="num">0.713 ± 0.037</td><td class="num">0.903</td><td class="num">0.380</td></tr>
+<tr><td>GRU</td><td class="num">22,668</td><td class="num win">0.700 ± 0.006</td><td class="num">0.922</td><td class="num">0.397</td></tr>
+</table>
+
+<h4>Honest interpretation</h4>
+<ol>
+<li><strong>All recurrent models beat the best baseline by about 26–27%</strong> (≈0.71 vs 0.965 ppm), and the advantage grows with the horizon (h=12: about 0.92 vs 1.38). The networks learn the seasonal shape plus the trend better than "copy last year + drift".</li>
+<li><strong>The three architectures are statistically tied.</strong> The spread between model means (0.700–0.716) is smaller than the seed-to-seed spread for LSTM alone (0.683–0.766). Reporting one seed would have produced a misleading "winner".</li>
+<li><strong>The champion selected by validation was the SimpleRNN</strong>, even though the LSTM's best seed scored best on test. Picking by test score would be test-set leakage, so we report the validation choice. A 24-step window on a smooth, regular series doesn't need long-range gating; differencing already did the heavy lifting.</li>
+<li><strong>GRU was the most stable</strong> (sd 0.006 vs 0.037 for LSTM) with 24% fewer parameters than LSTM, a common practical reason to prefer GRU on small datasets.</li>
+<li><strong>When would LSTM pull ahead?</strong> Longer windows (e.g. daily data with yearly seasonality, W≈365), multivariate inputs, irregular events, or anything resembling the adding problem in Section 6.2.</li>
+</ol>
+<div class="note"><b class="t">About the 2002 forecast:</b> the dataset ends in December 2001, so the printed 2002 forecast (≈ 369.6–375.0 ppm with the same May peak / September–October trough) can't be scored here. Comparing it with NOAA's published Mauna Loa monthly means would make a good exercise.</div>
+
+<h4>Exercises</h4>
+<ol>
+<li>Increase <code>W</code> to 48 and 96. Does the LSTM/GRU advantage over SimpleRNN appear?</li>
+<li>Make it multivariate by adding month-of-year as sin/cos features: <code>features=3</code>.</li>
+<li>Try <code>layers.Bidirectional(layers.LSTM(64))</code>. Why is it fine for the encoder here but not for real-time streaming?</li>
+<li>Replace the hold-out with 5-fold walk-forward (<code>TimeSeriesSplit</code>) and report mean ± sd.</li>
+<li>Compare against <code>statsmodels</code> SARIMA(1,1,1)(0,1,1,12), the classical champion for this dataset.</li>
+<li>Add prediction intervals: train with quantile loss for the 10th and 90th percentiles.</li>
+</ol>
+
+<h3 id="s7e">7.5 Production checklist (QA view)</h3>
+<table>
+<tr><th>Area</th><th>Check</th></tr>
+<tr><td>Data</td><td>Missing-value handling logged (59 weekly gaps here), resampling rule fixed, timezone/frequency asserted.</td></tr>
+<tr><td>Leakage</td><td>Scaler fit on train only; every target index &gt; its input indices; split boundaries asserted in tests.</td></tr>
+<tr><td>Transforms</td><td>Round-trip test: difference → cumulative sum gives back the original series exactly.</td></tr>
+<tr><td>Model gate</td><td>New model must beat seasonal naive + drift on walk-forward folds; report mean ± sd over seeds.</td></tr>
+<tr><td>Artifacts</td><td>Save the model <em>and</em> μ, σ, W, H and the training data range; reload test (done above: identical predictions).</td></tr>
+<tr><td>Monitoring</td><td>Rolling RMSE by horizon, input drift (mean and seasonal amplitude), retrain trigger.</td></tr>
+</table>
+</section>
+
+<!-- ============================ 8 ============================ -->
+<section id="s8">
+<h2 class="sec"><span class="num">8</span>Interview Questions &amp; Answers</h2>
+<p style="color:var(--muted)">Click to expand. <span class="lvl l1">Basic</span><span class="lvl l2">Intermediate</span><span class="lvl l3">Advanced</span></p>
+
+<details class="qa"><summary>What problem does LSTM solve? <span class="lvl l1">Basic</span></summary><div class="ans">The vanishing-gradient / long-term-dependency problem of vanilla RNNs. It adds a cell state updated additively and gates that control erasing, writing and reading, so gradients can flow across many time steps.</div></details>
+
+<details class="qa"><summary>Name the LSTM gates and what each does. <span class="lvl l1">Basic</span></summary><div class="ans">Forget gate f (what fraction of old memory to keep), input gate i (how much of the new candidate to write), output gate o (how much memory to expose as h). Plus the candidate g = tanh(·), which proposes the new content.</div></details>
+
+<details class="qa"><summary>Write the cell state and hidden state update equations. <span class="lvl l1">Basic</span></summary><div class="ans">c<sub>t</sub> = f<sub>t</sub>⊙c<sub>t−1</sub> + i<sub>t</sub>⊙g<sub>t</sub>; h<sub>t</sub> = o<sub>t</sub>⊙tanh(c<sub>t</sub>). Each gate is σ(W[h<sub>t−1</sub>, x<sub>t</sub>] + b) and g is tanh(W<sub>g</sub>[h<sub>t−1</sub>, x<sub>t</sub>] + b<sub>g</sub>).</div></details>
+
+<details class="qa"><summary>Difference between cell state and hidden state? <span class="lvl l1">Basic</span></summary><div class="ans">The cell state is long-term memory: internal, unbounded, updated additively. The hidden state is the filtered, bounded output (o⊙tanh(c)) used by the gates, the next layer and predictions. Keras returns both with return_state=True.</div></details>
+
+<details class="qa"><summary>Why does the LSTM mitigate vanishing gradients mathematically? <span class="lvl l2">Intermediate</span></summary><div class="ans">Along the cell path ∂c<sub>t</sub>/∂c<sub>t−1</sub> = f<sub>t</sub>, with no W<sub>hh</sub> multiplication and no tanh′. With f ≈ 1 the product over many steps stays ≈ 1 (the constant error carousel). The gradient's decay becomes learned rather than inevitable.</div></details>
+
+<details class="qa"><summary>Does LSTM completely eliminate vanishing/exploding gradients? <span class="lvl l2">Intermediate</span></summary><div class="ans">No. It greatly reduces vanishing gradients along the cell path, but the gate paths still involve sigmoids, very long sequences still degrade, and exploding gradients can still occur. Gradient clipping is still standard practice.</div></details>
+
+<details class="qa"><summary>Why sigmoid for gates and tanh for the candidate? <span class="lvl l1">Basic</span></summary><div class="ans">A gate is a soft 0–1 switch ("fraction to let through"). Content needs signed values so it can increase or decrease memory, and tanh is zero-centred in (−1, 1).</div></details>
+
+<details class="qa"><summary>Why initialise the forget-gate bias to 1? <span class="lvl l2">Intermediate</span></summary><div class="ans">So f ≈ 0.73 at the start of training: the cell initially remembers, which allows gradient flow before the gates have learned anything. Jozefowicz et al. (2015) found this matters a lot. Keras: unit_forget_bias=True (default).</div></details>
+
+<details class="qa"><summary>How many parameters in LSTM(64) with 1 input feature? And GRU(64)? <span class="lvl l2">Intermediate</span></summary><div class="ans">LSTM: 4·64·(1+64+1) = 16,896. GRU (Keras reset_after=True): 3·64·(1+64+2) = 12,864. SimpleRNN: 64·66 = 4,224. These match the first layers of our project models.</div></details>
+
+<details class="qa"><summary>Explain the GRU's update and reset gates. <span class="lvl l1">Basic</span></summary><div class="ans">Update z interpolates between the old state and the candidate (h = z⊙h<sub>old</sub> + (1−z)⊙h̃), combining LSTM's forget and input gates. Reset r controls how much of h<sub>t−1</sub> feeds the candidate. r≈0 lets the unit "start fresh" from the current input.</div></details>
+
+<details class="qa"><summary>Key differences between GRU and LSTM? <span class="lvl l2">Intermediate</span></summary><div class="ans">GRU has 2 gates vs 3, 1 state vs 2 (no separate cell), coupled forget/write (z, 1−z) vs independent f and i, no output gate, about 25% fewer parameters, and faster training. Accuracy is usually comparable; GRU often does better on small data, LSTM sometimes on very long or complex dependencies.</div></details>
+
+<details class="qa"><summary>When would you choose GRU over LSTM? <span class="lvl l2">Intermediate</span></summary><div class="ans">Limited data, compute or latency budgets; when you need faster iteration; or when experiments show parity. In our project GRU matched LSTM accuracy, had the lowest variance across seeds, and used 24% fewer parameters.</div></details>
+
+<details class="qa"><summary>In your project, which architecture won? <span class="lvl l3">Advanced</span></summary><div class="ans">None, statistically. Test RMSE was 0.700 ± 0.006 (GRU), 0.713 ± 0.037 (LSTM) and 0.716 ± 0.015 (SimpleRNN), all about 27% better than seasonal naive + drift (0.965). The seed variance exceeded the gaps between models. The validation-selected champion was SimpleRNN, because a 24-month window on a differenced, regular series doesn't need long-range gating.</div></details>
+
+<details class="qa"><summary>Why run multiple seeds? <span class="lvl l2">Intermediate</span></summary><div class="ans">Neural network results vary with initialisation and data order. In our project, LSTM test RMSE ranged from 0.683 to 0.766 across seeds, more than the gap between architectures. One run can crown a false winner, so report mean ± sd.</div></details>
+
+<details class="qa"><summary>Why select the final model on validation and not test? <span class="lvl l1">Basic</span></summary><div class="ans">Choosing by test score makes the test set part of training, so the reported performance becomes optimistic. Test must be touched once, for the final unbiased estimate.</div></details>
+
+<details class="qa"><summary>Recursive vs MIMO forecasting, and which did you use? <span class="lvl l2">Intermediate</span></summary><div class="ans">Recursive feeds 1-step predictions back in, so errors compound. MIMO outputs all H steps at once (Dense(12)). We used MIMO on differenced data and rebuilt levels with a cumulative sum from the last observed value.</div></details>
+
+<details class="qa"><summary>How do you invert differencing for a 12-step forecast? <span class="lvl l2">Intermediate</span></summary><div class="ans">Un-scale the predicted differences, then ŷ<sub>t+k</sub> = y<sub>t</sub> + Σ<sub>j≤k</sub> d̂<sub>t+j</sub>. Errors in d̂ accumulate along the horizon, which is one reason RMSE grows with k.</div></details>
+
+<details class="qa"><summary>What are return_sequences and return_state in Keras LSTM? <span class="lvl l1">Basic</span></summary><div class="ans">return_sequences=True outputs h at every step (needed for stacking and seq2seq). return_state=True also returns the final h and c, used to initialise a decoder in encoder–decoder models.</div></details>
+
+<details class="qa"><summary>What is a stacked LSTM and why use it? <span class="lvl l2">Intermediate</span></summary><div class="ans">Several LSTM layers, where each lower layer passes its full sequence (return_sequences=True) to the next. Lower layers capture local patterns and higher layers more abstract or longer-term ones. Two layers are common; more risks overfitting on small data.</div></details>
+
+<details class="qa"><summary>What is a bidirectional LSTM? Can you use it for forecasting? <span class="lvl l3">Advanced</span></summary><div class="ans">Two LSTMs, one reading forward and one backward, with their outputs concatenated. It's great when the whole sequence is available (NER, classification). For forecasting it can encode the <em>input window</em> (all past data), but never across the forecast boundary, where it would leak the future.</div></details>
+
+<details class="qa"><summary>What is a peephole LSTM? <span class="lvl l3">Advanced</span></summary><div class="ans">A variant (Gers &amp; Schmidhuber, 2000) where the gates also see the cell state c<sub>t−1</sub> (or c<sub>t</sub> for the output gate). It helps with precise timing tasks; Greff et al. found little benefit in general.</div></details>
+
+<details class="qa"><summary>How do you regularise LSTMs? <span class="lvl l2">Intermediate</span></summary><div class="ans">Dropout between layers, recurrent_dropout (the same mask across time steps, per Gal &amp; Ghahramani; note it disables the cuDNN fast path), L2 weight decay, early stopping, smaller H, and more data or augmentation.</div></details>
+
+<details class="qa"><summary>Why can LSTMs be slow, and what replaced them in many domains? <span class="lvl l3">Advanced</span></summary><div class="ans">Recurrence is sequential: step t needs t−1, so it can't be parallelised across time. Transformers (self-attention) process all positions in parallel with direct paths between any two steps, and they dominate NLP. For time series, TCNs, N-BEATS, PatchTST and gradient-boosted trees with lag features are strong alternatives, but LSTM/GRU remain good for small data and streaming or edge use.</div></details>
+
+<details class="qa"><summary>An LSTM forecast scores well offline but fails in production. What do you check? <span class="lvl l3">Advanced</span></summary><div class="ans">Leakage in the offline pipeline (scaler fit on all data, random split), train/serve skew (different resampling or missing-value handling), wrong reload of μ/σ, distribution drift (a new level or seasonality), a different horizon or window in serving, and timezone or frequency mismatches. Add round-trip and boundary tests to CI.</div></details>
+
+<details class="qa"><summary>What does the adding problem test, and what happened in your run? <span class="lvl l3">Advanced</span></summary><div class="ans">It tests whether a model can store values flagged by a marker and hold them across many distractor steps. At T=100: SimpleRNN 0.164 MSE (no better than predicting the mean, 0.166), LSTM 0.0017, GRU 0.0001. Gates enable selective writing and holding.</div></details>
+</section>
+
+<!-- ============================ 9 ============================ -->
+<section id="s9">
+<h2 class="sec"><span class="num">9</span>Cheat Sheet</h2>
+<div class="grid">
+<div class="card"><h5>LSTM equations</h5><p>f,i,o = σ(W[h,x]+b), g = tanh(·)<br>c = f⊙c + i⊙g<br>h = o⊙tanh(c)</p></div>
+<div class="card"><h5>GRU equations</h5><p>z,r = σ(·)<br>h̃ = tanh(Wx + r⊙Uh + b)<br>h = z⊙h + (1−z)⊙h̃</p></div>
+<div class="card"><h5>Params</h5><p>RNN H(d+H+1)<br>LSTM 4H(d+H+1)<br>GRU 3H(d+H+2) (Keras)</p></div>
+<div class="card"><h5>Why it works</h5><p>∂c<sub>t</sub>/∂c<sub>t−1</sub> = f<sub>t</sub>. Additive memory, so a learned gradient path. Still clip gradients.</p></div>
+<div class="card"><h5>Gate meanings</h5><p>f: erase · i: write · o: read<br>z: keep vs replace · r: use past in candidate</p></div>
+<div class="card"><h5>Choosing</h5><p>Short or smooth: RNN may tie. Long or cued memory: LSTM/GRU. Small data or speed: GRU. Always test against baselines.</p></div>
+<div class="card"><h5>Forecasting recipe</h5><p>Difference → train-only scaling → windows → MIMO head → invert with cumsum → compare to seasonal naive + drift.</p></div>
+<div class="card"><h5>Rigor</h5><p>Multiple seeds, mean ± sd. Select on validation. Touch test once.</p></div>
+</div>
+</section>
+
+<footer>Session 5 · LSTM &amp; GRU · M.Tech Data Science &amp; AI study guide · Code verified with TensorFlow 2.21, statsmodels, NumPy on CPU.</footer>
+</main>
+
+<script>
+const DATA = {"months":["2001-01","2001-02","2001-03","2001-04","2001-05","2001-06","2001-07","2001-08","2001-09","2001-10","2001-11","2001-12"],"actual":[370.18,371.32,372.06,372.78,373.8,373.06,371.3,369.42,367.88,368.05,369.38,371.02],"preds":{"SimpleRNN":[370.51,371.33,372.14,373.2,373.56,372.9,371.48,369.43,368.01,368.21,369.53,370.72],"LSTM":[370.41,371.13,372.09,373.24,373.68,373.03,371.58,369.63,368.2,368.38,369.59,370.79],"GRU":[370.4,371.12,372.16,373.32,373.67,372.99,371.45,369.5,368.14,368.28,369.55,370.77]},"horizon":{"Naive (last value)":[1.251,2.309,3.128,3.698,4.039,4.156,4.081,3.816,3.36,2.72,2.058,1.843],"Seasonal naive":[1.885,1.883,1.873,1.853,1.865,1.862,1.859,1.856,1.847,1.846,1.839,1.843],"Seasonal naive + drift":[0.42,0.538,0.599,0.689,0.795,0.884,0.964,1.056,1.148,1.229,1.299,1.382],"SimpleRNN (best-val seed)":[0.348,0.454,0.511,0.589,0.695,0.71,0.779,0.8,0.859,0.876,0.895,0.934],"LSTM (best-val seed)":[0.33,0.442,0.501,0.55,0.593,0.641,0.693,0.743,0.815,0.841,0.867,0.903],"GRU (best-val seed)":[0.329,0.456,0.504,0.565,0.628,0.678,0.744,0.773,0.822,0.857,0.886,0.922]},"hist":{"loss":[1.00097,0.93673,0.76566,0.60354,0.49056,0.38946,0.297,0.22111,0.16797,0.13398,0.11638,0.10619,0.09993,0.0963,0.09418,0.09302,0.09003,0.08763,0.08484,0.08288,0.0822,0.08321,0.08103,0.07973,0.08036,0.07894,0.07995,0.07916,0.07826,0.07792,0.07787,0.07703,0.07675,0.07693,0.07725,0.07578,0.07614,0.07687,0.07637,0.07606,0.07498,0.07565,0.07508,0.07567,0.07597,0.07426,0.07487,0.07494,0.07431,0.07389,0.07394,0.07365,0.07412,0.07434,0.07354,0.0742,0.07373,0.07374,0.07427,0.07315,0.07281,0.07403,0.07327,0.07338,0.07221,0.07315,0.07246,0.07283,0.07296,0.07235,0.07277,0.07202,0.07245,0.07214,0.07207,0.07159,0.07211,0.07167],"val_loss":[1.21632,1.08528,0.80372,0.64391,0.52254,0.39632,0.29979,0.22314,0.16212,0.1421,0.11181,0.11278,0.10343,0.09473,0.0939,0.09463,0.08696,0.08188,0.08294,0.08193,0.07902,0.07837,0.07951,0.07815,0.0765,0.07702,0.07663,0.07328,0.07686,0.0746,0.07332,0.07664,0.07392,0.07219,0.07552,0.07372,0.07711,0.07234,0.07337,0.07182,0.07127,0.07231,0.07254,0.07126,0.07276,0.0709,0.07602,0.07043,0.0714,0.07144,0.06977,0.07218,0.07044,0.07332,0.07046,0.07463,0.06963,0.07191,0.0702,0.07046,0.07011,0.07088,0.06845,0.07201,0.06946,0.06982,0.07066,0.07104,0.07124,0.0707,0.07012,0.07088,0.07302,0.07128,0.0704,0.07141,0.07097,0.07023]},"series":{"dates":["1958-03","1958-04","1958-05","1958-06","1958-07","1958-08","1958-09","1958-10","1958-11","1958-12","1959-01","1959-02","1959-03","1959-04","1959-05","1959-06","1959-07","1959-08","1959-09","1959-10","1959-11","1959-12","1960-01","1960-02","1960-03","1960-04","1960-05","1960-06","1960-07","1960-08","1960-09","1960-10","1960-11","1960-12","1961-01","1961-02","1961-03","1961-04","1961-05","1961-06","1961-07","1961-08","1961-09","1961-10","1961-11","1961-12","1962-01","1962-02","1962-03","1962-04","1962-05","1962-06","1962-07","1962-08","1962-09","1962-10","1962-11","1962-12","1963-01","1963-02","1963-03","1963-04","1963-05","1963-06","1963-07","1963-08","1963-09","1963-10","1963-11","1963-12","1964-01","1964-02","1964-03","1964-04","1964-05","1964-06","1964-07","1964-08","1964-09","1964-10","1964-11","1964-12","1965-01","1965-02","1965-03","1965-04","1965-05","1965-06","1965-07","1965-08","1965-09","1965-10","1965-11","1965-12","1966-01","1966-02","1966-03","1966-04","1966-05","1966-06","1966-07","1966-08","1966-09","1966-10","1966-11","1966-12","1967-01","1967-02","1967-03","1967-04","1967-05","1967-06","1967-07","1967-08","1967-09","1967-10","1967-11","1967-12","1968-01","1968-02","1968-03","1968-04","1968-05","1968-06","1968-07","1968-08","1968-09","1968-10","1968-11","1968-12","1969-01","1969-02","1969-03","1969-04","1969-05","1969-06","1969-07","1969-08","1969-09","1969-10","1969-11","1969-12","1970-01","1970-02","1970-03","1970-04","1970-05","1970-06","1970-07","1970-08","1970-09","1970-10","1970-11","1970-12","1971-01","1971-02","1971-03","1971-04","1971-05","1971-06","1971-07","1971-08","1971-09","1971-10","1971-11","1971-12","1972-01","1972-02","1972-03","1972-04","1972-05","1972-06","1972-07","1972-08","1972-09","1972-10","1972-11","1972-12","1973-01","1973-02","1973-03","1973-04","1973-05","1973-06","1973-07","1973-08","1973-09","1973-10","1973-11","1973-12","1974-01","1974-02","1974-03","1974-04","1974-05","1974-06","1974-07","1974-08","1974-09","1974-10","1974-11","1974-12","1975-01","1975-02","1975-03","1975-04","1975-05","1975-06","1975-07","1975-08","1975-09","1975-10","1975-11","1975-12","1976-01","1976-02","1976-03","1976-04","1976-05","1976-06","1976-07","1976-08","1976-09","1976-10","1976-11","1976-12","1977-01","1977-02","1977-03","1977-04","1977-05","1977-06","1977-07","1977-08","1977-09","1977-10","1977-11","1977-12","1978-01","1978-02","1978-03","1978-04","1978-05","1978-06","1978-07","1978-08","1978-09","1978-10","1978-11","1978-12","1979-01","1979-02","1979-03","1979-04","1979-05","1979-06","1979-07","1979-08","1979-09","1979-10","1979-11","1979-12","1980-01","1980-02","1980-03","1980-04","1980-05","1980-06","1980-07","1980-08","1980-09","1980-10","1980-11","1980-12","1981-01","1981-02","1981-03","1981-04","1981-05","1981-06","1981-07","1981-08","1981-09","1981-10","1981-11","1981-12","1982-01","1982-02","1982-03","1982-04","1982-05","1982-06","1982-07","1982-08","1982-09","1982-10","1982-11","1982-12","1983-01","1983-02","1983-03","1983-04","1983-05","1983-06","1983-07","1983-08","1983-09","1983-10","1983-11","1983-12","1984-01","1984-02","1984-03","1984-04","1984-05","1984-06","1984-07","1984-08","1984-09","1984-10","1984-11","1984-12","1985-01","1985-02","1985-03","1985-04","1985-05","1985-06","1985-07","1985-08","1985-09","1985-10","1985-11","1985-12","1986-01","1986-02","1986-03","1986-04","1986-05","1986-06","1986-07","1986-08","1986-09","1986-10","1986-11","1986-12","1987-01","1987-02","1987-03","1987-04","1987-05","1987-06","1987-07","1987-08","1987-09","1987-10","1987-11","1987-12","1988-01","1988-02","1988-03","1988-04","1988-05","1988-06","1988-07","1988-08","1988-09","1988-10","1988-11","1988-12","1989-01","1989-02","1989-03","1989-04","1989-05","1989-06","1989-07","1989-08","1989-09","1989-10","1989-11","1989-12","1990-01","1990-02","1990-03","1990-04","1990-05","1990-06","1990-07","1990-08","1990-09","1990-10","1990-11","1990-12","1991-01","1991-02","1991-03","1991-04","1991-05","1991-06","1991-07","1991-08","1991-09","1991-10","1991-11","1991-12","1992-01","1992-02","1992-03","1992-04","1992-05","1992-06","1992-07","1992-08","1992-09","1992-10","1992-11","1992-12","1993-01","1993-02","1993-03","1993-04","1993-05","1993-06","1993-07","1993-08","1993-09","1993-10","1993-11","1993-12","1994-01","1994-02","1994-03","1994-04","1994-05","1994-06","1994-07","1994-08","1994-09","1994-10","1994-11","1994-12","1995-01","1995-02","1995-03","1995-04","1995-05","1995-06","1995-07","1995-08","1995-09","1995-10","1995-11","1995-12","1996-01","1996-02","1996-03","1996-04","1996-05","1996-06","1996-07","1996-08","1996-09","1996-10","1996-11","1996-12","1997-01","1997-02","1997-03","1997-04","1997-05","1997-06","1997-07","1997-08","1997-09","1997-10","1997-11","1997-12","1998-01","1998-02","1998-03","1998-04","1998-05","1998-06","1998-07","1998-08","1998-09","1998-10","1998-11","1998-12","1999-01","1999-02","1999-03","1999-04","1999-05","1999-06","1999-07","1999-08","1999-09","1999-10","1999-11","1999-12","2000-01","2000-02","2000-03","2000-04","2000-05","2000-06","2000-07","2000-08","2000-09","2000-10","2000-11","2000-12","2001-01","2001-02","2001-03","2001-04","2001-05","2001-06","2001-07","2001-08","2001-09","2001-10","2001-11","2001-12"],"values":[316.1000061035156,317.20001220703125,317.42999267578125,316.5299987792969,315.6199951171875,314.95001220703125,313.5,313.4599914550781,313.4200134277344,314.70001220703125,315.5,316.70001220703125,316.7300109863281,317.6700134277344,318.3299865722656,318.0199890136719,316.5199890136719,314.8999938964844,313.8299865722656,313.3999938964844,314.8800048828125,315.5199890136719,316.3800048828125,316.9800109863281,317.5799865722656,319.1199951171875,319.9200134277344,319.45001220703125,318.05999755859375,315.7799987792969,314.1700134277344,313.8399963378906,315.0199890136719,316.20001220703125,316.9200134277344,317.6499938964844,318.5199890136719,319.4200134277344,320.4800109863281,319.75,318.32000732421875,316.7799987792969,315.0400085449219,315.3500061035156,316.04998779296875,316.9800109863281,317.9200134277344,318.6199951171875,319.67999267578125,320.54998779296875,320.8999938964844,320.5,319.4200134277344,317.7300109863281,316.07000732421875,315.4800109863281,316.54998779296875,317.5199890136719,318.7200012207031,318.9700012207031,319.8599853515625,321.2799987792969,322.1000061035156,321.4599914550781,319.6000061035156,317.6000061035156,316.1499938964844,316.04998779296875,317.0,318.3500061035156,319.3999938964844,320.04998779296875,320.70001220703125,321.3500061035156,322.0,321.75,320.29998779296875,318.5,316.6000061035156,316.9599914550781,317.7200012207031,318.6700134277344,319.3999938964844,320.45001220703125,320.9200134277344,322.0,322.05999755859375,321.7799987792969,321.0400085449219,318.7200012207031,317.8299865722656,317.3399963378906,318.8800048828125,319.3299865722656,320.5400085449219,321.5799865722656,322.3800048828125,323.6600036621094,324.0199890136719,323.70001220703125,322.8500061035156,320.20001220703125,318.70001220703125,318.17999267578125,319.8999938964844,321.05999755859375,322.3999938964844,322.4200134277344,323.0,324.2799987792969,324.95001220703125,324.0799865722656,322.4800109863281,320.8500061035156,319.29998779296875,319.45001220703125,320.6700134277344,321.9200134277344,322.54998779296875,323.04998779296875,323.9200134277344,324.9800109863281,325.4800109863281,325.260009765625,324.0199890136719,321.94000244140625,320.25,320.2799987792969,321.32000732421875,322.9200134277344,323.9200134277344,324.2799987792969,325.6000061035156,326.5799865722656,327.2799987792969,326.54998779296875,325.79998779296875,323.5400085449219,322.3999938964844,321.79998779296875,322.82000732421875,324.1199951171875,325.0799865722656,326.0199890136719,327.0,328.0799865722656,327.9200134277344,327.54998779296875,326.29998779296875,324.6600036621094,323.1499938964844,323.1400146484375,324.04998779296875,325.1000061035156,326.1400146484375,326.6499938964844,327.20001220703125,327.6700134277344,328.82000732421875,328.4800109863281,327.2200012207031,325.25,323.3999938964844,323.5400085449219,324.8299865722656,325.9200134277344,326.7200012207031,327.6199951171875,327.7200012207031,329.6400146484375,330.0,329.0799865722656,328.0400085449219,326.25,324.8599853515625,325.29998779296875,326.4200134277344,327.5400085449219,328.54998779296875,329.4800109863281,330.3800048828125,331.5799865722656,332.3999938964844,331.94000244140625,330.6499938964844,329.32000732421875,327.5,327.2200012207031,328.04998779296875,328.6400146484375,329.32000732421875,330.6199951171875,331.5,332.6199951171875,332.9800109863281,332.1600036621094,331.0799865722656,329.2200012207031,327.3800048828125,327.3800048828125,328.3999938964844,329.67999267578125,330.25,331.29998779296875,332.0,333.2799987792969,333.8599853515625,333.3999938964844,331.79998779296875,329.9800109863281,328.5199890136719,328.32000732421875,329.44000244140625,330.7799987792969,331.739990234375,332.54998779296875,333.45001220703125,334.45001220703125,334.760009765625,334.3999938964844,332.8599853515625,330.7200012207031,329.3500061035156,329.1000061035156,330.3500061035156,331.6199951171875,332.8800048828125,333.4200134277344,334.70001220703125,336.0400085449219,336.67999267578125,336.20001220703125,334.79998779296875,332.8800048828125,331.5799865722656,331.20001220703125,332.3500061035156,333.8599853515625,335.0199890136719,335.3500061035156,336.6000061035156,337.6400146484375,337.95001220703125,337.9200134277344,336.5,334.6499938964844,332.739990234375,332.6499938964844,333.82000732421875,334.9599914550781,336.2200012207031,336.70001220703125,338.0,338.8800048828125,339.3800048828125,339.239990234375,337.5199890136719,336.0199890136719,333.9800109863281,333.95001220703125,335.1499938964844,336.6600036621094,337.9200134277344,338.2200012207031,340.05999755859375,340.75,341.3399963378906,340.95001220703125,339.3800048828125,337.6000061035156,335.8800048828125,336.0199890136719,337.05999755859375,338.20001220703125,339.2200012207031,340.45001220703125,341.3999938964844,342.45001220703125,342.82000732421875,342.1199951171875,340.4200134277344,338.3999938964844,336.70001220703125,336.94000244140625,338.4200134277344,339.6000061035156,340.70001220703125,341.54998779296875,342.67999267578125,343.4800109863281,343.9599914550781,343.29998779296875,341.9200134277344,339.6199951171875,338.0199890136719,337.8999938964844,339.2799987792969,340.4200134277344,341.3399963378906,342.5,343.1499938964844,344.8999938964844,345.6499938964844,345.2799987792969,343.82000732421875,342.1499938964844,339.8800048828125,340.0199890136719,341.1499938964844,342.9800109863281,343.67999267578125,344.4200134277344,345.17999267578125,347.3999938964844,347.3500061035156,346.6600036621094,345.20001220703125,343.29998779296875,341.1199951171875,341.4800109863281,342.8500061035156,344.1400146484375,344.9200134277344,345.8800048828125,347.44000244140625,348.32000732421875,348.82000732421875,348.17999267578125,346.45001220703125,344.29998779296875,343.0,342.79998779296875,344.2200012207031,345.5799865722656,346.25,346.82000732421875,347.739990234375,349.5199890136719,350.0799865722656,349.3800048828125,347.82000732421875,345.82000732421875,344.79998779296875,344.1000061035156,345.6199951171875,346.8800048828125,348.0,348.5,349.4800109863281,350.8500061035156,351.739990234375,351.1499938964844,349.45001220703125,348.0799865722656,346.3999938964844,346.44000244140625,347.9200134277344,348.9200134277344,350.3999938964844,351.7799987792969,352.1199951171875,353.5799865722656,354.17999267578125,353.75,352.2200012207031,350.29998779296875,348.75,348.9599914550781,350.0,351.3599853515625,352.7799987792969,353.0,353.6000061035156,355.3599853515625,355.6000061035156,355.1199951171875,353.8599853515625,351.5799865722656,349.8599853515625,350.04998779296875,351.20001220703125,352.4800109863281,353.6499938964844,354.6499938964844,355.4800109863281,356.17999267578125,357.0799865722656,356.0799865722656,354.67999267578125,352.8999938964844,350.94000244140625,351.2200012207031,352.70001220703125,354.1400146484375,354.67999267578125,355.6499938964844,357.20001220703125,358.6000061035156,359.25,358.17999267578125,356.04998779296875,353.8599853515625,352.1199951171875,352.25,353.739990234375,355.0199890136719,355.8999938964844,356.67999267578125,357.8999938964844,359.0799865722656,359.5400085449219,359.1199951171875,357.0,354.8599853515625,353.0199890136719,353.4200134277344,354.20001220703125,355.3500061035156,356.67999267578125,357.17999267578125,358.4200134277344,359.32000732421875,360.17999267578125,359.5,357.4200134277344,355.32000732421875,353.7799987792969,354.05999755859375,355.3500061035156,356.7799987792969,358.32000732421875,358.8999938964844,359.9200134277344,361.2200012207031,361.6499938964844,360.8999938964844,359.4599914550781,357.3800048828125,355.9200134277344,356.0199890136719,357.5799865722656,359.05999755859375,359.9800109863281,360.9200134277344,361.5799865722656,363.3599853515625,363.70001220703125,363.25,361.79998779296875,359.3800048828125,358.0,357.8500061035156,359.4800109863281,360.70001220703125,362.0199890136719,363.17999267578125,364.05999755859375,364.70001220703125,365.32000732421875,364.8800048828125,363.4800109863281,361.32000732421875,359.3999938964844,359.6199951171875,360.739990234375,362.3800048828125,363.1199951171875,363.8800048828125,364.55999755859375,366.32000732421875,366.67999267578125,365.4800109863281,364.3800048828125,362.4599914550781,360.1499938964844,360.75,362.3800048828125,364.25,365.3399963378906,366.20001220703125,367.3800048828125,368.5199890136719,369.1400146484375,368.75,367.6000061035156,365.7200012207031,363.9200134277344,364.32000732421875,365.54998779296875,366.9200134277344,368.1199951171875,368.8500061035156,369.6000061035156,370.9800109863281,370.8399963378906,370.25,369.0,366.70001220703125,364.67999267578125,365.1400146484375,366.6499938964844,367.8999938964844,369.0199890136719,369.3800048828125,370.3999938964844,371.5400085449219,371.6499938964844,371.6199951171875,369.94000244140625,367.95001220703125,366.5400085449219,366.7200012207031,368.1199951171875,369.44000244140625,370.17999267578125,371.32000732421875,372.05999755859375,372.7799987792969,373.79998779296875,373.05999755859375,371.29998779296875,369.4200134277344,367.8800048828125,368.04998779296875,369.3800048828125,371.0199890136719]}};
+
+/* ---------- tiny Python highlighter + copy buttons ---------- */
+(function(){
+  const KW=/\b(import|from|as|def|return|for|in|if|else|elif|while|with|lambda|True|False|None|and|or|not|print|range|len|zip|min|max|open|float|int|dict|enumerate)\b/;
+  const re=/(#[^\n]*)|("""[\s\S]*?"""|f?"(?:[^"\\\n]|\\.)*"|f?'(?:[^'\\\n]|\\.)*')|\b(import|from|as|def|return|for|in|if|else|elif|while|with|lambda|True|False|None|and|or|not)\b|\b(print|range|len|zip|min|max|open|float|int|dict|enumerate)\b|\b(\d+\.?\d*(?:e-?\d+)?)\b/g;
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.querySelectorAll('code.py').forEach(c=>{
+    const src=c.textContent; let out='',last=0,m;
+    while((m=re.exec(src))){
+      out+=esc(src.slice(last,m.index));
+      const cls=m[1]?'tk-c':m[2]?'tk-s':m[3]?'tk-k':m[4]?'tk-f':'tk-n';
+      out+=`<span class="${cls}">${esc(m[0])}</span>`; last=re.lastIndex;
+    }
+    c.innerHTML=out+esc(src.slice(last));
+    const b=document.createElement('button'); b.className='copy'; b.textContent='Copy';
+    b.onclick=()=>navigator.clipboard.writeText(src).then(()=>{b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1400)}).catch(()=>b.textContent='Select & copy');
+    c.parentElement.appendChild(b);
+  });
+})();
+
+/* ---------- line chart with crosshair tooltip + table view ---------- */
+function lineChart(id, cfg){
+  const root=document.getElementById(id);
+  const W=820,H=cfg.h||300,m={l:52,r:cfg.rightPad||16,t:12,b:34};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b, n=cfg.x.length;
+  const all=cfg.series.flatMap(s=>s.values);
+  let lo=cfg.yMin??Math.min(...all), hi=cfg.yMax??Math.max(...all);
+  const pad=(hi-lo)*0.06; if(cfg.yMin===undefined) lo-=pad; hi+=pad;
+  const X=i=>m.l+(n===1?iw/2:i*iw/(n-1)), Y=v=>m.t+ih-(v-lo)/(hi-lo)*ih;
+  // legend
+  if(cfg.series.length>1){
+    const lg=document.createElement('div'); lg.className='legend';
+    lg.innerHTML=cfg.series.map(s=>`<span><i style="border-top-color:${s.color};border-top-style:${s.dash?'dashed':'solid'}"></i>${s.name}</span>`).join('');
+    root.appendChild(lg);
+  }
+  const NS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(NS,'svg'); svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let g='';
+  (cfg.regions||[]).forEach(r=>{const x0=X(r.from),x1=X(r.to);
+    g+=`<rect x="${x0}" y="${m.t}" width="${x1-x0}" height="${ih}" fill="${r.fill}"/>`+
+       `<text x="${(x0+x1)/2}" y="${m.t+14}" text-anchor="middle" style="fill:var(--text)">${r.label}</text>`;});
+  // y grid
+  const ticks=5; for(let k=0;k<=ticks;k++){const v=lo+(hi-lo)*k/ticks,y=Y(v);
+    g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="#2d3748" stroke-width="1" ${k?'stroke-dasharray="2,4"':''}/>`+
+       `<text x="${m.l-8}" y="${y+4}" text-anchor="end">${(+v.toFixed(cfg.dec??1)).toLocaleString()}</text>`;}
+  // x labels
+  const every=cfg.xEvery||Math.ceil(n/8);
+  for(let i=0;i<n;i+=every) g+=`<text x="${X(i)}" y="${H-12}" text-anchor="middle">${cfg.xFmt?cfg.xFmt(cfg.x[i]):cfg.x[i]}</text>`;
+  if(cfg.xTitle) g+=`<text x="${m.l+iw/2}" y="${H}" text-anchor="middle">${cfg.xTitle}</text>`;
+  // lines
+  cfg.series.forEach(s=>{
+    const d=s.values.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+    g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" ${s.dash?'stroke-dasharray="6,4"':''}/>`;
+    if(s.markers) s.values.forEach((v,i)=>g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${s.color}" stroke="#161b22" stroke-width="2"/>`);
+    if(s.label){const i=n-1; g+=`<text x="${X(i)+6}" y="${Y(s.values[i])+4}" style="fill:var(--text)">${s.name}</text>`;}
+  });
+  g+=`<line id="${id}-x" y1="${m.t}" y2="${m.t+ih}" stroke="#8b98a9" stroke-width="1" visibility="hidden"/>`;
+  g+=`<rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" id="${id}-hit"/>`;
+  svg.innerHTML=g; root.appendChild(svg);
+  // tooltip
+  const tip=document.createElement('div'); tip.className='tip'; root.appendChild(tip);
+  const hit=svg.querySelector(`#${CSS.escape(id)}-hit`), xl=svg.querySelector(`#${CSS.escape(id)}-x`);
+  function show(ev){
+    const r=svg.getBoundingClientRect(), sx=(ev.clientX-r.left)*W/r.width;
+    const i=Math.max(0,Math.min(n-1,Math.round((sx-m.l)/iw*(n-1))));
+    xl.setAttribute('x1',X(i)); xl.setAttribute('x2',X(i)); xl.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>${cfg.tipX?cfg.tipX(cfg.x[i]):cfg.x[i]}</b>`+cfg.series.map(s=>`<div class="row"><span class="sw" style="background:${s.color}"></span>${s.name}: <b>${s.values[i].toFixed(cfg.tipDec??2)}</b></div>`).join('');
+    tip.style.display='block';
+    const rr=root.getBoundingClientRect(); let left=ev.clientX-rr.left+14;
+    if(left+tip.offsetWidth>rr.width-8) left=ev.clientX-rr.left-tip.offsetWidth-14;
+    tip.style.left=left+'px'; tip.style.top=(ev.clientY-rr.top-10)+'px';
+  }
+  hit.addEventListener('mousemove',show);
+  hit.addEventListener('mouseleave',()=>{tip.style.display='none';xl.setAttribute('visibility','hidden');});
+  // table view
+  const det=document.createElement('details');
+  const rows=(cfg.tableEvery?cfg.x.map((x,i)=>i).filter(i=>i%cfg.tableEvery===0):cfg.x.map((x,i)=>i));
+  det.innerHTML=`<summary>Show data table</summary><table><tr><th>${cfg.xName||''}</th>${cfg.series.map(s=>`<th class="num">${s.name}</th>`).join('')}</tr>`+
+    rows.map(i=>`<tr><td>${cfg.x[i]}</td>${cfg.series.map(s=>`<td class="num">${s.values[i].toFixed(cfg.tipDec??2)}</td>`).join('')}</tr>`).join('')+`</table>`;
+  root.appendChild(det);
+}
+
+/* colors: entity-fixed across all charts */
+const C={actual:'var(--s-neutral)',LSTM:'var(--s1)',GRU:'var(--s2)',SimpleRNN:'var(--s3)',base:'var(--s4)'};
+const ser=DATA.series, iTr=ser.dates.indexOf('1989-12'), iVa=ser.dates.indexOf('1995-12');
+lineChart('c-series',{x:ser.dates,series:[{name:'CO₂ (ppm)',color:C.actual,values:ser.values}],
+  xEvery:60,xFmt:d=>d.slice(0,4),xName:'Month',tableEvery:12,dec:0,
+  regions:[{from:0,to:iTr,fill:'#58a6ff0d',label:'Train 1958–1989'},{from:iTr,to:iVa,fill:'#f0b72f14',label:'Val'},{from:iVa,to:ser.dates.length-1,fill:'#7ee78714',label:'Test'}]});
+lineChart('c-fc',{x:DATA.months,xEvery:1,xFmt:d=>['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+d.slice(5)-1],xName:'Month',
+  series:[{name:'Actual 2001',color:C.actual,values:DATA.actual,markers:true},
+          {name:'LSTM',color:C.LSTM,values:DATA.preds.LSTM},
+          {name:'GRU',color:C.GRU,values:DATA.preds.GRU,dash:true},
+          {name:'SimpleRNN',color:C.SimpleRNN,values:DATA.preds.SimpleRNN}]});
+const hz=DATA.horizon, hx=[...Array(12)].map((_,i)=>String(i+1));
+lineChart('c-h',{x:hx,xEvery:1,xTitle:'months ahead (h)',xName:'h',yMin:0,dec:1,tipDec:3,tipX:x=>`h = ${x} month${x==='1'?'':'s'} ahead`,rightPad:110,
+  series:[{name:'Seasonal naive + drift',color:C.base,values:hz['Seasonal naive + drift'],markers:true},
+          {name:'SimpleRNN',color:C.SimpleRNN,values:hz['SimpleRNN (best-val seed)'],markers:true},
+          {name:'GRU',color:C.GRU,values:hz['GRU (best-val seed)'],markers:true},
+          {name:'LSTM',color:C.LSTM,values:hz['LSTM (best-val seed)'],markers:true,label:true}]});
+const ep=DATA.hist.loss.map((_,i)=>String(i+1));
+lineChart('c-loss',{x:ep,xEvery:10,xTitle:'epoch',xName:'Epoch',yMin:0,dec:2,tipDec:4,tipX:x=>`Epoch ${x}`,tableEvery:5,
+  series:[{name:'Train loss',color:C.LSTM,values:DATA.hist.loss},
+          {name:'Val loss',color:C.actual,values:DATA.hist.val_loss,dash:true}]});
+</script>
+</body>
+</html>

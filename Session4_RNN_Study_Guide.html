@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 4 — Recurrent Neural Networks: Complete Study Guide</title>
+<style>
+:root{
+  --bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--border:#2d3748;
+  --text:#d6dde6;--muted:#8b98a9;--head:#f0f6fc;
+  --accent:#58a6ff;--accent2:#7ee787;--warn:#f0b72f;--bad:#ff7b72;--purple:#d2a8ff;
+  --code:#0b0f15;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+nav{position:fixed;top:0;left:0;bottom:0;width:270px;background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;padding:22px 16px}
+nav h2{font-size:15px;color:var(--accent);margin:0 0 12px;letter-spacing:.5px;text-transform:uppercase}
+nav a{display:block;color:var(--muted);text-decoration:none;font-size:14px;padding:5px 10px;border-radius:6px;border-left:2px solid transparent}
+nav a:hover{color:var(--head);background:var(--panel2);border-left-color:var(--accent)}
+nav a.sub{padding-left:24px;font-size:13px}
+main{margin-left:270px;padding:40px 56px 80px;max-width:1120px}
+header.hero{background:linear-gradient(135deg,#1f2a44,#14261f);border:1px solid var(--border);border-radius:14px;padding:34px 38px;margin-bottom:36px}
+header.hero h1{margin:0 0 6px;color:var(--head);font-size:32px}
+header.hero p{margin:4px 0;color:var(--muted)}
+.tags span{display:inline-block;background:#0d1117aa;border:1px solid var(--border);border-radius:20px;padding:2px 12px;margin:10px 6px 0 0;font-size:13px;color:var(--accent2)}
+section{margin-bottom:56px}
+h2.sec{color:var(--head);font-size:26px;border-bottom:2px solid var(--border);padding-bottom:8px;margin-top:0}
+h2.sec .num{color:var(--accent);margin-right:10px}
+h3{color:var(--accent);font-size:20px;margin-top:30px}
+h4{color:var(--purple);font-size:17px;margin:22px 0 8px}
+p{margin:10px 0}
+strong{color:var(--head)}
+code{background:var(--panel2);color:#ffa657;padding:1px 6px;border-radius:4px;font-family:"JetBrains Mono",Consolas,monospace;font-size:14px}
+pre{background:var(--code);border:1px solid var(--border);border-radius:10px;padding:16px 18px;overflow-x:auto;font:13.5px/1.55 "JetBrains Mono",Consolas,monospace;color:#c9d1d9;position:relative}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+pre .c{color:#8b949e;font-style:italic}
+pre .k{color:#ff7b72}
+pre .s{color:#a5d6ff}
+pre .f{color:#d2a8ff}
+pre .n{color:#79c0ff}
+.copy{position:absolute;top:8px;right:8px;background:var(--panel2);color:var(--muted);border:1px solid var(--border);border-radius:6px;font-size:12px;padding:3px 10px;cursor:pointer}
+.copy:hover{color:var(--head)}
+.output{background:#0a1a10;border:1px solid #23462e;color:#a7f3b5}
+.output::before{content:"OUTPUT (actual run)";display:block;color:var(--accent2);font-size:11px;letter-spacing:1px;margin-bottom:6px;font-weight:600}
+.def{background:var(--panel);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:12px 18px;margin:14px 0}
+.def b.t{color:var(--accent);display:block;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.note{background:#2a2410;border-left:4px solid var(--warn);border-radius:0 8px 8px 0;padding:12px 18px;margin:14px 0}
+.note b.t{color:var(--warn)}
+.danger{background:#2a1414;border-left:4px solid var(--bad);border-radius:0 8px 8px 0;padding:12px 18px;margin:14px 0}
+.danger b.t{color:var(--bad)}
+.good{background:#10261a;border-left:4px solid var(--accent2);border-radius:0 8px 8px 0;padding:12px 18px;margin:14px 0}
+.good b.t{color:var(--accent2)}
+.eq{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px 22px;margin:14px 0;font:16px/1.9 "Cambria Math","Times New Roman",serif;color:var(--head);overflow-x:auto}
+.eq .lbl{font:12px "Segoe UI",sans-serif;color:var(--muted);float:right}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}
+th{background:var(--panel2);color:var(--head);text-align:left;padding:10px 12px;border:1px solid var(--border)}
+td{padding:9px 12px;border:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:#121820}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:16px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.card h5{margin:0 0 6px;color:var(--accent2);font-size:15px}
+.card p{margin:0;font-size:14px;color:var(--muted)}
+.fig{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;margin:18px 0;text-align:center}
+.fig figcaption{color:var(--muted);font-size:13px;margin-top:8px}
+.step{display:flex;gap:14px;margin:12px 0}
+.step .n{flex:0 0 34px;height:34px;border-radius:50%;background:var(--accent);color:#0d1117;font-weight:700;display:flex;align-items:center;justify-content:center}
+.step .b{flex:1}
+details{background:var(--panel);border:1px solid var(--border);border-radius:10px;margin:10px 0;padding:0 18px}
+details summary{cursor:pointer;padding:13px 0;color:var(--head);font-weight:600;list-style:none}
+details summary::before{content:"Q";display:inline-block;background:var(--accent);color:#0d1117;border-radius:5px;padding:0 7px;margin-right:10px;font-size:13px}
+details[open] summary{border-bottom:1px solid var(--border)}
+details .ans{padding:10px 0 14px}
+.lvl{font-size:11px;padding:1px 8px;border-radius:10px;margin-left:8px;vertical-align:middle}
+.l1{background:#163a24;color:var(--accent2)}.l2{background:#3a3016;color:var(--warn)}.l3{background:#3a1616;color:var(--bad)}
+ul,ol{padding-left:24px}li{margin:4px 0}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--border);padding-top:18px}
+@media(max-width:900px){nav{display:none}main{margin-left:0;padding:24px}}
+</style>
+</head>
+<body>
+
+<nav>
+  <h2>Session 4 · RNN</h2>
+  <a href="#s1">1. Sequential Data</a>
+  <a class="sub" href="#s1a">What is sequential data</a>
+  <a class="sub" href="#s1b">Why feedforward fails</a>
+  <a class="sub" href="#s1c">Memory in a model</a>
+  <a href="#s2">2. Basic RNN Structure</a>
+  <a class="sub" href="#s2a">Hidden state &amp; weights</a>
+  <a class="sub" href="#s2b">Forward pass equations</a>
+  <a class="sub" href="#s2c">Worked numeric example</a>
+  <a class="sub" href="#s2d">RNN architectures</a>
+  <a href="#s3">3. Backprop Through Time</a>
+  <a href="#s4">4. Gradient Issues</a>
+  <a class="sub" href="#s4a">Vanishing / exploding</a>
+  <a class="sub" href="#s4b">Remedies</a>
+  <a href="#s5">5. Time Series Basics</a>
+  <a class="sub" href="#s5a">Characteristics</a>
+  <a class="sub" href="#s5b">Stationarity &amp; trends</a>
+  <a class="sub" href="#s5c">Sliding windows</a>
+  <a class="sub" href="#s5d">Train-test split strategies</a>
+  <a href="#s6">6. NumPy RNN From Scratch</a>
+  <a href="#s7">7. Hands-on: SimpleRNN</a>
+  <a class="sub" href="#s7a">Version 1 (raw series)</a>
+  <a class="sub" href="#s7b">Result analysis</a>
+  <a class="sub" href="#s7c">Version 2 (differenced)</a>
+  <a href="#s8">8. Interview Q&amp;A</a>
+  <a href="#s9">9. Cheat Sheet</a>
+</nav>
+
+<main>
+<header class="hero">
+  <h1>Session 4 — Recurrent Neural Networks</h1>
+  <p>Sequential data · RNN structure · BPTT · gradient problems · time-series forecasting with SimpleRNN</p>
+  <p>Every number in the worked examples and code outputs in this guide comes from an actual run (TensorFlow 2.21, NumPy, CPU).</p>
+  <div class="tags"><span>Concepts</span><span>Equations</span><span>Python / Keras</span><span>NumPy from scratch</span><span>Interview Q&amp;A</span></div>
+</header>
+
+<!-- =============================== 1 =============================== -->
+<section id="s1">
+<h2 class="sec"><span class="num">1</span>Introduction to Sequential Data</h2>
+
+<h3 id="s1a">1.1 What is sequential data?</h3>
+<div class="def"><b class="t">Definition</b>
+<strong>Sequential data</strong> is an ordered collection of observations x<sub>1</sub>, x<sub>2</sub>, …, x<sub>T</sub> where the <em>position</em> (order) of each element carries meaning, and elements depend on the ones that came before (and sometimes after). If you shuffle it, you destroy information.</div>
+
+<p>Three properties make it special:</p>
+<ul>
+  <li><strong>Order matters:</strong> "dog bites man" ≠ "man bites dog". Same words, different meaning.</li>
+  <li><strong>Variable length:</strong> one sentence has 5 words and another has 50, and one audio clip is 2 s while another is 20 s.</li>
+  <li><strong>Temporal dependency:</strong> the value at step <em>t</em> is correlated with values at <em>t−1, t−2, …</em> (short-term), and sometimes with values far back (long-term dependency).</li>
+</ul>
+
+<div class="grid">
+  <div class="card"><h5>📝 Text</h5><p>Sequence of tokens (words/sub-words/characters). Tasks: sentiment, translation, next-word prediction. Each token is turned into a vector (embedding).</p></div>
+  <div class="card"><h5>🎤 Speech / Audio</h5><p>Sampled waveform (e.g. 16,000 samples/s) or a sequence of spectrogram frames (MFCCs). Tasks: speech-to-text, speaker ID.</p></div>
+  <div class="card"><h5>📈 Time series</h5><p>Measurements at regular time intervals: stock prices, sales, sensor readings, ECG, demand. Tasks: forecasting, anomaly detection.</p></div>
+  <div class="card"><h5>🎞️ Video frames</h5><p>A sequence of images. Usually a CNN encodes each frame, then a sequence model processes the frame features. Tasks: action recognition, captioning.</p></div>
+  <div class="card"><h5>🧬 Others</h5><p>DNA sequences, clickstreams, user event logs, music notes, and test-execution logs (handy for QA anomaly detection).</p></div>
+</div>
+
+<h3 id="s1b">1.2 Why traditional feedforward networks fail on sequences</h3>
+<p>A feedforward network (MLP) maps a <strong>fixed-size</strong> input vector to an output, and every input is treated independently. That causes five concrete problems with sequences:</p>
+<table>
+<tr><th>#</th><th>Problem</th><th>Explanation</th><th>Example</th></tr>
+<tr><td>1</td><td><strong>Fixed input size</strong></td><td>An MLP's input layer has a fixed number of neurons. Sequences vary in length, so you must pad or truncate.</td><td>Reviews of 10 words vs 300 words.</td></tr>
+<tr><td>2</td><td><strong>No parameter sharing across positions</strong></td><td>Each input position gets its own weights. A pattern learned at position 3 does not transfer to position 30, and the parameter count grows with sequence length.</td><td>"not good" learned at the start of a sentence isn't recognised at the end.</td></tr>
+<tr><td>3</td><td><strong>No notion of order</strong></td><td>Flattening a sequence into a vector loses the "this came after that" structure. The network must re-learn order from scratch.</td><td>A time series flattened to 24 features is just 24 unrelated columns to an MLP.</td></tr>
+<tr><td>4</td><td><strong>No memory</strong></td><td>Each prediction is independent. Nothing carries over from the previous input to the next.</td><td>Predicting the next word needs what was said earlier.</td></tr>
+<tr><td>5</td><td><strong>Parameter explosion</strong></td><td>Input dim = T × d. For T=1000 and d=300, the first layer alone has 300k × hidden weights.</td><td>Long audio or long documents.</td></tr>
+</table>
+
+<h3 id="s1c">1.3 The concept of memory in a model</h3>
+<div class="def"><b class="t">Definition</b>
+<strong>Memory</strong> in a neural network is an internal state vector that is <em>carried forward</em> from one time step to the next. It summarises everything relevant the model has seen so far. In an RNN, this state is called the <strong>hidden state h<sub>t</sub></strong>.</div>
+<p><strong>Analogy:</strong> when you read a novel, you don't re-read all previous pages for every new sentence. You keep a running mental summary (who the characters are, what just happened) and update it with each new sentence. The hidden state is that running summary.</p>
+<ul>
+  <li>The memory is <strong>fixed-size</strong> (e.g. 32 numbers) no matter how long the sequence is, so it is a <em>lossy compression</em> of the past.</li>
+  <li>It is <strong>learned</strong>: training decides what is worth remembering.</li>
+  <li>The quality of this memory is exactly what vanishing gradients damage (Section 4), and that is why LSTM/GRU were invented.</li>
+</ul>
+</section>
+
+<!-- =============================== 2 =============================== -->
+<section id="s2">
+<h2 class="sec"><span class="num">2</span>Basic RNN Structure</h2>
+
+<h3 id="s2a">2.1 Hidden state, weights, recurrence relation</h3>
+<p>An RNN processes the sequence one step at a time. At each step it takes <strong>two inputs</strong>, the current input x<sub>t</sub> and the previous hidden state h<sub>t−1</sub>, and produces a new hidden state h<sub>t</sub>.</p>
+
+<div class="fig">
+<svg viewBox="0 0 900 330" width="100%" style="max-width:880px" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,sans-serif">
+  <defs><marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#8b98a9"/></marker>
+  <marker id="arb" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#58a6ff"/></marker></defs>
+  <!-- folded -->
+  <text x="95" y="24" fill="#d2a8ff" font-size="14" text-anchor="middle">Folded (compact)</text>
+  <rect x="55" y="125" width="80" height="60" rx="10" fill="#1c2330" stroke="#58a6ff" stroke-width="2"/>
+  <text x="95" y="160" fill="#f0f6fc" font-size="16" text-anchor="middle">RNN</text>
+  <path d="M135,140 C185,110 185,200 135,170" fill="none" stroke="#58a6ff" stroke-width="2" marker-end="url(#arb)"/>
+  <text x="192" y="160" fill="#58a6ff" font-size="12">W_hh</text>
+  <line x1="95" y1="250" x2="95" y2="188" stroke="#8b98a9" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="95" y="270" fill="#d6dde6" font-size="14" text-anchor="middle">x_t</text>
+  <line x1="95" y1="125" x2="95" y2="68" stroke="#8b98a9" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="95" y="58" fill="#d6dde6" font-size="14" text-anchor="middle">y_t</text>
+  <text x="240" y="160" fill="#8b98a9" font-size="26">=</text>
+  <!-- unrolled -->
+  <text x="590" y="24" fill="#d2a8ff" font-size="14" text-anchor="middle">Unrolled through time (same weights at every step)</text>
+  <g>
+    <text x="300" y="160" fill="#d6dde6" font-size="14" text-anchor="middle">h₀</text>
+    <line x1="315" y1="155" x2="353" y2="155" stroke="#58a6ff" stroke-width="2" marker-end="url(#arb)"/>
+  </g>
+  <g id="cells">
+    <rect x="355" y="125" width="80" height="60" rx="10" fill="#1c2330" stroke="#58a6ff" stroke-width="2"/><text x="395" y="160" fill="#f0f6fc" font-size="14" text-anchor="middle">t = 1</text>
+    <rect x="505" y="125" width="80" height="60" rx="10" fill="#1c2330" stroke="#58a6ff" stroke-width="2"/><text x="545" y="160" fill="#f0f6fc" font-size="14" text-anchor="middle">t = 2</text>
+    <rect x="655" y="125" width="80" height="60" rx="10" fill="#1c2330" stroke="#58a6ff" stroke-width="2"/><text x="695" y="160" fill="#f0f6fc" font-size="14" text-anchor="middle">t = 3</text>
+    <rect x="805" y="125" width="80" height="60" rx="10" fill="#1c2330" stroke="#58a6ff" stroke-width="2"/><text x="845" y="160" fill="#f0f6fc" font-size="14" text-anchor="middle">t = T</text>
+  </g>
+  <line x1="435" y1="155" x2="503" y2="155" stroke="#58a6ff" stroke-width="2" marker-end="url(#arb)"/><text x="469" y="147" fill="#58a6ff" font-size="12" text-anchor="middle">h₁</text>
+  <line x1="585" y1="155" x2="653" y2="155" stroke="#58a6ff" stroke-width="2" marker-end="url(#arb)"/><text x="619" y="147" fill="#58a6ff" font-size="12" text-anchor="middle">h₂</text>
+  <line x1="735" y1="155" x2="803" y2="155" stroke="#58a6ff" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arb)"/><text x="769" y="147" fill="#58a6ff" font-size="12" text-anchor="middle">h₃ …</text>
+  <g stroke="#8b98a9" stroke-width="2">
+    <line x1="395" y1="250" x2="395" y2="188" marker-end="url(#ar)"/><line x1="545" y1="250" x2="545" y2="188" marker-end="url(#ar)"/>
+    <line x1="695" y1="250" x2="695" y2="188" marker-end="url(#ar)"/><line x1="845" y1="250" x2="845" y2="188" marker-end="url(#ar)"/>
+    <line x1="395" y1="125" x2="395" y2="68" marker-end="url(#ar)"/><line x1="545" y1="125" x2="545" y2="68" marker-end="url(#ar)"/>
+    <line x1="695" y1="125" x2="695" y2="68" marker-end="url(#ar)"/><line x1="845" y1="125" x2="845" y2="68" marker-end="url(#ar)"/>
+  </g>
+  <g fill="#d6dde6" font-size="14" text-anchor="middle">
+    <text x="395" y="270">x₁</text><text x="545" y="270">x₂</text><text x="695" y="270">x₃</text><text x="845" y="270">x_T</text>
+    <text x="395" y="58">y₁</text><text x="545" y="58">y₂</text><text x="695" y="58">y₃</text><text x="845" y="58">y_T</text>
+  </g>
+  <text x="590" y="305" fill="#7ee787" font-size="13" text-anchor="middle">W_xh (input→hidden), W_hh (hidden→hidden), W_hy (hidden→output) are SHARED across all time steps</text>
+</svg>
+<figcaption>Figure 1 — A recurrent cell "folded" (left) and "unrolled" over T time steps (right).</figcaption>
+</div>
+
+<h4>Components defined</h4>
+<table>
+<tr><th>Symbol</th><th>Name</th><th>Shape (one sample)</th><th>Meaning</th></tr>
+<tr><td>x<sub>t</sub></td><td>Input at time t</td><td>(d,)</td><td>Feature vector at step t (d=1 for a univariate time series).</td></tr>
+<tr><td>h<sub>t</sub></td><td>Hidden state</td><td>(H,)</td><td>The memory: a summary of x<sub>1..t</sub>. H = number of units, e.g. <code>SimpleRNN(32)</code> → H=32.</td></tr>
+<tr><td>h<sub>0</sub></td><td>Initial state</td><td>(H,)</td><td>Usually zeros.</td></tr>
+<tr><td>W<sub>xh</sub></td><td>Input weights</td><td>(H, d)</td><td>How the current input affects the state.</td></tr>
+<tr><td>W<sub>hh</sub></td><td>Recurrent weights</td><td>(H, H)</td><td>How the previous memory affects the new memory. <strong>This is the matrix behind vanishing/exploding gradients.</strong></td></tr>
+<tr><td>b<sub>h</sub></td><td>Hidden bias</td><td>(H,)</td><td>Offset.</td></tr>
+<tr><td>W<sub>hy</sub>, b<sub>y</sub></td><td>Output weights/bias</td><td>(k, H), (k,)</td><td>Map hidden state to output (k outputs).</td></tr>
+<tr><td>tanh</td><td>Activation</td><td>—</td><td>Squashes to (−1, 1) and keeps the state bounded. Derivative ≤ 1.</td></tr>
+</table>
+
+<div class="def"><b class="t">Recurrence relation</b>
+The defining idea: the new state is a function of the old state and the new input, using the <strong>same function f and the same parameters θ at every step</strong>:
+<div class="eq" style="margin-bottom:0">h<sub>t</sub> = f<sub>θ</sub>( h<sub>t−1</sub>, x<sub>t</sub> )</div></div>
+
+<div class="good"><b class="t">Why parameter sharing is powerful.</b> Because the same W<sub>xh</sub>, W<sub>hh</sub>, b<sub>h</sub> are reused at every step, (1) the model handles any sequence length, (2) a pattern learned at one position works at every position, and (3) the parameter count is independent of T.</div>
+
+<h3 id="s2b">2.2 Forward pass equations</h3>
+<div class="eq">
+<span class="lbl">(1) pre-activation</span>a<sub>t</sub> = W<sub>xh</sub> x<sub>t</sub> + W<sub>hh</sub> h<sub>t−1</sub> + b<sub>h</sub><br>
+<span class="lbl">(2) hidden state</span>h<sub>t</sub> = tanh(a<sub>t</sub>)<br>
+<span class="lbl">(3) output</span>ŷ<sub>t</sub> = W<sub>hy</sub> h<sub>t</sub> + b<sub>y</sub> &nbsp;&nbsp;(softmax for classification, linear for regression)<br>
+<span class="lbl">(4) total loss</span>L = Σ<sub>t=1..T</sub> L<sub>t</sub>(ŷ<sub>t</sub>, y<sub>t</sub>) &nbsp;&nbsp;(or only L<sub>T</sub> for many-to-one)
+</div>
+
+<h4>Parameter count of a Keras <code>SimpleRNN(units=H)</code> with input dim d</h4>
+<div class="eq">params = H·d (W<sub>xh</sub>) + H·H (W<sub>hh</sub>) + H (b<sub>h</sub>) = H(d + H + 1)</div>
+<p>Check against our real model summary (Section 7): <code>SimpleRNN(32)</code> on d=1 → 32·(1+32+1) = <strong>1,088</strong> ✔. The second layer <code>SimpleRNN(16)</code> gets d=32 → 16·(32+16+1) = <strong>784</strong> ✔. <code>Dense(1)</code> → 16+1 = <strong>17</strong> ✔.</p>
+
+<h3 id="s2c">2.3 Worked numeric example (scalar RNN, by hand)</h3>
+<p>Let H = d = 1 so every weight is a scalar: W<sub>xh</sub>=0.5, W<sub>hh</sub>=0.8, b<sub>h</sub>=0, W<sub>hy</sub>=2, b<sub>y</sub>=0, h<sub>0</sub>=0. Input sequence x = [1, 0.5, −1].</p>
+<table>
+<tr><th>t</th><th>x<sub>t</sub></th><th>a<sub>t</sub> = 0.5·x<sub>t</sub> + 0.8·h<sub>t−1</sub></th><th>h<sub>t</sub> = tanh(a<sub>t</sub>)</th></tr>
+<tr><td>1</td><td>1.0</td><td>0.5·1 + 0.8·0 = 0.5000</td><td><strong>0.4621</strong></td></tr>
+<tr><td>2</td><td>0.5</td><td>0.25 + 0.8·0.4621 = 0.6197</td><td><strong>0.5509</strong></td></tr>
+<tr><td>3</td><td>−1.0</td><td>−0.5 + 0.8·0.5509 = −0.0593</td><td><strong>−0.0592</strong></td></tr>
+</table>
+<p>Output (many-to-one): ŷ<sub>3</sub> = 2 · (−0.0592) = <strong>−0.1184</strong>.</p>
+<p><strong>What to notice:</strong> at t=3 the input is −1, which alone would push the state to tanh(−0.5) = −0.46. But the <em>memory</em> of the previous positive inputs (0.8 × 0.5509 = +0.44) pulls it almost back to zero. That is memory in action.</p>
+<pre><button class="copy">Copy</button><code><span class="k">import</span> numpy <span class="k">as</span> np
+Wx, Wh, Wy = <span class="n">0.5</span>, <span class="n">0.8</span>, <span class="n">2.0</span>
+h = <span class="n">0</span>
+<span class="k">for</span> x <span class="k">in</span> [<span class="n">1</span>, <span class="n">0.5</span>, -<span class="n">1</span>]:
+    h = np.tanh(Wx * x + Wh * h)
+    <span class="f">print</span>(<span class="f">round</span>(h, <span class="n">4</span>))
+<span class="f">print</span>(<span class="s">"y3 ="</span>, <span class="f">round</span>(Wy * h, <span class="n">4</span>))</code></pre>
+<pre class="output">0.4621
+0.5509
+-0.0592
+y3 = -0.1184</pre>
+
+<h3 id="s2d">2.4 RNN input/output architectures</h3>
+<table>
+<tr><th>Type</th><th>Input → Output</th><th>Example</th><th>Keras hint</th></tr>
+<tr><td>One-to-many</td><td>single vector → sequence</td><td>Image captioning, music generation</td><td>Repeat input / feed back predictions</td></tr>
+<tr><td>Many-to-one</td><td>sequence → single value</td><td>Sentiment, <strong>next-step forecast</strong></td><td><code>return_sequences=False</code> (default)</td></tr>
+<tr><td>Many-to-many (aligned)</td><td>sequence → sequence of same length</td><td>POS tagging, frame labelling</td><td><code>return_sequences=True</code> + <code>TimeDistributed(Dense)</code></td></tr>
+<tr><td>Many-to-many (seq2seq)</td><td>sequence → sequence of different length</td><td>Translation, multi-step forecasting</td><td>Encoder-decoder</td></tr>
+</table>
+<div class="note"><b class="t">return_sequences:</b> <code>True</code> returns h<sub>1</sub>…h<sub>T</sub> with shape (batch, T, H). Use it when stacking another RNN layer on top. <code>False</code> returns only h<sub>T</sub> with shape (batch, H). Use it for the last recurrent layer in many-to-one tasks.</div>
+</section>
+
+<!-- =============================== 3 =============================== -->
+<section id="s3">
+<h2 class="sec"><span class="num">3</span>Backpropagation Through Time (BPTT): Intuition</h2>
+<div class="def"><b class="t">Definition</b>
+<strong>BPTT</strong> is ordinary backpropagation applied to the <em>unrolled</em> RNN. After unrolling, the RNN looks like a deep feedforward network with T layers that share weights. The gradients flow backwards from the loss through every time step, and because the weights are shared, <strong>the gradient for each weight is the sum of its contributions from every time step</strong>.</div>
+
+<h4>Step-by-step</h4>
+<div class="step"><div class="n">1</div><div class="b"><strong>Forward:</strong> run the sequence through, storing every h<sub>t</sub> (needed later, which is why RNN memory use grows with T).</div></div>
+<div class="step"><div class="n">2</div><div class="b"><strong>Loss:</strong> compute L = Σ L<sub>t</sub> (or just L<sub>T</sub>).</div></div>
+<div class="step"><div class="n">3</div><div class="b"><strong>Backward from t = T down to 1:</strong> the gradient reaching h<sub>t</sub> has two sources: the loss at step t (through ŷ<sub>t</sub>) and the future (through h<sub>t+1</sub>, which depends on h<sub>t</sub>).</div></div>
+<div class="step"><div class="n">4</div><div class="b"><strong>Accumulate:</strong> add each step's contribution into ∂L/∂W<sub>hh</sub>, ∂L/∂W<sub>xh</sub>, ∂L/∂b<sub>h</sub>.</div></div>
+<div class="step"><div class="n">5</div><div class="b"><strong>Update:</strong> one optimizer step using the summed gradients.</div></div>
+
+<h4>The key equation</h4>
+<div class="eq">
+∂L/∂W<sub>hh</sub> = Σ<sub>t</sub> Σ<sub>k≤t</sub> (∂L<sub>t</sub>/∂h<sub>t</sub>) · (∂h<sub>t</sub>/∂h<sub>k</sub>) · (∂h<sub>k</sub>/∂W<sub>hh</sub>)<br><br>
+<span class="lbl">the dangerous product</span>∂h<sub>t</sub>/∂h<sub>k</sub> = Π<sub>j=k+1..t</sub> ∂h<sub>j</sub>/∂h<sub>j−1</sub> = Π<sub>j=k+1..t</sub> diag(1 − h<sub>j</sub><sup>2</sup>) · W<sub>hh</sub>
+</div>
+<p><strong>Intuition:</strong> to know how a state 50 steps ago influenced today's loss, you multiply <strong>50 Jacobian matrices</strong> together. A product of many numbers either shrinks towards 0 or blows up unless the numbers are close to 1. That single fact explains Section 4.</p>
+
+<h4>Truncated BPTT (TBPTT)</h4>
+<p>For very long sequences (e.g. 100,000 steps of sensor data), full BPTT is too expensive in memory. <strong>Truncated BPTT</strong> splits the sequence into chunks of k steps, back-propagates only within each chunk, and carries the hidden state forward between chunks (Keras: <code>stateful=True</code>). Trade-off: cheaper, but the model can't learn dependencies longer than about k steps through gradients. The sliding-window approach in Section 5 is effectively a form of truncation (window = 24).</p>
+</section>
+
+<!-- =============================== 4 =============================== -->
+<section id="s4">
+<h2 class="sec"><span class="num">4</span>Gradient Issues</h2>
+<h3 id="s4a">4.1 Why gradients vanish or explode</h3>
+<p>Consider the scalar case: ∂h<sub>t</sub>/∂h<sub>k</sub> = Π (1 − h<sub>j</sub><sup>2</sup>) · w<sub>hh</sub>. Each factor has magnitude |w<sub>hh</sub>| × (tanh derivative ≤ 1). Over 50 steps:</p>
+<table>
+<tr><th>Per-step factor</th><th>After 20 steps</th><th>After 50 steps</th><th>Effect</th></tr>
+<tr><td>0.5</td><td>9.5 × 10<sup>−7</sup></td><td>≈ 8.9 × 10<sup>−16</sup></td><td>Vanishes. The early inputs get no learning signal.</td></tr>
+<tr><td>0.9</td><td>0.12</td><td><strong>0.0052</strong></td><td>Vanishes slowly. Even "almost 1" fails over long ranges.</td></tr>
+<tr><td>1.0</td><td>1</td><td>1</td><td>Stable (the idea behind LSTM's cell-state "highway").</td></tr>
+<tr><td>1.1</td><td>6.7</td><td><strong>117.4</strong></td><td>Explodes. Huge, unstable updates, loss becomes NaN.</td></tr>
+</table>
+
+<div class="fig">
+<svg viewBox="0 0 700 260" width="100%" style="max-width:680px" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,sans-serif">
+  <line x1="60" y1="220" x2="680" y2="220" stroke="#2d3748"/><line x1="60" y1="20" x2="60" y2="220" stroke="#2d3748"/>
+  <text x="370" y="250" fill="#8b98a9" font-size="12" text-anchor="middle">steps back in time (k → t distance)</text>
+  <text x="20" y="120" fill="#8b98a9" font-size="12" transform="rotate(-90 20 120)" text-anchor="middle">gradient magnitude</text>
+  <line x1="60" y1="170" x2="680" y2="170" stroke="#7ee787" stroke-dasharray="4,4"/>
+  <text x="684" y="174" fill="#7ee787" font-size="12">1.0</text>
+  <!-- 0.9 decay: y = 170 - ... map value 1->170, 0->220 -->
+  <polyline fill="none" stroke="#58a6ff" stroke-width="2.5" points="60,170 122,198.4 184,212.4 246,217.7 308,219.3 370,219.7 432,219.9 494,220 556,220 618,220 680,220"/>
+  <text x="140" y="214" fill="#58a6ff" font-size="12">factor 0.9 → vanishing</text>
+  <!-- 1.1 growth -->
+  <polyline fill="none" stroke="#ff7b72" stroke-width="2.5" points="60,170 122,155 184,135 246,110 308,80 370,30"/>
+  <text x="380" y="40" fill="#ff7b72" font-size="12">factor 1.1 → exploding (off chart)</text>
+</svg>
+<figcaption>Figure 2 — Illustrative: a gradient multiplied by the same factor each step shrinks or grows exponentially.</figcaption>
+</div>
+
+<p><strong>Matrix version:</strong> what matters is the largest singular value (or spectral radius) of W<sub>hh</sub> combined with the tanh derivatives. If it is &lt; 1 the gradient vanishes, and if it is &gt; 1 it can explode.</p>
+
+<div class="danger"><b class="t">Vanishing gradient consequence:</b> the network effectively has <em>short-term memory only</em>. It can't learn that the word "not" 30 tokens ago changes the sentiment, or that last year's same month predicts this month. Training looks fine (loss decreases), but long-range patterns are never learned. That makes it the more dangerous of the two, because it fails silently.</div>
+<div class="danger"><b class="t">Exploding gradient symptoms:</b> loss suddenly spikes or becomes <code>NaN</code>, weights become huge, and training is unstable. This one is easy to detect and easy to fix with clipping.</div>
+
+<h3 id="s4b">4.2 Remedies</h3>
+<table>
+<tr><th>Remedy</th><th>Fixes</th><th>How</th></tr>
+<tr><td><strong>Gradient clipping</strong></td><td>Exploding</td><td>If ‖g‖ &gt; threshold, rescale g ← g · threshold/‖g‖. Keras: <code>Adam(clipnorm=1.0)</code> (used in our hands-on).</td></tr>
+<tr><td><strong>LSTM / GRU</strong></td><td>Vanishing</td><td>Gates and an additive cell state give a gradient path with factor ≈ 1 (the "constant error carousel"). Next session's topic.</td></tr>
+<tr><td><strong>Weight initialisation</strong></td><td>Both</td><td>Orthogonal init for W<sub>hh</sub> (Keras default: <code>recurrent_initializer="orthogonal"</code>), whose singular values are all 1. Identity init + ReLU (IRNN).</td></tr>
+<tr><td><strong>Shorter windows / TBPTT</strong></td><td>Both (practical)</td><td>Fewer multiplications, but the model can't learn very long dependencies.</td></tr>
+<tr><td><strong>Layer normalisation</strong></td><td>Stability</td><td>Normalise the pre-activations at each step.</td></tr>
+<tr><td><strong>Skip / residual connections, attention</strong></td><td>Vanishing</td><td>Create shorter gradient paths. Attention gives a direct path to any past step (leading to Transformers).</td></tr>
+<tr><td><strong>Lower learning rate, input scaling</strong></td><td>Stability</td><td>Standardise inputs so tanh doesn't saturate (a saturated tanh has derivative ≈ 0).</td></tr>
+</table>
+</section>
+
+<!-- =============================== 5 =============================== -->
+<section id="s5">
+<h2 class="sec"><span class="num">5</span>Time Series Forecasting with RNNs</h2>
+<div class="def"><b class="t">Definition</b>
+A <strong>time series</strong> is a sequence of observations y<sub>1</sub>, …, y<sub>T</sub> recorded at (usually) equally spaced time intervals. <strong>Forecasting</strong> means estimating future values ŷ<sub>T+1</sub>, …, ŷ<sub>T+h</sub> from the past. <em>h</em> is the <strong>forecast horizon</strong>.</div>
+
+<h3 id="s5a">5.1 Time series characteristics (components)</h3>
+<div class="eq">Additive: y<sub>t</sub> = T<sub>t</sub> + S<sub>t</sub> + C<sub>t</sub> + ε<sub>t</sub> &nbsp;&nbsp;&nbsp;&nbsp; Multiplicative: y<sub>t</sub> = T<sub>t</sub> × S<sub>t</sub> × C<sub>t</sub> × ε<sub>t</sub></div>
+<table>
+<tr><th>Component</th><th>Definition</th><th>Example</th></tr>
+<tr><td><strong>Trend (T)</strong></td><td>Long-term upward/downward movement in the level.</td><td>Steadily rising fertilizer sales year over year.</td></tr>
+<tr><td><strong>Seasonality (S)</strong></td><td>A pattern that repeats with a <em>fixed, known</em> period.</td><td>Monthly sales peaking every monsoon (period 12), daily traffic peaks (period 24 for hourly data).</td></tr>
+<tr><td><strong>Cyclic (C)</strong></td><td>Rises and falls with <em>no fixed</em> period, often multi-year.</td><td>Business/economic cycles.</td></tr>
+<tr><td><strong>Noise / residual (ε)</strong></td><td>Random, unpredictable variation left after removing the others.</td><td>Measurement error, one-off events.</td></tr>
+</table>
+<p>Other key properties:</p>
+<ul>
+  <li><strong>Autocorrelation (ACF):</strong> correlation of the series with lagged copies of itself, corr(y<sub>t</sub>, y<sub>t−k</sub>). A spike at lag 12 reveals yearly seasonality in monthly data.</li>
+  <li><strong>Partial autocorrelation (PACF):</strong> correlation at lag k after removing the effect of the shorter lags. It helps choose how many lags (window size) matter.</li>
+  <li><strong>Frequency/granularity:</strong> hourly, daily, monthly. This determines the seasonal period.</li>
+  <li><strong>Univariate vs multivariate:</strong> one variable (sales) vs several (sales + price + rainfall). For RNN inputs that is <code>features=1</code> vs <code>features=k</code>.</li>
+  <li><strong>Additive vs multiplicative:</strong> if the seasonal swing grows with the level, it is multiplicative. Use a log transform to make it additive.</li>
+</ul>
+
+<h3 id="s5b">5.2 Stationarity and trends</h3>
+<div class="def"><b class="t">Definition: (weak / covariance) stationarity</b>
+A series is <strong>stationary</strong> if its statistical properties do not change over time:
+<ol style="margin:6px 0 0">
+<li>Constant mean: E[y<sub>t</sub>] = μ for all t</li>
+<li>Constant variance: Var(y<sub>t</sub>) = σ² for all t</li>
+<li>Autocovariance depends only on the lag k, not on time t: Cov(y<sub>t</sub>, y<sub>t+k</sub>) = γ(k)</li>
+</ol>
+<em>Strict stationarity</em> requires the whole joint distribution to be time-invariant. That is rarely tested in practice.</div>
+
+<p><strong>Why it matters for RNNs (very practical):</strong> a neural net learns a mapping on the range of values it saw in training. If the series has a trend, test values will lie <em>outside</em> the training range. A <code>tanh</code>-based RNN, whose hidden states are bounded in (−1,1), is bad at extrapolating to unseen levels and tends to systematically under-forecast. You will see exactly this failure in the hands-on (Section 7), and then fix it with differencing.</p>
+
+<h4>Making a series stationary</h4>
+<table>
+<tr><th>Transform</th><th>Formula</th><th>Removes</th><th>Invert by</th></tr>
+<tr><td>First differencing</td><td>d<sub>t</sub> = y<sub>t</sub> − y<sub>t−1</sub></td><td>Linear trend</td><td>y<sub>t</sub> = y<sub>t−1</sub> + d<sub>t</sub></td></tr>
+<tr><td>Seasonal differencing</td><td>d<sub>t</sub> = y<sub>t</sub> − y<sub>t−m</sub></td><td>Seasonality (period m)</td><td>y<sub>t</sub> = y<sub>t−m</sub> + d<sub>t</sub></td></tr>
+<tr><td>Log / Box-Cox</td><td>log(y<sub>t</sub>)</td><td>Growing variance (multiplicative)</td><td>exp(·)</td></tr>
+<tr><td>Detrending</td><td>y<sub>t</sub> − fitted trend</td><td>Deterministic trend</td><td>add the trend back</td></tr>
+<tr><td>Percentage change / returns</td><td>(y<sub>t</sub> − y<sub>t−1</sub>)/y<sub>t−1</sub></td><td>Trend + scale</td><td>cumulative product</td></tr>
+</table>
+
+<h4>Testing stationarity</h4>
+<ul>
+  <li><strong>Visual:</strong> plot the rolling mean and rolling std. They should be flat.</li>
+  <li><strong>ADF (Augmented Dickey-Fuller):</strong> H<sub>0</sub> = non-stationary (has a unit root). <strong>p &lt; 0.05 → reject → stationary.</strong></li>
+  <li><strong>KPSS:</strong> the opposite null. H<sub>0</sub> = stationary. p &lt; 0.05 → non-stationary. Using both together is the robust approach.</li>
+</ul>
+<pre><button class="copy">Copy</button><code><span class="k">from</span> statsmodels.tsa.stattools <span class="k">import</span> adfuller, kpss
+
+<span class="k">def</span> <span class="f">check_stationarity</span>(y, name=<span class="s">"series"</span>):
+    adf_p  = adfuller(y, autolag=<span class="s">"AIC"</span>)[<span class="n">1</span>]
+    kpss_p = kpss(y, regression=<span class="s">"c"</span>, nlags=<span class="s">"auto"</span>)[<span class="n">1</span>]
+    <span class="f">print</span>(<span class="s">f"{name}: ADF p={adf_p:.4f} ({'stationary' if adf_p&lt;0.05 else 'NON-stationary'}) | "</span>
+          <span class="s">f"KPSS p={kpss_p:.4f} ({'stationary' if kpss_p&gt;0.05 else 'NON-stationary'})"</span>)
+
+check_stationarity(series, <span class="s">"raw"</span>)
+check_stationarity(np.diff(series), <span class="s">"1st difference"</span>)
+
+<span class="c"># Rolling statistics for a visual check</span>
+<span class="k">import</span> pandas <span class="k">as</span> pd
+s = pd.Series(series)
+s.rolling(<span class="n">12</span>).mean().plot(label=<span class="s">"rolling mean"</span>); s.rolling(<span class="n">12</span>).std().plot(label=<span class="s">"rolling std"</span>)</code></pre>
+
+<h3 id="s5c">5.3 Creating sliding windows for supervised learning</h3>
+<div class="def"><b class="t">Definition</b>
+The <strong>sliding window</strong> (or lag) method converts one long series into many (input, target) pairs. Each input is the last <em>W</em> values (the <strong>lookback window</strong>), and the target is the next <em>H</em> values (the <strong>horizon</strong>). The window then slides forward by a <strong>stride</strong> (usually 1).</div>
+
+<p>Example: series [10, 20, 30, 40, 50, 60, 70], window W=3, horizon H=1:</p>
+<table>
+<tr><th>Sample</th><th>X (input window)</th><th>y (target)</th></tr>
+<tr><td>1</td><td>[10, 20, 30]</td><td>40</td></tr>
+<tr><td>2</td><td>[20, 30, 40]</td><td>50</td></tr>
+<tr><td>3</td><td>[30, 40, 50]</td><td>60</td></tr>
+<tr><td>4</td><td>[40, 50, 60]</td><td>70</td></tr>
+</table>
+<p>Number of samples = N − W − H + 1 = 7 − 3 − 1 + 1 = <strong>4</strong>. RNNs need a 3-D input tensor of shape <strong>(samples, timesteps, features)</strong> = (4, 3, 1).</p>
+
+<pre><button class="copy">Copy</button><code><span class="k">import</span> numpy <span class="k">as</span> np
+
+<span class="k">def</span> <span class="f">make_windows</span>(arr, window, horizon=<span class="n">1</span>, stride=<span class="n">1</span>):
+    <span class="s">"""Turn a 1-D series into (X, y) for supervised learning.
+    X shape: (samples, window, 1)   y shape: (samples, horizon)"""</span>
+    X, y = [], []
+    <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="n">0</span>, <span class="f">len</span>(arr) - window - horizon + <span class="n">1</span>, stride):
+        X.append(arr[i : i + window])
+        y.append(arr[i + window : i + window + horizon])
+    <span class="k">return</span> np.array(X)[..., np.newaxis], np.array(y)
+
+X, y = make_windows(np.array([<span class="n">10</span>,<span class="n">20</span>,<span class="n">30</span>,<span class="n">40</span>,<span class="n">50</span>,<span class="n">60</span>,<span class="n">70</span>]), window=<span class="n">3</span>)
+<span class="f">print</span>(X.shape, y.shape)   <span class="c"># (4, 3, 1) (4, 1)</span>
+<span class="f">print</span>(X[<span class="n">0</span>].ravel(), <span class="s">"-&gt;"</span>, y[<span class="n">0</span>])   <span class="c"># [10 20 30] -&gt; [40]</span>
+
+<span class="c"># Alternative built into Keras:</span>
+<span class="c"># keras.utils.timeseries_dataset_from_array(data, targets, sequence_length=W, batch_size=32)</span></code></pre>
+
+<h4>Choosing the window size W</h4>
+<ul>
+  <li>At least <strong>one full seasonal cycle</strong> (12 for monthly data), and preferably 2 so the model sees the pattern repeat. We use W=24.</li>
+  <li>Look at the PACF: significant lags indicate how far back information matters.</li>
+  <li>Too small and you miss patterns. Too large and you get fewer samples, slower training, and worse vanishing gradients for a SimpleRNN.</li>
+  <li>Treat it as a hyperparameter and tune it on the validation set.</li>
+</ul>
+
+<h4>Multi-step forecasting strategies</h4>
+<table>
+<tr><th>Strategy</th><th>How</th><th>Pros / cons</th></tr>
+<tr><td><strong>Recursive (iterative)</strong></td><td>Predict 1 step, append the prediction to the window, repeat.</td><td>One model. Errors <em>accumulate</em> over the horizon.</td></tr>
+<tr><td><strong>Direct</strong></td><td>Train a separate model for each horizon h.</td><td>No error feedback. Needs H models.</td></tr>
+<tr><td><strong>MIMO / multi-output</strong></td><td><code>Dense(H)</code> outputs all H steps at once.</td><td>One model, one shot. Common for RNNs.</td></tr>
+<tr><td><strong>Seq2seq</strong></td><td>Encoder RNN + decoder RNN.</td><td>Most flexible. More complex.</td></tr>
+</table>
+
+<h3 id="s5d">5.4 Train-test split strategies for temporal data</h3>
+<div class="danger"><b class="t">Rule #1: never shuffle before splitting.</b> A random split puts future values into training. The model "peeks" at the future (<strong>look-ahead leakage</strong>) and reports test accuracy you will never achieve in production.</div>
+
+<table>
+<tr><th>Strategy</th><th>Description</th><th>When to use</th></tr>
+<tr><td><strong>Chronological hold-out</strong></td><td>First 70% train, next 15% validation, last 15% test.</td><td>The default, and the one used in our hands-on.</td></tr>
+<tr><td><strong>Expanding window (walk-forward)</strong></td><td>Fold 1: train [0:100] → test [100:120]; fold 2: train [0:120] → test [120:140]; …</td><td>Robust evaluation. Mimics retraining as new data arrives.</td></tr>
+<tr><td><strong>Sliding (rolling) window</strong></td><td>Train window has a fixed length and moves forward.</td><td>When old data becomes irrelevant (regime changes).</td></tr>
+<tr><td><strong>Gap / embargo</strong></td><td>Leave a gap between train and test.</td><td>When targets overlap windows or features use future-leaking aggregates.</td></tr>
+</table>
+
+<pre><button class="copy">Copy</button><code><span class="k">from</span> sklearn.model_selection <span class="k">import</span> TimeSeriesSplit
+tscv = TimeSeriesSplit(n_splits=<span class="n">5</span>, gap=<span class="n">0</span>)       <span class="c"># expanding window</span>
+<span class="k">for</span> fold, (tr_idx, te_idx) <span class="k">in</span> <span class="f">enumerate</span>(tscv.split(X)):
+    <span class="f">print</span>(<span class="s">f"fold {fold}: train 0..{tr_idx[-1]}  test {te_idx[0]}..{te_idx[-1]}"</span>)
+    <span class="c"># fit scaler on X[tr_idx] ONLY, train, evaluate on X[te_idx]</span></code></pre>
+
+<div class="note"><b class="t">Three more leakage traps:</b>
+<ol style="margin:6px 0 0">
+<li><strong>Scaling:</strong> fit the scaler (mean/std or min/max) on the <em>training segment only</em>, then apply it to val/test.</li>
+<li><strong>Window boundaries:</strong> the first test window needs the last W values of the previous segment as context. That's fine (it's the past), but the <em>targets</em> must be strictly in the test segment.</li>
+<li><strong>Feature engineering:</strong> rolling means must use only past values (<code>shift(1)</code> before rolling), never centred windows.</li>
+</ol></div>
+</section>
+
+<!-- =============================== 6 =============================== -->
+<section id="s6">
+<h2 class="sec"><span class="num">6</span>RNN From Scratch in NumPy (Forward + BPTT)</h2>
+<p>Building one by hand cements the equations. Below is a many-to-one RNN with manual BPTT, <strong>verified against numerical gradients</strong> (finite differences).</p>
+<pre><button class="copy">Copy</button><code><span class="k">import</span> numpy <span class="k">as</span> np
+np.random.seed(<span class="n">0</span>)
+H, D, T = <span class="n">4</span>, <span class="n">1</span>, <span class="n">6</span>                        <span class="c"># hidden units, input dim, time steps</span>
+Wxh = np.random.randn(H, D) * <span class="n">0.5</span>
+Whh = np.random.randn(H, H) * <span class="n">0.5</span>
+bh  = np.zeros((H, <span class="n">1</span>))
+Why = np.random.randn(<span class="n">1</span>, H) * <span class="n">0.5</span>
+by  = np.zeros((<span class="n">1</span>, <span class="n">1</span>))
+x  = np.random.randn(T, D, <span class="n">1</span>)                <span class="c"># one input sequence</span>
+yt = np.random.randn(<span class="n">1</span>, <span class="n">1</span>)                   <span class="c"># target (many-to-one)</span>
+
+<span class="k">def</span> <span class="f">forward</span>(Whh):
+    h = np.zeros((H, <span class="n">1</span>)); hs = [h]
+    <span class="k">for</span> t <span class="k">in</span> <span class="f">range</span>(T):                         <span class="c"># h_t = tanh(Wxh x_t + Whh h_{t-1} + b)</span>
+        h = np.tanh(Wxh @ x[t] + Whh @ h + bh); hs.append(h)
+    y = Why @ h + by                             <span class="c"># output only at last step</span>
+    <span class="k">return</span> <span class="n">0.5</span> * ((y - yt) ** <span class="n">2</span>).item(), hs, y
+
+<span class="c"># ---- BPTT ----</span>
+L, hs, y = forward(Whh)
+dy   = y - yt                    <span class="c"># dL/dy</span>
+dh   = Why.T @ dy                <span class="c"># gradient arriving at h_T</span>
+dWhh = np.zeros_like(Whh)
+<span class="k">for</span> t <span class="k">in</span> <span class="f">reversed</span>(<span class="f">range</span>(T)):
+    da    = dh * (<span class="n">1</span> - hs[t+<span class="n">1</span>] ** <span class="n">2</span>)   <span class="c"># back through tanh: tanh' = 1 - h^2</span>
+    dWhh += da @ hs[t].T              <span class="c"># ACCUMULATE: shared weight, sum over time</span>
+    dh    = Whh.T @ da                <span class="c"># pass gradient to h_{t-1}  (the repeated multiply!)</span>
+
+<span class="c"># ---- Gradient check with finite differences ----</span>
+num, eps = np.zeros_like(Whh), <span class="n">1e-5</span>
+<span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(H):
+    <span class="k">for</span> j <span class="k">in</span> <span class="f">range</span>(H):
+        W = Whh.copy(); W[i, j] += eps; Lp = forward(W)[<span class="n">0</span>]
+        W[i, j] -= <span class="n">2</span> * eps;               Lm = forward(W)[<span class="n">0</span>]
+        num[i, j] = (Lp - Lm) / (<span class="n">2</span> * eps)
+<span class="f">print</span>(<span class="s">"relative error:"</span>, np.abs(num - dWhh).max() / np.abs(num).max())</code></pre>
+<pre class="output">relative error: 1.8177857855561451e-10</pre>
+<p>A relative error around 10<sup>−10</sup> confirms the BPTT implementation is correct. Notice the line <code>dh = Whh.T @ da</code>: it runs T times, and that repeated multiplication is exactly where vanishing/exploding comes from.</p>
+</section>
+
+<!-- =============================== 7 =============================== -->
+<section id="s7">
+<h2 class="sec"><span class="num">7</span>Hands-on: Build a SimpleRNN Model for Time-Series Data</h2>
+<p><strong>Goal:</strong> forecast the next value of a series with trend + seasonality + noise, compare against baselines, and do a 12-step recursive forecast. We use a synthetic series so it runs anywhere with no downloads. Swap in your own CSV column (e.g. monthly sales) at Step 1.</p>
+<p><strong>Setup:</strong> <code>pip install tensorflow numpy</code> (Google Colab already has both).</p>
+
+<h3 id="s7a">7.1 Version 1: SimpleRNN on the raw (scaled) series</h3>
+<pre><button class="copy">Copy</button><code><span class="s">"""Hands-on: SimpleRNN for univariate time-series forecasting (Session 4)."""</span>
+<span class="k">import</span> os
+os.environ[<span class="s">"TF_CPP_MIN_LOG_LEVEL"</span>] = <span class="s">"3"</span>
+<span class="k">import</span> numpy <span class="k">as</span> np
+<span class="k">import</span> tensorflow <span class="k">as</span> tf
+<span class="k">from</span> tensorflow <span class="k">import</span> keras
+<span class="k">from</span> tensorflow.keras <span class="k">import</span> layers
+
+np.random.seed(<span class="n">42</span>)
+tf.random.set_seed(<span class="n">42</span>)
+
+<span class="c"># ---------------- STEP 1: Create a synthetic monthly-like series ----------------</span>
+<span class="c"># trend + yearly seasonality (period 12) + noise  -&gt; 600 time steps</span>
+n = <span class="n">600</span>
+t = np.arange(n)
+trend  = <span class="n">0.05</span> * t
+season = <span class="n">10</span> * np.sin(<span class="n">2</span> * np.pi * t / <span class="n">12</span>)
+noise  = np.random.normal(<span class="n">0</span>, <span class="n">1.5</span>, n)
+series = (<span class="n">50</span> + trend + season + noise).astype(<span class="s">"float32"</span>)
+<span class="f">print</span>(<span class="s">"Series length:"</span>, <span class="f">len</span>(series), <span class="s">"| first 5:"</span>, np.round(series[:<span class="n">5</span>], <span class="n">2</span>))
+
+<span class="c"># ---------------- STEP 2: Chronological train / val / test split ----------------</span>
+train_end, val_end = <span class="f">int</span>(n * <span class="n">0.70</span>), <span class="f">int</span>(n * <span class="n">0.85</span>)
+train, val, test = series[:train_end], series[train_end:val_end], series[val_end:]
+<span class="f">print</span>(<span class="s">f"Train={len(train)}  Val={len(val)}  Test={len(test)}"</span>)
+
+<span class="c"># ---------------- STEP 3: Scale using TRAIN statistics only (no leakage) ----------------</span>
+mu, sigma = train.mean(), train.std()
+scale   = <span class="k">lambda</span> a: (a - mu) / sigma
+unscale = <span class="k">lambda</span> a: a * sigma + mu
+
+<span class="c"># ---------------- STEP 4: Sliding windows ----------------</span>
+WINDOW  = <span class="n">24</span>   <span class="c"># look back 24 steps (2 seasonal cycles)</span>
+HORIZON = <span class="n">1</span>    <span class="c"># predict the next 1 step</span>
+
+<span class="k">def</span> <span class="f">make_windows</span>(arr, window=WINDOW, horizon=HORIZON):
+    X, y = [], []
+    <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="f">len</span>(arr) - window - horizon + <span class="n">1</span>):
+        X.append(arr[i:i + window])
+        y.append(arr[i + window:i + window + horizon])
+    X = np.array(X)[..., np.newaxis]          <span class="c"># (samples, timesteps, features=1)</span>
+    <span class="k">return</span> X, np.array(y)
+
+<span class="c"># Give val/test the last WINDOW points of the previous segment as context</span>
+s = scale(series)
+X_train, y_train = make_windows(s[:train_end])
+X_val,   y_val   = make_windows(s[train_end - WINDOW:val_end])
+X_test,  y_test  = make_windows(s[val_end - WINDOW:])
+<span class="f">print</span>(<span class="s">"X_train:"</span>, X_train.shape, <span class="s">"y_train:"</span>, y_train.shape)
+<span class="f">print</span>(<span class="s">"X_val  :"</span>, X_val.shape, <span class="s">"| X_test:"</span>, X_test.shape)
+
+<span class="c"># ---------------- STEP 5: Build the SimpleRNN model ----------------</span>
+model = keras.Sequential([
+    layers.Input(shape=(WINDOW, <span class="n">1</span>)),
+    layers.SimpleRNN(<span class="n">32</span>, activation=<span class="s">"tanh"</span>, return_sequences=<span class="k">True</span>),
+    layers.SimpleRNN(<span class="n">16</span>, activation=<span class="s">"tanh"</span>),
+    layers.Dense(HORIZON),
+])
+model.compile(optimizer=keras.optimizers.Adam(learning_rate=<span class="n">1e-3</span>, clipnorm=<span class="n">1.0</span>),
+              loss=<span class="s">"mse"</span>, metrics=[<span class="s">"mae"</span>])
+model.summary()
+
+<span class="c"># ---------------- STEP 6: Train ----------------</span>
+<span class="c"># The split itself is chronological; shuffling *training windows* is fine.</span>
+early = keras.callbacks.EarlyStopping(monitor=<span class="s">"val_loss"</span>, patience=<span class="n">10</span>, restore_best_weights=<span class="k">True</span>)
+hist = model.fit(X_train, y_train, validation_data=(X_val, y_val),
+                 epochs=<span class="n">100</span>, batch_size=<span class="n">32</span>, callbacks=[early], verbose=<span class="n">0</span>)
+<span class="f">print</span>(<span class="s">f"Stopped after {len(hist.history['loss'])} epochs | "</span>
+      <span class="s">f"best val_loss={min(hist.history['val_loss']):.4f}"</span>)
+
+<span class="c"># ---------------- STEP 7: Evaluate on test vs naive baselines ----------------</span>
+pred   = unscale(model.predict(X_test, verbose=<span class="n">0</span>).ravel())
+actual = unscale(y_test.ravel())
+naive_last   = unscale(X_test[:, -<span class="n">1</span>, <span class="n">0</span>])     <span class="c"># y_hat(t+1) = y(t)</span>
+naive_season = unscale(X_test[:, -<span class="n">12</span>, <span class="n">0</span>])    <span class="c"># y_hat(t+1) = y(t+1-12)</span>
+
+<span class="k">def</span> <span class="f">metrics</span>(y, yhat):
+    rmse = np.sqrt(np.mean((y - yhat) ** <span class="n">2</span>))
+    mae  = np.mean(np.abs(y - yhat))
+    mape = np.mean(np.abs((y - yhat) / y)) * <span class="n">100</span>
+    <span class="k">return</span> rmse, mae, mape
+
+<span class="k">for</span> name, p <span class="k">in</span> [(<span class="s">"SimpleRNN"</span>, pred), (<span class="s">"Naive (last value)"</span>, naive_last),
+                (<span class="s">"Seasonal naive (t-12)"</span>, naive_season)]:
+    r, m, mp = metrics(actual, p)
+    <span class="f">print</span>(<span class="s">f"{name:&lt;22} RMSE={r:6.3f}  MAE={m:6.3f}  MAPE={mp:5.2f}%"</span>)
+
+<span class="c"># ---------------- STEP 8: Recursive multi-step forecast (12 steps ahead) ----------------</span>
+window = s[val_end - WINDOW:val_end].copy()
+future = []
+<span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(<span class="n">12</span>):
+    nxt = model.predict(window.reshape(<span class="n">1</span>, WINDOW, <span class="n">1</span>), verbose=<span class="n">0</span>)[<span class="n">0</span>, <span class="n">0</span>]
+    future.append(nxt)
+    window = np.append(window[<span class="n">1</span>:], nxt)       <span class="c"># slide: drop oldest, add prediction</span>
+future = unscale(np.array(future))
+<span class="f">print</span>(<span class="s">"12-step recursive forecast :"</span>, np.round(future, <span class="n">1</span>))
+<span class="f">print</span>(<span class="s">"Actual next 12             :"</span>, np.round(test[:<span class="n">12</span>], <span class="n">1</span>))
+r, m, _ = metrics(test[:<span class="n">12</span>], future)
+<span class="f">print</span>(<span class="s">f"12-step recursive RMSE={r:.3f}  MAE={m:.3f}"</span>)
+
+<span class="c"># Optional plots (matplotlib):</span>
+<span class="c"># import matplotlib.pyplot as plt</span>
+<span class="c"># plt.plot(hist.history["loss"], label="train"); plt.plot(hist.history["val_loss"], label="val"); plt.legend()</span>
+<span class="c"># plt.figure(); plt.plot(actual, label="actual"); plt.plot(pred, label="SimpleRNN"); plt.legend(); plt.show()</span></code></pre>
+
+<pre class="output">Series length: 600 | first 5: [50.75 54.84 59.73 62.43 58.51]
+Train=420  Val=90  Test=90
+X_train: (396, 24, 1) y_train: (396, 1)
+X_val  : (90, 24, 1) | X_test: (90, 24, 1)
+Model: "sequential"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ simple_rnn (SimpleRNN)          │ (None, 24, 32)         │         1,088 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ simple_rnn_1 (SimpleRNN)        │ (None, 16)             │           784 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense (Dense)                   │ (None, 1)              │            17 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 1,889 (7.38 KB)
+Stopped after 25 epochs | best val_loss=0.0879
+SimpleRNN              RMSE= 5.968  MAE= 4.967  MAPE= 6.15%
+Naive (last value)     RMSE= 4.084  MAE= 3.536  MAPE= 4.61%
+Seasonal naive (t-12)  RMSE= 2.004  MAE= 1.599  MAPE= 2.06%
+12-step recursive forecast : [73.3 69.1 66.4 64.6 65.5 67.1 69.9 74.2 77.8 79.5 78.3 75.8]
+Actual next 12             : [75.9 70.5 66.6 64.3 66.2 71.9 76.6 79.4 84.7 87.1 82.2 81.9]
+12-step recursive RMSE=4.646  MAE=3.835</pre>
+
+<h3 id="s7b">7.2 Result analysis: why Version 1 lost to the naive baselines</h3>
+<div class="danger"><b class="t">Honest result:</b> the SimpleRNN (RMSE 5.97) is <strong>worse than simply copying the last value</strong> (4.08) and much worse than the seasonal naive forecast (2.00).</div>
+<p>Look at the 12-step forecast: the RNN gets the <em>seasonal shape</em> right (down, trough, up, peak), but its peak is about 79.5 when the actual is 87.1. It systematically <strong>under-forecasts</strong>. The reason:</p>
+<ol>
+  <li>Because of the trend, the test segment's values (≈ 75–90) sit <strong>above most of what the model saw in training</strong>. In scaled units, the test inputs and targets are outside the training distribution.</li>
+  <li>A neural network interpolates well but extrapolates poorly, and the <code>tanh</code> hidden states are bounded. The model has never had to output values this high.</li>
+  <li>The series is <strong>non-stationary</strong> (its mean changes over time), which breaks the assumption that the train and test distributions match.</li>
+</ol>
+<div class="good"><b class="t">Lesson for interviews and real projects:</b> always compare against naive and seasonal-naive baselines. A model that doesn't beat them isn't adding value, however sophisticated it is.</div>
+
+<h3 id="s7c">7.3 Version 2: make the series stationary first (first differencing)</h3>
+<p>Instead of predicting the <em>level</em> y<sub>t</sub>, predict the <em>change</em> d<sub>t</sub> = y<sub>t</sub> − y<sub>t−1</sub>. The differenced series has a constant mean (the trend is gone), so the test distribution matches training. Then reconstruct: ŷ<sub>t</sub> = y<sub>t−1</sub> + d̂<sub>t</sub>.</p>
+<pre><button class="copy">Copy</button><code><span class="c"># (same imports, seeds and `series` as Version 1)</span>
+train_end, val_end = <span class="f">int</span>(n * <span class="n">.70</span>), <span class="f">int</span>(n * <span class="n">.85</span>)
+WINDOW = <span class="n">24</span>
+
+<span class="c"># ---- STEP A: Make stationary with first differencing: d[t] = y[t] - y[t-1]</span>
+d = np.diff(series)                      <span class="c"># length n-1 ; d[i] corresponds to series[i+1]</span>
+mu, sig = d[:train_end-<span class="n">1</span>].mean(), d[:train_end-<span class="n">1</span>].std()   <span class="c"># train-only stats</span>
+ds = (d - mu) / sig
+
+<span class="c"># ---- STEP B: windows on the differenced series (targets = d-indices lo..hi-1)</span>
+<span class="k">def</span> <span class="f">win</span>(lo, hi):
+    X = np.array([ds[i-WINDOW:i] <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(lo, hi)])[..., <span class="k">None</span>]
+    <span class="k">return</span> X, ds[lo:hi]
+X_tr, y_tr = win(WINDOW, train_end-<span class="n">1</span>)
+X_va, y_va = win(train_end-<span class="n">1</span>, val_end-<span class="n">1</span>)
+X_te, y_te = win(val_end-<span class="n">1</span>, n-<span class="n">1</span>)
+<span class="f">print</span>(<span class="s">"X_train:"</span>, X_tr.shape, <span class="s">"X_test:"</span>, X_te.shape)
+
+<span class="c"># ---- STEP C: identical model architecture</span>
+model = keras.Sequential([layers.Input((WINDOW, <span class="n">1</span>)),
+    layers.SimpleRNN(<span class="n">32</span>, return_sequences=<span class="k">True</span>), layers.SimpleRNN(<span class="n">16</span>), layers.Dense(<span class="n">1</span>)])
+model.compile(optimizer=keras.optimizers.Adam(<span class="n">1e-3</span>, clipnorm=<span class="n">1.0</span>), loss=<span class="s">"mse"</span>, metrics=[<span class="s">"mae"</span>])
+h = model.fit(X_tr, y_tr, validation_data=(X_va, y_va), epochs=<span class="n">100</span>, batch_size=<span class="n">32</span>, verbose=<span class="n">0</span>,
+      callbacks=[keras.callbacks.EarlyStopping(monitor=<span class="s">"val_loss"</span>, patience=<span class="n">10</span>, restore_best_weights=<span class="k">True</span>)])
+<span class="f">print</span>(<span class="s">f"Stopped after {len(h.history['loss'])} epochs | best val_loss={min(h.history['val_loss']):.4f}"</span>)
+
+<span class="c"># ---- STEP D: invert differencing: y_hat[t] = y[t-1] + d_hat[t]</span>
+d_hat  = model.predict(X_te, verbose=<span class="n">0</span>).ravel() * sig + mu
+prev   = series[val_end-<span class="n">1</span>:n-<span class="n">1</span>]           <span class="c"># y[t-1] for each test target</span>
+pred   = prev + d_hat
+actual = series[val_end:]
+<span class="k">def</span> <span class="f">m</span>(y, p): <span class="k">return</span> np.sqrt(np.mean((y-p)**<span class="n">2</span>)), np.mean(np.abs(y-p)), np.mean(np.abs((y-p)/y))*<span class="n">100</span>
+<span class="k">for</span> nm, p <span class="k">in</span> [(<span class="s">"SimpleRNN on differences"</span>, pred), (<span class="s">"Naive (last value)"</span>, prev),
+              (<span class="s">"Seasonal naive (t-12)"</span>, series[val_end-<span class="n">12</span>:n-<span class="n">12</span>])]:
+    r, a, mp = m(actual, p); <span class="f">print</span>(<span class="s">f"{nm:&lt;26} RMSE={r:6.3f}  MAE={a:6.3f}  MAPE={mp:5.2f}%"</span>)</code></pre>
+<pre class="output">X_train: (395, 24, 1) X_test: (90, 24, 1)
+Stopped after 24 epochs | best val_loss=0.2369
+SimpleRNN on differences   RMSE= 1.776  MAE= 1.413  MAPE= 1.84%
+Naive (last value)         RMSE= 4.084  MAE= 3.536  MAPE= 4.61%
+Seasonal naive (t-12)      RMSE= 2.004  MAE= 1.599  MAPE= 2.06%</pre>
+
+<table>
+<tr><th>Model (same test set, 90 points)</th><th>RMSE</th><th>MAE</th><th>MAPE</th></tr>
+<tr><td>SimpleRNN on raw series (V1)</td><td style="color:var(--bad)">5.968</td><td>4.967</td><td>6.15%</td></tr>
+<tr><td>Naive (last value)</td><td>4.084</td><td>3.536</td><td>4.61%</td></tr>
+<tr><td>Seasonal naive (t−12)</td><td>2.004</td><td>1.599</td><td>2.06%</td></tr>
+<tr><td><strong>SimpleRNN on differenced series (V2)</strong></td><td style="color:var(--accent2)"><strong>1.776</strong></td><td><strong>1.413</strong></td><td><strong>1.84%</strong></td></tr>
+</table>
+<div class="good"><b class="t">Takeaway:</b> with an identical architecture, handling stationarity correctly cut RMSE by about 70% (5.97 → 1.78) and moved the model from worst to best. Preprocessing often matters more than the model. Noise has σ = 1.5, so an RMSE of 1.78 is close to the irreducible error floor.</div>
+<p style="color:var(--muted);font-size:14px">Note: exact numbers can vary slightly across TensorFlow versions and hardware even with fixed seeds. The relative ranking is what matters.</p>
+
+<h4>Exercises to try</h4>
+<ol>
+  <li>Change <code>WINDOW</code> to 6, 12, 48. What happens when the window is shorter than one season?</li>
+  <li>Replace <code>SimpleRNN</code> with <code>LSTM</code> / <code>GRU</code> (same arguments) and compare.</li>
+  <li>Switch to MIMO: <code>HORIZON=12</code>, <code>Dense(12)</code>. Compare it with the recursive forecast.</li>
+  <li>Try seasonal differencing (lag 12) on top of first differencing.</li>
+  <li>Remove <code>clipnorm</code>, raise the learning rate to 0.05, and watch for instability.</li>
+  <li>Evaluate with <code>TimeSeriesSplit</code> (5 folds) instead of a single hold-out.</li>
+</ol>
+</section>
+
+<!-- =============================== 8 =============================== -->
+<section id="s8">
+<h2 class="sec"><span class="num">8</span>Interview Questions &amp; Answers</h2>
+<p style="color:var(--muted)">Click to expand. <span class="lvl l1">Basic</span><span class="lvl l2">Intermediate</span><span class="lvl l3">Advanced</span></p>
+
+<details><summary>What is sequential data and how is it different from tabular data? <span class="lvl l1">Basic</span></summary><div class="ans">Sequential data is ordered: each element's position matters and elements depend on earlier ones (text, speech, time series, video). Tabular rows are usually assumed independent and identically distributed (i.i.d.), so shuffling them loses nothing. Shuffling a sequence destroys its meaning. Sequences can also vary in length.</div></details>
+
+<details><summary>Why can't a standard feedforward network handle sequences well? <span class="lvl l1">Basic</span></summary><div class="ans">(1) It needs a fixed input size. (2) It has no parameter sharing across positions, so patterns don't generalise across time. (3) It has no built-in notion of order. (4) It has no memory between inputs. (5) Its parameter count grows with sequence length. An RNN solves these by applying the same cell at each step and carrying a hidden state.</div></details>
+
+<details><summary>Write the RNN forward equations and explain each term. <span class="lvl l1">Basic</span></summary><div class="ans">h<sub>t</sub> = tanh(W<sub>xh</sub>x<sub>t</sub> + W<sub>hh</sub>h<sub>t−1</sub> + b<sub>h</sub>), ŷ<sub>t</sub> = W<sub>hy</sub>h<sub>t</sub> + b<sub>y</sub>. W<sub>xh</sub> maps the input to the hidden space, W<sub>hh</sub> carries memory from the previous step, tanh bounds the state in (−1,1), and W<sub>hy</sub> maps memory to the output. The same weights are used at every step.</div></details>
+
+<details><summary>What is the hidden state? <span class="lvl l1">Basic</span></summary><div class="ans">A fixed-size vector that acts as the network's memory. It is a learned, lossy summary of all inputs seen so far, updated at each step from the previous state and the current input.</div></details>
+
+<details><summary>How many parameters does SimpleRNN(32) have with input dimension 1? <span class="lvl l2">Intermediate</span></summary><div class="ans">H(d + H + 1) = 32 × (1 + 32 + 1) = 1,088 (W<sub>xh</sub> 32, W<sub>hh</sub> 1,024, bias 32). It is independent of the sequence length. Confirmed by our model.summary().</div></details>
+
+<details><summary>What does return_sequences do and when do you set it to True? <span class="lvl l1">Basic</span></summary><div class="ans">True returns the hidden state at every step (batch, T, H). False returns only the last one (batch, H). Set True when stacking another recurrent layer on top or for many-to-many tasks. The final RNN layer in a many-to-one forecaster uses False.</div></details>
+
+<details><summary>Explain backpropagation through time. <span class="lvl l2">Intermediate</span></summary><div class="ans">Unroll the RNN across T steps so it becomes a deep network with shared weights, then apply ordinary backprop from the loss back to step 1. Because weights are shared, each weight's gradient is the sum of its gradients at every step. All hidden states must be stored during the forward pass, so memory is O(T).</div></details>
+
+<details><summary>What is truncated BPTT and why use it? <span class="lvl l2">Intermediate</span></summary><div class="ans">Backpropagate only k steps instead of the full sequence, while still carrying the hidden state forward. It reduces memory and compute for long sequences and also limits gradient explosion. The cost is that the model can't learn dependencies longer than about k steps via gradients.</div></details>
+
+<details><summary>Why do gradients vanish or explode in RNNs? <span class="lvl l3">Advanced</span></summary><div class="ans">∂h<sub>t</sub>/∂h<sub>k</sub> is a product of (t−k) Jacobians diag(tanh′)·W<sub>hh</sub>. If their norms are below 1 (tanh′ ≤ 1 makes this common), the product decays exponentially and vanishes. If they are above 1, it grows exponentially and explodes. For example, 0.9<sup>50</sup> ≈ 0.005 while 1.1<sup>50</sup> ≈ 117. The spectral radius of W<sub>hh</sub> governs which happens.</div></details>
+
+<details><summary>Which is worse: vanishing or exploding gradients? <span class="lvl l2">Intermediate</span></summary><div class="ans">Vanishing is usually worse because it fails silently: loss still decreases, but long-range dependencies are never learned. Exploding is loud (NaN, spikes) and easily fixed with gradient clipping.</div></details>
+
+<details><summary>How do you fix exploding gradients? <span class="lvl l1">Basic</span></summary><div class="ans">Gradient clipping by norm (rescale if ‖g‖ &gt; threshold, e.g. <code>clipnorm=1.0</code>) or by value. Also lower the learning rate, use orthogonal initialisation, and normalise inputs.</div></details>
+
+<details><summary>How do LSTMs/GRUs address vanishing gradients? <span class="lvl l2">Intermediate</span></summary><div class="ans">They add gates and an additive cell-state path (c<sub>t</sub> = f<sub>t</sub>⊙c<sub>t−1</sub> + i<sub>t</sub>⊙g<sub>t</sub>). The gradient along the cell state is multiplied by the forget gate f<sub>t</sub>, which the model can learn to keep near 1, instead of by repeated W<sub>hh</sub>·tanh′ products. This preserves gradient flow over long ranges.</div></details>
+
+<details><summary>Why is tanh used instead of ReLU in vanilla RNNs? <span class="lvl l2">Intermediate</span></summary><div class="ans">tanh keeps the hidden state bounded and zero-centred. With ReLU, repeated multiplication by W<sub>hh</sub> can make activations grow without bound. ReLU can work with identity initialisation and small learning rates (IRNN), but tanh is the stable default.</div></details>
+
+<details><summary>What is stationarity and why does it matter for forecasting? <span class="lvl l2">Intermediate</span></summary><div class="ans">A stationary series has a constant mean, constant variance, and autocovariance that depends only on the lag. Models assume that the patterns learned in training hold in the future. With a trend, test values fall outside the training range and neural nets extrapolate poorly. In our hands-on, the raw-series RNN had RMSE 5.97 and the differenced version 1.78.</div></details>
+
+<details><summary>How do you test and achieve stationarity? <span class="lvl l2">Intermediate</span></summary><div class="ans">Test: rolling mean/std plots, ADF (H<sub>0</sub> non-stationary, p&lt;0.05 means stationary), and KPSS (H<sub>0</sub> stationary). Achieve: first differencing (trend), seasonal differencing (seasonality), log/Box-Cox (variance), or detrending. Remember to invert the transform for the final forecast.</div></details>
+
+<details><summary>What's the difference between trend, seasonality and cyclic patterns? <span class="lvl l1">Basic</span></summary><div class="ans">Trend is long-term direction. Seasonality repeats with a fixed known period (e.g. 12 months). Cyclic patterns fluctuate without a fixed period (business cycles). Noise is what remains.</div></details>
+
+<details><summary>How do you convert a time series into a supervised learning problem? <span class="lvl l1">Basic</span></summary><div class="ans">Sliding windows: each sample's X is the previous W values and y is the next H values. Slide by a stride (usually 1). This gives N−W−H+1 samples, reshaped to (samples, W, features) for an RNN.</div></details>
+
+<details><summary>How do you choose the window (lookback) size? <span class="lvl l2">Intermediate</span></summary><div class="ans">Cover at least one full seasonal period (ideally two), check the PACF for significant lags, and tune on validation data. There is a trade-off: longer windows carry more context but give fewer samples, slower training, and harder gradient flow for a SimpleRNN.</div></details>
+
+<details><summary>Why can't you use a random train-test split for time series? <span class="lvl l1">Basic</span></summary><div class="ans">It leaks the future into training (look-ahead bias). The model effectively interpolates between known neighbours, so test scores are optimistic and won't hold in production. Use a chronological split, walk-forward validation, or TimeSeriesSplit.</div></details>
+
+<details><summary>What is walk-forward (expanding window) validation? <span class="lvl l2">Intermediate</span></summary><div class="ans">Train on [0, t], test on (t, t+k], then expand training to [0, t+k] and test on the next block, and so on. Average the metrics across folds. It mimics periodic retraining in production and gives a more reliable estimate than a single split.</div></details>
+
+<details><summary>Name some data-leakage pitfalls in time-series pipelines. <span class="lvl l3">Advanced</span></summary><div class="ans">Fitting scalers on the full dataset, random splits, centred rolling features, using future-known covariates that aren't available at prediction time, target windows that straddle the split boundary, and tuning hyperparameters on the test set.</div></details>
+
+<details><summary>Recursive vs direct vs MIMO multi-step forecasting? <span class="lvl l3">Advanced</span></summary><div class="ans">Recursive: one 1-step model fed its own predictions; simple, but errors compound. Direct: a separate model per horizon, so no error feedback but H models. MIMO: one model outputs all H steps (<code>Dense(H)</code>), which captures dependencies between horizons and is common with RNNs. Seq2seq generalises MIMO with an encoder and decoder.</div></details>
+
+<details><summary>Your RNN forecast has a lower RMSE than last week's version, but is it good? <span class="lvl l2">Intermediate</span></summary><div class="ans">Compare it against naive baselines (last value, seasonal naive, moving average). In our V1 run the SimpleRNN lost to both naive methods. Also check residuals for leftover autocorrelation, error by horizon, and stability across walk-forward folds.</div></details>
+
+<details><summary>Why scale inputs for an RNN? <span class="lvl l1">Basic</span></summary><div class="ans">Large inputs saturate tanh (derivative ≈ 0), which kills gradients. Scaling (standardisation or min-max) keeps the pre-activations in tanh's sensitive range and speeds up convergence. Fit the scaler on the training data only.</div></details>
+
+<details><summary>What does the RNN output shape (None, 24, 32) mean? <span class="lvl l1">Basic</span></summary><div class="ans">None = batch size (variable), 24 = time steps (window), 32 = hidden units. It is returned because return_sequences=True, so the next RNN layer receives the full sequence of hidden states.</div></details>
+
+<details><summary>When would you NOT use an RNN for time series? <span class="lvl l3">Advanced</span></summary><div class="ans">Small datasets (classical ARIMA/ETS often win), strong simple seasonality (seasonal naive may be enough), very long sequences (use LSTM/GRU, TCNs or Transformers), when interpretability is required, or when tree models with lag features (LightGBM) perform as well at lower cost. RNNs also process steps sequentially, so they are slower to train than parallel architectures.</div></details>
+
+<details><summary>How would you test an ML forecasting pipeline as a QA architect? <span class="lvl l3">Advanced</span></summary><div class="ans">Unit-test the windowing (shapes, N−W−H+1 count, no target-in-input overlap), add leakage tests (assert every train timestamp is before every test timestamp, and that the scaler was fit on train only), check gradients for custom layers (like Section 6), make baseline comparison a quality gate, test reproducibility with seeds, check that inverse transforms round-trip, monitor drift in production (input distribution, rolling error), and run backtests with walk-forward validation in CI.</div></details>
+</section>
+
+<!-- =============================== 9 =============================== -->
+<section id="s9">
+<h2 class="sec"><span class="num">9</span>Cheat Sheet</h2>
+<div class="grid">
+  <div class="card"><h5>Core equation</h5><p>h<sub>t</sub> = tanh(W<sub>xh</sub>x<sub>t</sub> + W<sub>hh</sub>h<sub>t−1</sub> + b)<br>ŷ = W<sub>hy</sub>h<sub>t</sub> + b<sub>y</sub></p></div>
+  <div class="card"><h5>Params</h5><p>SimpleRNN: H(d + H + 1)<br>Independent of T</p></div>
+  <div class="card"><h5>Input tensor</h5><p>(samples, timesteps, features)<br>Windows: N − W − H + 1</p></div>
+  <div class="card"><h5>BPTT</h5><p>Unroll → backprop → sum grads over time. Memory O(T). Truncate for long sequences.</p></div>
+  <div class="card"><h5>Vanishing</h5><p>Product of Jacobians &lt; 1 gives short memory. Fix: LSTM/GRU, orthogonal init, attention.</p></div>
+  <div class="card"><h5>Exploding</h5><p>Product &gt; 1 gives NaN/spikes. Fix: <code>clipnorm=1.0</code>, lower LR.</p></div>
+  <div class="card"><h5>Stationarity</h5><p>Constant mean/var/autocov. Test ADF + KPSS. Fix by differencing / log.</p></div>
+  <div class="card"><h5>Splitting</h5><p>Chronological only. Walk-forward CV. Scaler fit on train. No shuffling before the split.</p></div>
+  <div class="card"><h5>Always</h5><p>Beat naive and seasonal-naive baselines before you claim a win.</p></div>
+</div>
+</section>
+
+<footer>Session 4 · Recurrent Neural Networks · M.Tech Data Science &amp; AI study guide · Code verified with TensorFlow 2.21 / NumPy on CPU.</footer>
+</main>
+
+<script>
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{
+  const code=b.parentElement.querySelector('code').innerText;
+  navigator.clipboard.writeText(code).then(()=>{b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1400)}).catch(()=>{b.textContent='Select & copy';});
+}));
+</script>
+</body>
+</html>

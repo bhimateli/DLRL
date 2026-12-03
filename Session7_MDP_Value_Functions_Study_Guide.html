@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 7 — MDPs, Value Functions &amp; Value Iteration: Complete Study Guide</title>
+<style>
+:root{
+  --bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--border:#2d3748;
+  --text:#d6dde6;--muted:#8b98a9;--head:#f0f6fc;
+  --accent:#58a6ff;--accent2:#7ee787;--warn:#f0b72f;--bad:#ff7b72;--purple:#d2a8ff;
+  --code:#0b0f15;
+  /* chart series (validated: dark mode, surface #161b22, all checks pass) */
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s-neutral:#c9d1d9;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+nav{position:fixed;top:0;left:0;bottom:0;width:270px;background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;padding:22px 16px}
+nav h2{font-size:15px;color:var(--accent);margin:0 0 12px;letter-spacing:.5px;text-transform:uppercase}
+nav a{display:block;color:var(--muted);text-decoration:none;font-size:14px;padding:5px 10px;border-radius:6px;border-left:2px solid transparent}
+nav a:hover{color:var(--head);background:var(--panel2);border-left-color:var(--accent)}
+nav a.sub{padding-left:24px;font-size:13px}
+main{margin-left:270px;padding:40px 56px 80px;max-width:1120px}
+header.hero{background:linear-gradient(135deg,#1f2a44,#2a1f3d);border:1px solid var(--border);border-radius:14px;padding:34px 38px;margin-bottom:36px}
+header.hero h1{margin:0 0 6px;color:var(--head);font-size:32px}
+header.hero p{margin:4px 0;color:var(--muted)}
+.tags span{display:inline-block;background:#0d1117aa;border:1px solid var(--border);border-radius:20px;padding:2px 12px;margin:10px 6px 0 0;font-size:13px;color:var(--accent2)}
+section{margin-bottom:56px}
+h2.sec{color:var(--head);font-size:26px;border-bottom:2px solid var(--border);padding-bottom:8px;margin-top:0}
+h2.sec .num{color:var(--accent);margin-right:10px}
+h3{color:var(--accent);font-size:20px;margin-top:30px}
+h4{color:var(--purple);font-size:17px;margin:22px 0 8px}
+p{margin:10px 0}
+strong{color:var(--head)}
+code{background:var(--panel2);color:#ffa657;padding:1px 6px;border-radius:4px;font-family:"JetBrains Mono",Consolas,monospace;font-size:14px}
+pre{background:var(--code);border:1px solid var(--border);border-radius:10px;padding:16px 18px;overflow-x:auto;font:13.5px/1.55 "JetBrains Mono",Consolas,monospace;color:#c9d1d9;position:relative}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+.tk-c{color:#8b949e;font-style:italic}.tk-k{color:#ff7b72}.tk-s{color:#a5d6ff}.tk-n{color:#79c0ff}.tk-f{color:#d2a8ff}
+.copy{position:absolute;top:8px;right:8px;background:var(--panel2);color:var(--muted);border:1px solid var(--border);border-radius:6px;font-size:12px;padding:3px 10px;cursor:pointer}
+.copy:hover{color:var(--head)}
+.output{background:#0a1a10;border:1px solid #23462e;color:#a7f3b5}
+.output::before{content:"OUTPUT (actual run)";display:block;color:var(--accent2);font-size:11px;letter-spacing:1px;margin-bottom:6px;font-weight:600}
+.def{background:var(--panel);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:12px 18px;margin:14px 0}
+.def b.t{color:var(--accent);display:block;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.note{background:#2a2410;border-left:4px solid var(--warn);border-radius:0 8px 8px 0;padding:12px 18px;margin:14px 0}
+.note b.t{color:var(--warn)}
+.danger{background:#2a1414;border-left:4px solid var(--bad);border-radius:0 8px 8px 0;padding:12px 18px;margin:14px 0}
+.danger b.t{color:var(--bad)}
+.good{background:#10261a;border-left:4px solid var(--accent2);border-radius:0 8px 8px 0;padding:12px 18px;margin:14px 0}
+.good b.t{color:var(--accent2)}
+.eq{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px 22px;margin:14px 0;font:16px/2 "Cambria Math","Times New Roman",serif;color:var(--head);overflow-x:auto}
+.eq .lbl{font:12px "Segoe UI",sans-serif;color:var(--muted);float:right}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}
+th{background:var(--panel2);color:var(--head);text-align:left;padding:10px 12px;border:1px solid var(--border)}
+td{padding:9px 12px;border:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:#121820}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.win{color:var(--accent2);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:16px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.card h5{margin:0 0 6px;color:var(--accent2);font-size:15px}
+.card p{margin:0;font-size:14px;color:var(--muted)}
+.fig{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;margin:18px 0;text-align:center}
+.fig figcaption{color:var(--muted);font-size:13px;margin-top:8px}
+.step{display:flex;gap:14px;margin:12px 0}
+.step .n{flex:0 0 34px;height:34px;border-radius:50%;background:var(--accent);color:#0d1117;font-weight:700;display:flex;align-items:center;justify-content:center}
+.step .b{flex:1}
+details.qa{background:var(--panel);border:1px solid var(--border);border-radius:10px;margin:10px 0;padding:0 18px}
+details.qa summary{cursor:pointer;padding:13px 0;color:var(--head);font-weight:600;list-style:none}
+details.qa summary::before{content:"Q";display:inline-block;background:var(--accent);color:#0d1117;border-radius:5px;padding:0 7px;margin-right:10px;font-size:13px}
+details.qa[open] summary{border-bottom:1px solid var(--border)}
+details.qa .ans{padding:10px 0 14px}
+.lvl{font-size:11px;padding:1px 8px;border-radius:10px;margin-left:8px;vertical-align:middle}
+.l1{background:#163a24;color:var(--accent2)}.l2{background:#3a3016;color:var(--warn)}.l3{background:#3a1616;color:var(--bad)}
+ul,ol{padding-left:24px}li{margin:4px 0}
+/* charts */
+.chart{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 18px 10px;margin:18px 0;position:relative}
+.chart h5{margin:0;color:var(--head);font-size:15px}
+.chart .sub{color:var(--muted);font-size:13px;margin:2px 0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--text);margin:4px 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart svg text{fill:var(--muted);font:11px "Segoe UI",sans-serif}
+.tip{position:absolute;pointer-events:none;background:#0b0f15;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12.5px;color:var(--text);box-shadow:0 6px 20px #0008;display:none;white-space:nowrap;z-index:5}
+.tip b{color:var(--head)}
+.tip .row{display:flex;align-items:center;gap:6px}
+.tip .sw{width:10px;height:2px;display:inline-block}
+.chart details{margin-top:6px;font-size:13px}
+.chart details summary{cursor:pointer;color:var(--muted)}
+.chart details table{font-size:12.5px}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--border);padding-top:18px}
+@media(max-width:900px){nav{display:none}main{margin-left:0;padding:24px}}
+</style>
+<style>
+:root{--s5:#e24d8b;--s6:#0aac23}
+header.hero{background:linear-gradient(135deg,#1f2a44,#143a3a)}
+.gridw{display:inline-grid;gap:3px;background:var(--border);padding:3px;border-radius:10px}
+.cell{width:96px;height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:6px;color:#f0f6fc;font-variant-numeric:tabular-nums;position:relative}
+.cell .v{font-size:15px;font-weight:600}
+.cell .a{font-size:20px;line-height:1}
+.cell .tag{position:absolute;top:3px;left:6px;font-size:10px;color:#ffffffaa}
+.cell.wall{background:repeating-linear-gradient(45deg,#2d3748,#2d3748 6px,#1c2330 6px,#1c2330 12px)}
+.cell.small{width:70px;height:58px}.cell.small .v{font-size:12px}.cell.small .a{font-size:16px}
+.gwrap{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start;justify-content:center;margin:12px 0}
+.gcap{text-align:center;font-size:13px;color:var(--muted);margin-top:6px;max-width:330px}
+.ctl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 12px;font-size:14px}
+.ctl input[type=range]{width:280px;accent-color:#58a6ff}
+.ctl button{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 12px;cursor:pointer;font-size:13px}
+.ctl button.on{border-color:var(--accent);color:var(--head);background:#10203a}
+.scale{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);justify-content:center;margin-top:8px}
+.scale .bar{width:180px;height:10px;border-radius:5px}
+</style>
+</head>
+<body>
+
+<nav>
+  <h2>Session 7 · MDP &amp; Values</h2>
+  <a href="#s1">1. Markov Decision Process</a>
+  <a class="sub" href="#s1a">Definition</a>
+  <a class="sub" href="#s1b">Markov property</a>
+  <a class="sub" href="#s1c">Transition probabilities</a>
+  <a class="sub" href="#s1d">Reward functions</a>
+  <a class="sub" href="#s1e">Worked MDP in code</a>
+  <a href="#s2">2. Value Functions</a>
+  <a class="sub" href="#s2a">V(s)</a>
+  <a class="sub" href="#s2b">Q(s,a)</a>
+  <a class="sub" href="#s2c">Optimal values &amp; policy</a>
+  <a href="#s3">3. Bellman Equations</a>
+  <a class="sub" href="#s3a">Intuition</a>
+  <a class="sub" href="#s3b">Expectation equations</a>
+  <a class="sub" href="#s3c">Optimality equations</a>
+  <a class="sub" href="#s3d">Solving by hand</a>
+  <a href="#s4">4. Exploration vs Exploitation</a>
+  <a class="sub" href="#s4a">ε-greedy policy</a>
+  <a class="sub" href="#s4b">Epsilon decay</a>
+  <a class="sub" href="#s4c">Fixed vs decay experiment</a>
+  <a href="#s5">5. Hands-on: Value Iteration</a>
+  <a class="sub" href="#s5a">Algorithm</a>
+  <a class="sub" href="#s5b">The 4×3 GridWorld</a>
+  <a class="sub" href="#s5c">Code &amp; output</a>
+  <a class="sub" href="#s5d">Watch it converge</a>
+  <a class="sub" href="#s5e">Textbook check</a>
+  <a class="sub" href="#s5f">Reward shapes behaviour</a>
+  <a class="sub" href="#s5g">Bonus: FrozenLake</a>
+  <a href="#s6">6. Interview Q&amp;A</a>
+  <a href="#s7">7. Cheat Sheet</a>
+</nav>
+
+<main>
+<header class="hero">
+  <h1>Session 7 — MDPs &amp; Value Functions</h1>
+  <p>Markov decision processes · V(s) and Q(s,a) · Bellman equations · ε-greedy and epsilon decay · value iteration on GridWorld</p>
+  <p>All code, outputs, grids and charts come from actual runs (NumPy, Gymnasium 1.4.0). The GridWorld solver is checked against the published textbook values.</p>
+  <div class="tags"><span>Concepts</span><span>Equations</span><span>Worked by hand</span><span>Value iteration</span><span>ε schedules</span><span>FrozenLake</span><span>Interview Q&amp;A</span></div>
+</header>
+
+<!-- ============================ 1 ============================ -->
+<section id="s1">
+<h2 class="sec"><span class="num">1</span>Markov Decision Process (MDP)</h2>
+<h3 id="s1a">1.1 Definition</h3>
+<div class="def"><b class="t">Definition</b>
+A <strong>Markov Decision Process</strong> is the mathematical framework for sequential decision-making under uncertainty, where outcomes are partly random and partly controlled by an agent. It is a 5-tuple <strong>(S, A, P, R, γ)</strong>:
+<ul style="margin:6px 0 0">
+<li><strong>S</strong>: set of states (e.g. the 11 open cells of a grid)</li>
+<li><strong>A</strong>: set of actions (Up, Right, Down, Left)</li>
+<li><strong>P(s′ | s, a)</strong>: transition probabilities, the chance of landing in s′ after taking a in s</li>
+<li><strong>R</strong>: reward function, the immediate reward for a transition</li>
+<li><strong>γ ∈ [0,1]</strong>: discount factor, how much future reward is worth now</li>
+</ul></div>
+<p>Session 6 introduced the agent–environment loop. The MDP is the <em>model</em> of the environment side of that loop. If you know P and R, you can <strong>plan</strong>: compute the best behaviour without ever acting. That is what value iteration does. If you don't know them, you must <strong>learn</strong> from experience (Q-learning, next session).</p>
+<table>
+<tr><th>Model</th><th>Has</th><th>Example</th></tr>
+<tr><td>Markov chain</td><td>(S, P): states + transitions, no choices, no rewards</td><td>Weather: sunny → rainy with 30%</td></tr>
+<tr><td>Markov reward process (MRP)</td><td>(S, P, R, γ): adds rewards, still no choices</td><td>A fixed policy running in an MDP</td></tr>
+<tr><td><strong>Markov decision process</strong></td><td>(S, A, P, R, γ): adds actions</td><td>GridWorld, CartPole, FrozenLake</td></tr>
+<tr><td>POMDP</td><td>MDP + observations that only partly reveal the state</td><td>Poker, a robot with a noisy camera</td></tr>
+</table>
+
+<h3 id="s1b">1.2 The Markov property</h3>
+<div class="def"><b class="t">Definition</b>
+A state S<sub>t</sub> is <strong>Markov</strong> if it captures all relevant information from the history:
+<div class="eq" style="margin:8px 0 0">P(S<sub>t+1</sub>, R<sub>t+1</sub> | S<sub>t</sub>, A<sub>t</sub>) = P(S<sub>t+1</sub>, R<sub>t+1</sub> | S<sub>0</sub>, A<sub>0</sub>, R<sub>1</sub>, …, S<sub>t</sub>, A<sub>t</sub>)</div>
+"The future is independent of the past, given the present." Once you know the current state, the history adds nothing.</div>
+<table>
+<tr><th>Situation</th><th>Markov?</th><th>Why / fix</th></tr>
+<tr><td>Chess board position (+ whose turn, castling rights)</td><td class="win">Yes</td><td>The board tells you everything; how you got there doesn't matter.</td></tr>
+<tr><td>GridWorld cell (r, c)</td><td class="win">Yes</td><td>Transition probabilities depend only on the current cell and action.</td></tr>
+<tr><td>CartPole position + angle only</td><td style="color:var(--bad)">No</td><td>Direction of motion is missing. Fix: add velocities (that's why the observation has 4 numbers).</td></tr>
+<tr><td>A single Atari frame</td><td style="color:var(--bad)">No</td><td>The ball's direction is invisible. Fix: stack the last 4 frames (DQN).</td></tr>
+<tr><td>Stock price today</td><td style="color:var(--bad)">Usually no</td><td>Momentum and trends need history. Fix: add lag features, or an RNN/LSTM state (Sessions 4–5).</td></tr>
+</table>
+<div class="note"><b class="t">Key insight:</b> "Markov" is a property of <em>how you define the state</em>, not of the world. Almost any process can be made Markov by putting enough history into the state. The cost is a larger state space.</div>
+
+<h3 id="s1c">1.3 Transition probabilities</h3>
+<p>P(s′ | s, a) is a probability distribution over next states for <em>every</em> state–action pair, so each row sums to 1: Σ<sub>s′</sub> P(s′|s,a) = 1. It is often stored as a 3-D array <code>P[s, a, s′]</code> of shape (|S|, |A|, |S|).</p>
+<ul>
+<li><strong>Deterministic:</strong> one s′ has probability 1 (CartPole physics, chess moves).</li>
+<li><strong>Stochastic:</strong> several outcomes. In our GridWorld the intended move happens with 0.8 and the agent slips 90° left or right with 0.1 each. On slippery FrozenLake each of three directions has ⅓.</li>
+</ul>
+<p>Example from the GridWorld: from cell (2,0) taking <strong>Up</strong>: 0.8 → (1,0); 0.1 slips Left into the edge → stays at (2,0); 0.1 slips Right → (2,1).</p>
+
+<h3 id="s1d">1.4 Reward functions</h3>
+<p>Three equivalent conventions appear in textbooks, and mixing them up is a classic source of "my numbers don't match":</p>
+<table>
+<tr><th>Form</th><th>Meaning</th><th>Used by</th></tr>
+<tr><td>R(s)</td><td>Reward for <em>being in</em> state s</td><td>Russell &amp; Norvig (AIMA) GridWorld</td></tr>
+<tr><td>R(s, a)</td><td>Expected reward for taking a in s</td><td>Many lecture notes; our robot MDP below</td></tr>
+<tr><td>R(s, a, s′)</td><td>Reward for the specific transition</td><td>Sutton &amp; Barto; Gymnasium (reward returned by <code>step</code>)</td></tr>
+</table>
+<p>R(s,a) = Σ<sub>s′</sub> P(s′|s,a)·R(s,a,s′), so you can always convert. In Section 5.5 our values differed from the textbook by exactly 0.04 in every cell, purely because of this convention. Same MDP, different bookkeeping.</p>
+
+<h3 id="s1e">1.5 A complete MDP in code: the recycling robot</h3>
+<p>States: <strong>High</strong> battery, <strong>Low</strong> battery, <strong>Dead</strong> (absorbing). Actions: <strong>Search</strong> for cans (+4, drains battery), <strong>Wait</strong> (+1, safe), <strong>Recharge</strong> (0, back to High). Searching on Low has a 40% chance of dying (−10). γ = 0.9.</p>
+<pre><code class="py">"""MDP basics: a tiny 3-state MDP with explicit P and R, V^pi by linear solve and by iteration, Q from V, Bellman check."""
+import numpy as np
+np.set_printoptions(precision=4, suppress=True)
+
+# ---------- A tiny "robot battery" MDP ----------
+# States: 0=High battery, 1=Low battery, 2=Dead (terminal/absorbing)
+# Actions: 0=Search (find cans, uses battery), 1=Wait (small reward, safe), 2=Recharge
+S = ["High", "Low", "Dead"]; A = ["Search", "Wait", "Recharge"]
+nS, nA = 3, 3
+P = np.zeros((nS, nA, nS))          # P[s, a, s'] = probability of s' after a in s
+R = np.zeros((nS, nA))              # R[s, a]     = expected immediate reward
+# High
+P[0,0] = [0.7, 0.3, 0.0]; R[0,0] = 4.0      # search: likely stay high, may drop to low
+P[0,1] = [1.0, 0.0, 0.0]; R[0,1] = 1.0      # wait
+P[0,2] = [1.0, 0.0, 0.0]; R[0,2] = 0.0      # recharge (pointless when high)
+# Low
+P[1,0] = [0.0, 0.6, 0.4]; R[1,0] = 4*0.6 + (-10)*0.4   # search: 40% chance to die (-10)
+P[1,1] = [0.0, 1.0, 0.0]; R[1,1] = 1.0
+P[1,2] = [1.0, 0.0, 0.0]; R[1,2] = 0.0
+# Dead: absorbing, no reward
+P[2,:,2] = 1.0
+assert np.allclose(P.sum(axis=2), 1.0), "each P[s,a,:] must be a probability distribution"
+gamma = 0.9
+
+print("Transition matrix for action 'Search' (rows = s, cols = s'):\n", P[:,0,:])
+print("Reward table R[s,a]:\n", R)
+
+# ---------- Evaluate a policy: V^pi = R_pi + gamma * P_pi V^pi ----------
+def evaluate_exact(pi):
+    """pi[s, a] = probability of action a in state s. Solve (I - gamma P_pi) V = R_pi."""
+    P_pi = np.einsum("sa,sat-&gt;st", pi, P)
+    R_pi = (pi * R).sum(1)
+    return np.linalg.solve(np.eye(nS) - gamma * P_pi, R_pi)
+
+def evaluate_iterative(pi, theta=1e-10):
+    V = np.zeros(nS); k = 0
+    while True:
+        V_new = (pi * (R + gamma * P @ V)).sum(1)       # Bellman expectation backup
+        k += 1
+        if np.abs(V_new - V).max() &lt; theta:
+            return V_new, k
+        V = V_new
+
+greedy_searcher = np.array([[1,0,0],[1,0,0],[1,0,0]], float)   # always search
+cautious = np.array([[1,0,0],[0,0,1],[1,0,0]], float)          # search when high, recharge when low
+random_pi = np.full((nS, nA), 1/3)
+for name, pi in [("Always search", greedy_searcher), ("Search high / recharge low", cautious), ("Uniform random", random_pi)]:
+    V_exact = evaluate_exact(pi); V_iter, k = evaluate_iterative(pi)
+    print(f"\n{name:&lt;28} V = {V_exact}  (iterative agrees: {np.allclose(V_exact, V_iter)}, {k} sweeps)")
+
+# ---------- Q from V, and checking the Bellman equation ----------
+V = evaluate_exact(cautious)
+Q = R + gamma * P @ V                       # Q[s,a] = R(s,a) + gamma * sum_s' P(s'|s,a) V(s')
+print("\nQ^pi for 'search high / recharge low':")
+for s in range(nS): print(f"  {S[s]:&lt;5}", {A[a]: round(float(Q[s,a]), 3) for a in range(nA)})
+print("Bellman check V(s) = sum_a pi(a|s) Q(s,a):", np.allclose(V, (cautious * Q).sum(1)))
+
+# ---------- Optimal values by value iteration ----------
+V = np.zeros(nS)
+for k in range(1000):
+    V_new = (R + gamma * P @ V).max(1)        # Bellman OPTIMALITY backup
+    if np.abs(V_new - V).max() &lt; 1e-10: break
+    V = V_new
+Qs = R + gamma * P @ V
+print(f"\nOptimal V* = {V}  ({k+1} iterations)")
+print("Optimal policy:", {S[s]: A[int(Qs[s].argmax())] for s in range(2)})</code></pre>
+<pre class="output">Transition matrix for action 'Search' (rows = s, cols = s'):
+ [[0.7 0.3 0. ]
+ [0.  0.6 0.4]
+ [0.  0.  1. ]]
+Reward table R[s,a]:
+ [[ 4.   1.   0. ]
+ [-1.6  1.   0. ]
+ [ 0.   0.   0. ]]
+
+Always search                V = [ 8.2726 -3.4783  0.    ]  (iterative agrees: True, 51 sweeps)
+
+Search high / recharge low   V = [31.4961 28.3465  0.    ]  (iterative agrees: True, 231 sweeps)
+
+Uniform random               V = [11.8199  6.4345  0.    ]  (iterative agrees: True, 181 sweeps)
+
+Q^pi for 'search high / recharge low':
+  High  {'Search': 31.496, 'Wait': 29.346, 'Recharge': 28.346}
+  Low   {'Search': 13.707, 'Wait': 26.512, 'Recharge': 28.346}
+  Dead  {'Search': 0.0, 'Wait': 0.0, 'Recharge': 0.0}
+Bellman check V(s) = sum_a pi(a|s) Q(s,a): True
+
+Optimal V* = [31.4961 28.3465  0.    ]  (231 iterations)
+Optimal policy: {'High': 'Search', 'Low': 'Recharge'}</pre>
+</section>
+
+<!-- ============================ 2 ============================ -->
+<section id="s2">
+<h2 class="sec"><span class="num">2</span>Value Functions</h2>
+<p>A <strong>policy</strong> π(a|s) says what to do. A <strong>value function</strong> says how good that is in the long run. Values are always defined <em>with respect to a policy</em>, because how good a state is depends on what you will do from it.</p>
+
+<h3 id="s2a">2.1 State-value function V<sup>π</sup>(s): "how good is this state?"</h3>
+<div class="def"><b class="t">Definition</b>
+<div class="eq" style="margin:4px 0">V<sup>π</sup>(s) = E<sub>π</sub>[ G<sub>t</sub> | S<sub>t</sub> = s ] = E<sub>π</sub>[ R<sub>t+1</sub> + γR<sub>t+2</sub> + γ²R<sub>t+3</sub> + … | S<sub>t</sub> = s ]</div>
+The expected return if you start in s and follow π from then on.</div>
+<p><strong>From our robot:</strong> under "always search", V(Low) = <strong>−3.48</strong>: being low on battery is bad because you'll probably die. Under "search high / recharge low", V(Low) = <strong>+28.35</strong>. The same state has very different values under different policies.</p>
+
+<h3 id="s2b">2.2 Action-value function Q<sup>π</sup>(s,a): "how good is this action in this state?"</h3>
+<div class="def"><b class="t">Definition</b>
+<div class="eq" style="margin:4px 0">Q<sup>π</sup>(s, a) = E<sub>π</sub>[ G<sub>t</sub> | S<sub>t</sub> = s, A<sub>t</sub> = a ]</div>
+The expected return if you take action a in s <em>now</em>, then follow π afterwards.</div>
+<p><strong>From our robot (cautious policy):</strong> in Low, Q(Low, Search) = 13.71, Q(Low, Wait) = 26.51, Q(Low, Recharge) = <strong>28.35</strong>. Q directly ranks the actions, so you can read off the best choice without knowing the model.</p>
+
+<h4>The two relationships to memorise</h4>
+<div class="eq">
+<span class="lbl">V from Q (average over the policy)</span>V<sup>π</sup>(s) = Σ<sub>a</sub> π(a|s) · Q<sup>π</sup>(s, a)<br>
+<span class="lbl">Q from V (one-step look-ahead)</span>Q<sup>π</sup>(s, a) = R(s, a) + γ Σ<sub>s′</sub> P(s′|s,a) · V<sup>π</sup>(s′)
+</div>
+<p>Both were verified numerically in the robot code (<code>Bellman check … True</code>).</p>
+<table>
+<tr><th></th><th>V(s)</th><th>Q(s, a)</th></tr>
+<tr><td>Question</td><td>How good is it to <em>be here</em>?</td><td>How good is it to <em>do this here</em>?</td></tr>
+<tr><td>Size (tabular)</td><td>|S| numbers</td><td>|S| × |A| numbers</td></tr>
+<tr><td>Choosing actions</td><td>Needs the model P to look one step ahead</td><td>Just take argmax<sub>a</sub> Q(s,a), no model needed</td></tr>
+<tr><td>Used by</td><td>Value iteration, policy evaluation, critics</td><td>Q-learning, SARSA, DQN</td></tr>
+</table>
+
+<h3 id="s2c">2.3 Optimal values and the optimal policy</h3>
+<div class="eq">
+V*(s) = max<sub>π</sub> V<sup>π</sup>(s) &nbsp;&nbsp;&nbsp; Q*(s,a) = max<sub>π</sub> Q<sup>π</sup>(s,a) &nbsp;&nbsp;&nbsp; <strong>π*(s) = argmax<sub>a</sub> Q*(s, a)</strong>
+</div>
+<ul>
+<li>Every finite MDP has at least one <strong>deterministic</strong> optimal policy, and all optimal policies share the same V* and Q*.</li>
+<li>Once you have Q*, acting optimally is trivial: be greedy with respect to it. That's the whole point of computing values.</li>
+<li>Robot result: V*(High) = 31.50, V*(Low) = 28.35 with π* = Search when High, Recharge when Low, exactly the cautious policy we guessed.</li>
+</ul>
+</section>
+
+<!-- ============================ 3 ============================ -->
+<section id="s3">
+<h2 class="sec"><span class="num">3</span>Bellman Equations</h2>
+<h3 id="s3a">3.1 Intuition: relationship between current and future values</h3>
+<div class="def"><b class="t">The one-sentence idea</b>
+<strong>The value of where you are = the reward you get now + the discounted value of where you end up.</strong> It follows directly from G<sub>t</sub> = R<sub>t+1</sub> + γG<sub>t+1</sub>: take expectations of both sides.</div>
+<p><strong>Analogy:</strong> the value of a house today ≈ this year's rent + the (discounted) value of the house next year. You don't need to sum all future rents explicitly; next year's value already contains them. The Bellman equation turns an infinite sum into a <em>one-step recursive relationship</em>, which is what makes RL computable.</p>
+<div class="fig">
+<svg viewBox="0 0 820 260" width="100%" style="max-width:800px" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,sans-serif">
+<g stroke="#8b98a9" stroke-width="1.6">
+<line x1="200" y1="45" x2="110" y2="125"/><line x1="200" y1="45" x2="290" y2="125"/>
+<line x1="110" y1="125" x2="60" y2="210"/><line x1="110" y1="125" x2="160" y2="210"/>
+<line x1="290" y1="125" x2="240" y2="210"/><line x1="290" y1="125" x2="340" y2="210"/>
+<line x1="610" y1="45" x2="530" y2="130"/><line x1="610" y1="45" x2="610" y2="130"/><line x1="610" y1="45" x2="690" y2="130"/>
+<line x1="530" y1="130" x2="490" y2="215"/><line x1="530" y1="130" x2="570" y2="215"/>
+</g>
+<g fill="#161b22" stroke="#58a6ff" stroke-width="2.5"><circle cx="200" cy="45" r="18"/><circle cx="60" cy="215" r="14"/><circle cx="160" cy="215" r="14"/><circle cx="240" cy="215" r="14"/><circle cx="340" cy="215" r="14"/>
+<circle cx="530" cy="135" r="14"/><circle cx="610" cy="135" r="14"/><circle cx="690" cy="135" r="14"/></g>
+<g fill="#f0b72f"><circle cx="110" cy="125" r="9"/><circle cx="290" cy="125" r="9"/><circle cx="610" cy="45" r="11"/><circle cx="490" cy="218" r="9"/><circle cx="570" cy="218" r="9"/></g>
+<g font-size="13" fill="#d6dde6" text-anchor="middle">
+<text x="200" y="20">V(s)</text><text x="200" y="250">V(s′) for each next state</text>
+<text x="610" y="20">Q(s,a)</text><text x="610" y="250">Q(s′,a′) for each next action</text>
+</g>
+<g font-size="12" fill="#f0b72f"><text x="200" y="100" text-anchor="middle">π(a|s)</text><text x="610" y="100" text-anchor="middle" fill="#8b98a9">P(s′|s,a), r</text><text x="530" y="200" text-anchor="middle">π(a′|s′)</text></g>
+<g font-size="12" fill="#8b98a9"><text x="200" y="175" text-anchor="middle">P(s′|s,a), r</text></g>
+</svg>
+<figcaption>Figure 1 — Backup diagrams. Open circles are states, filled dots are actions. To update the root, average over the branches below it (policy, then transitions) and add up reward + γ × the value at the leaves.</figcaption>
+</div>
+
+<h3 id="s3b">3.2 Bellman expectation equations (for a given policy π)</h3>
+<div class="eq">
+<span class="lbl">state value</span>V<sup>π</sup>(s) = Σ<sub>a</sub> π(a|s) Σ<sub>s′</sub> P(s′|s,a) [ R(s,a,s′) + γ V<sup>π</sup>(s′) ]<br>
+<span class="lbl">action value</span>Q<sup>π</sup>(s,a) = Σ<sub>s′</sub> P(s′|s,a) [ R(s,a,s′) + γ Σ<sub>a′</sub> π(a′|s′) Q<sup>π</sup>(s′,a′) ]
+</div>
+<p>For a fixed π this is a <strong>linear system</strong> of |S| equations in |S| unknowns. In matrix form, V = R<sub>π</sub> + γP<sub>π</sub>V, so <strong>V = (I − γP<sub>π</sub>)<sup>−1</sup>R<sub>π</sub></strong>. The robot code solved it both ways: exactly with <code>np.linalg.solve</code>, and by repeatedly applying the equation (iterative policy evaluation). Both agreed.</p>
+
+<h3 id="s3c">3.3 Bellman optimality equations</h3>
+<div class="eq">
+<span class="lbl">optimal state value</span>V*(s) = <strong>max<sub>a</sub></strong> Σ<sub>s′</sub> P(s′|s,a) [ R(s,a,s′) + γ V*(s′) ]<br>
+<span class="lbl">optimal action value</span>Q*(s,a) = Σ<sub>s′</sub> P(s′|s,a) [ R(s,a,s′) + γ <strong>max<sub>a′</sub></strong> Q*(s′,a′) ]
+</div>
+<p>The only change from the expectation form: <strong>the average over π becomes a max</strong>. "Behave optimally from here on." The max makes the system non-linear, so there's no matrix inverse; we solve it iteratively instead. <strong>Value iteration</strong> just turns this equation into an update rule and repeats it until nothing changes. Q-learning (next session) turns the Q* equation into an update from sampled experience.</p>
+<div class="good"><b class="t">Why iterating converges:</b> the Bellman optimality backup is a <strong>γ-contraction</strong>: each application shrinks the maximum error by at least a factor γ. By Banach's fixed-point theorem it converges to the unique fixed point V* from <em>any</em> starting values. (With γ=1 convergence still holds in GridWorld because every policy eventually reaches a terminal state.)</div>
+
+<h3 id="s3d">3.4 Solving the Bellman equation by hand (robot, cautious policy)</h3>
+<p>Policy: Search when High, Recharge when Low. γ=0.9. Write one equation per state:</p>
+<div class="eq">
+V(Low) = 0 + 0.9 · V(High) &nbsp;&nbsp;&nbsp;(Recharge: reward 0, always back to High)<br>
+V(High) = 4 + 0.9 · [ 0.7·V(High) + 0.3·V(Low) ]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= 4 + 0.63·V(High) + 0.27·(0.9·V(High)) = 4 + 0.873·V(High)<br>
+⇒ V(High) = 4 / 0.127 = <strong>31.496</strong>, &nbsp; V(Low) = 0.9 × 31.496 = <strong>28.346</strong> ✔ (matches the code)
+</div>
+</section>
+
+<!-- ============================ 4 ============================ -->
+<section id="s4">
+<h2 class="sec"><span class="num">4</span>Exploration vs Exploitation</h2>
+<p>Value iteration needs the model. When an agent must <em>learn</em> Q from experience, it faces the dilemma from Session 6: <strong>exploit</strong> (take argmax Q, the best action according to current estimates) or <strong>explore</strong> (try something else, because the estimates might be wrong)?</p>
+<div class="grid">
+<div class="card"><h5>Exploitation</h5><p>Choose a = argmax<sub>a</sub> Q(s,a). Maximises reward <em>now</em> given what you know. Risk: you lock in on a sub-optimal action whose value you underestimated others against.</p></div>
+<div class="card"><h5>Exploration</h5><p>Choose a non-greedy action. Costs reward now, but gathers information that can improve future decisions. Risk: you waste reward on actions you already know are bad.</p></div>
+</div>
+<h3 id="s4a">4.1 The ε-greedy policy</h3>
+<div class="eq">π(a|s) = 1 − ε + ε/|A| &nbsp;if a = argmax<sub>a′</sub> Q(s,a′);&nbsp;&nbsp; ε/|A| otherwise</div>
+<pre><code class="py">def epsilon_greedy(Q, s, epsilon, rng):
+    if rng.random() &lt; epsilon:
+        return int(rng.integers(len(Q[s])))     # EXPLORE: uniformly random action
+    return int(np.argmax(Q[s]))                 # EXPLOIT: best known action</code></pre>
+<p>Simple, and it guarantees every action keeps being tried. Its weakness: a fixed ε explores forever, even after Q is accurate. Each random pick is optimal only 1/|A| of the time, so with ε=0.1 and 10 actions the agent can never exceed 0.9 + 0.1×0.1 = <strong>91%</strong> optimal actions.</p>
+
+<h3 id="s4b">4.2 Epsilon decay over time</h3>
+<p>Explore a lot early, when Q is mostly guesswork; exploit more later, once Q is reliable. Common schedules (t = step or episode):</p>
+<table>
+<tr><th>Schedule</th><th>Formula</th><th>Behaviour</th></tr>
+<tr><td>Fixed</td><td>ε<sub>t</sub> = ε</td><td>Constant exploration. Simple, but has a ceiling.</td></tr>
+<tr><td>Linear</td><td>ε<sub>t</sub> = max(ε<sub>min</sub>, ε<sub>0</sub> − kt)</td><td>Predictable. DQN-style agents anneal linearly from 1.0 over a fixed number of steps.</td></tr>
+<tr><td>Exponential</td><td>ε<sub>t</sub> = max(ε<sub>min</sub>, ε<sub>0</sub>·λ<sup>t</sup>)</td><td>Fast early drop, long tail. λ sets the half-life (0.995 → about 138 steps).</td></tr>
+<tr><td>Inverse</td><td>ε<sub>t</sub> = min(1, c / t)</td><td>Decays to 0. With a suitable c this satisfies <strong>GLIE</strong>.</td></tr>
+</table>
+<div class="def"><b class="t">GLIE: Greedy in the Limit with Infinite Exploration</b>
+(1) every state–action pair is tried infinitely often, and (2) the policy becomes greedy in the limit. ε<sub>t</sub> = c/t satisfies both. GLIE is the condition under which methods like Monte-Carlo control and SARSA converge to the optimal policy. A floor ε<sub>min</sub> &gt; 0 breaks condition (2) on purpose; in practice that's preferred in non-stationary environments.</div>
+
+<h3 id="s4c">4.3 Experiment: fixed ε vs decaying ε</h3>
+<p>The 10-armed bandit testbed: 2,000 independent problems, 2,000 pulls each. <strong>Every strategy sees exactly the same bandits and the same random noise</strong>, so differences come only from the exploration schedule.</p>
+<pre><code class="py">"""Exploration vs exploitation: fixed epsilon vs epsilon decay on the 10-armed bandit testbed.
+2,000 independent bandit problems x 2,000 pulls each; every strategy sees the SAME bandits and noise."""
+import json, numpy as np
+
+RUNS, STEPS, K = 2000, 2000, 10
+
+def schedule(kind, t):
+    if kind == "fixed 0.1":   return 0.1
+    if kind == "fixed 0.01":  return 0.01
+    if kind == "greedy (0)":  return 0.0
+    if kind == "linear 1→0.01":   return max(0.01, 1.0 - t * (0.99 / 1000))          # reaches 0.01 at t=1000
+    if kind == "exponential 1→0.01": return max(0.01, 0.995 ** t)                     # half-life ~138 pulls
+    if kind == "1/t (c=5)":   return min(1.0, 5.0 / (t + 1))
+
+def run(kind, seed=0):
+    rng = np.random.default_rng(seed)                 # same seed -&gt; same bandits &amp; noise for every strategy
+    q_true = rng.normal(0, 1, (RUNS, K)); best = q_true.argmax(1); best_val = q_true.max(1)
+    noise = rng.normal(0, 1, (STEPS, RUNS)); u = rng.random((STEPS, RUNS)); rand_a = rng.integers(0, K, (STEPS, RUNS))
+    Q = np.zeros((RUNS, K)); N = np.zeros((RUNS, K)); idx = np.arange(RUNS)
+    reward, optimal, regret = np.zeros(STEPS), np.zeros(STEPS), 0.0
+    for t in range(STEPS):
+        eps = schedule(kind, t)
+        a = np.where(u[t] &lt; eps, rand_a[t], Q.argmax(1))      # epsilon-greedy action selection
+        r = q_true[idx, a] + noise[t]
+        N[idx, a] += 1; Q[idx, a] += (r - Q[idx, a]) / N[idx, a]
+        reward[t] = r.mean(); optimal[t] = (a == best).mean()
+        regret += (best_val - q_true[idx, a]).mean()          # expected reward lost vs always-best
+    return reward, optimal, regret
+
+KINDS = ["greedy (0)", "fixed 0.01", "fixed 0.1", "linear 1→0.01", "exponential 1→0.01", "1/t (c=5)"]
+print(f"{'strategy':&lt;22}{'eps@0':&gt;7}{'eps@500':&gt;9}{'eps@1999':&gt;10}{'reward 1-200':&gt;14}{'reward last 200':&gt;17}{'optimal last 200':&gt;18}{'total regret':&gt;14}")
+out = {}
+for k in KINDS:
+    r, o, reg = run(k)
+    out[k] = {"optimal": np.round(o[::10] * 100, 2).tolist(), "reward": np.round(r[::10], 4).tolist(),
+              "eps": [round(schedule(k, t), 4) for t in range(0, STEPS, 10)], "regret": reg}
+    print(f"{k:&lt;22}{schedule(k,0):&gt;7.3f}{schedule(k,500):&gt;9.3f}{schedule(k,1999):&gt;10.3f}"
+          f"{r[:200].mean():&gt;14.3f}{r[-200:].mean():&gt;17.3f}{o[-200:].mean()*100:&gt;17.1f}%{reg:&gt;14.1f}")
+json.dump(out, open("epsilon.json", "w"))</code></pre>
+<pre class="output">strategy                eps@0  eps@500  eps@1999  reward 1-200  reward last 200  optimal last 200  total regret
+greedy (0)              0.000    0.000     0.000         1.000            1.040             37.0%        1001.4
+fixed 0.01              0.010    0.010     0.010         1.038            1.415             72.1%         485.6
+fixed 0.1               0.100    0.100     0.100         1.125            1.374             83.0%         398.6
+linear 1→0.01           1.000    0.505     0.010         0.150            1.516             92.3%         800.8
+exponential 1→0.01      1.000    0.082     0.010         0.545            1.509             88.5%         346.6
+1/t (c=5)               1.000    0.010     0.003         1.213            1.473             78.8%         207.7</pre>
+<div class="chart" id="c-eps"><h5>Exploration rate ε over time for each schedule</h5><div class="sub">The three decay schedules start at full exploration (ε = 1) and approach their floor at very different speeds.</div></div>
+<div class="chart" id="c-opt"><h5>% of pulls choosing the best arm (average over 2,000 bandits)</h5><div class="sub">Decaying schedules start badly while exploring, then overtake the fixed-ε strategies once they switch to exploiting.</div></div>
+<h4>What the experiment shows</h4>
+<table>
+<tr><th>Strategy</th><th class="num">Optimal action, last 200 pulls</th><th class="num">Total regret (lower is better)</th><th>Verdict</th></tr>
+<tr><td>Greedy (ε = 0)</td><td class="num">37.0%</td><td class="num" style="color:var(--bad)">1001.4</td><td>Gets stuck on the first arm that looked good</td></tr>
+<tr><td>Fixed 0.01</td><td class="num">72.1%</td><td class="num">485.6</td><td>Explores too little; learns slowly</td></tr>
+<tr><td>Fixed 0.1</td><td class="num">83.0%</td><td class="num">398.6</td><td>Good start, capped below 91%</td></tr>
+<tr><td>Linear 1 → 0.01</td><td class="num win">92.3%</td><td class="num">800.8</td><td><strong>Best final behaviour, but the second-worst total</strong>: 1,000 steps of heavy exploration are expensive</td></tr>
+<tr><td>Exponential 1 → 0.01</td><td class="num">88.5%</td><td class="num">346.6</td><td>Good balance</td></tr>
+<tr><td>1/t (c = 5)</td><td class="num">78.8%</td><td class="num win">207.7</td><td><strong>Lowest regret</strong>: explores briefly, then commits</td></tr>
+</table>
+<div class="good"><b class="t">Takeaways:</b>
+<ol style="margin:6px 0 0">
+<li><strong>Decay beats fixed ε on final performance:</strong> linear decay reached 92.3% optimal, above fixed 0.1's theoretical 91% ceiling.</li>
+<li><strong>But "decay" is not automatically better.</strong> Linear decay's long exploration phase made its total regret about twice that of fixed 0.1. The schedule's <em>speed</em> matters as much as the fact that it decays.</li>
+<li><strong>Pick the metric first.</strong> If you care about the final policy (train, then deploy), favour thorough exploration. If every interaction costs real money (online ads, recommendations), minimise cumulative regret and decay fast.</li>
+<li>No exploration at all is the worst option on every metric.</li>
+</ol></div>
+</section>
+
+<!-- ============================ 5 ============================ -->
+<section id="s5">
+<h2 class="sec"><span class="num">5</span>Hands-on: Value Iteration on a Simple GridWorld</h2>
+<h3 id="s5a">5.1 The algorithm</h3>
+<div class="step"><div class="n">1</div><div class="b"><strong>Initialise</strong> V(s) = 0 for all non-terminal states.</div></div>
+<div class="step"><div class="n">2</div><div class="b"><strong>Sweep</strong> over every state and apply the Bellman optimality backup: V(s) ← max<sub>a</sub> Σ<sub>s′</sub> P(s′|s,a)[R(s,a,s′) + γV(s′)].</div></div>
+<div class="step"><div class="n">3</div><div class="b"><strong>Track</strong> Δ = the largest change in any state during the sweep.</div></div>
+<div class="step"><div class="n">4</div><div class="b"><strong>Repeat</strong> until Δ &lt; θ (e.g. 10<sup>−6</sup>).</div></div>
+<div class="step"><div class="n">5</div><div class="b"><strong>Extract the policy:</strong> π(s) = argmax<sub>a</sub> Q(s,a), using the converged V for a one-step look-ahead.</div></div>
+<p><strong>Cost</strong> per sweep: O(|S|²·|A|) in general (O(|S|·|A|·k) when each action has k possible outcomes, as here). <strong>Requirement:</strong> the full model P and R. That's what makes it <em>planning</em> (dynamic programming) rather than learning.</p>
+<div class="note"><b class="t">Value iteration vs policy iteration:</b> policy iteration alternates full policy <em>evaluation</em> (solve V<sup>π</sup>) with greedy <em>improvement</em>, and usually needs fewer but more expensive iterations. Value iteration merges both into one max-backup per sweep. Both reach the same π*.</div>
+
+<h3 id="s5b">5.2 The 4×3 GridWorld (Russell &amp; Norvig, AIMA ch. 17)</h3>
+<div class="gwrap"><div><div id="g-layout"></div><div class="gcap">S = start (2,0). +1 = goal, −1 = pit (both terminal). Hatched = wall. Coordinates are (row, col) with row 0 at the top.</div></div></div>
+<ul>
+<li><strong>Actions:</strong> Up, Right, Down, Left.</li>
+<li><strong>Stochastic transitions:</strong> intended direction with probability 0.8; slips 90° left or right with 0.1 each. Hitting a wall or edge means staying put.</li>
+<li><strong>Rewards:</strong> −0.04 per step (a small "living cost" that encourages finishing), +1 or −1 on entering a terminal.</li>
+<li><strong>γ = 1</strong> (episodic task, every policy eventually terminates).</li>
+</ul>
+
+<h3 id="s5c">5.3 Full code and output</h3>
+<pre><code class="py">"""Hands-on: Value Iteration on the classic 4x3 GridWorld (Russell &amp; Norvig, AIMA ch. 17).
+
+Layout (row 0 at top):          Rules
+  . . . +1                       - Actions: Up, Right, Down, Left
+  . # . -1                       - Intended move succeeds with prob 0.8; slips 90 deg left/right with 0.1 each
+  S . . .                        - Bumping into a wall or the edge = stay in place
+                                 - Every non-terminal step gives reward r_step (default -0.04)
+                                 - Entering +1 or -1 ends the episode with that reward
+"""
+import json
+import numpy as np
+
+ROWS, COLS = 3, 4
+WALLS = {(1, 1)}
+TERMINALS = {(0, 3): +1.0, (1, 3): -1.0}
+ACTIONS = ["U", "R", "D", "L"]
+MOVES = {"U": (-1, 0), "R": (0, 1), "D": (1, 0), "L": (0, -1)}
+ARROWS = {"U": "↑", "R": "→", "D": "↓", "L": "←"}
+SLIPS = {"U": ("L", "R"), "D": ("R", "L"), "L": ("D", "U"), "R": ("U", "D")}   # 90 deg left / right
+
+STATES = [(r, c) for r in range(ROWS) for c in range(COLS) if (r, c) not in WALLS]
+
+def move(s, a):
+    r, c = s[0] + MOVES[a][0], s[1] + MOVES[a][1]
+    if not (0 &lt;= r &lt; ROWS and 0 &lt;= c &lt; COLS) or (r, c) in WALLS:
+        return s                                     # blocked -&gt; stay
+    return (r, c)
+
+def transitions(s, a, p_intended=0.8):
+    """Return list of (probability, next_state). This IS the transition model P(s'|s,a)."""
+    left, right = SLIPS[a]
+    p_slip = (1 - p_intended) / 2
+    return [(p_intended, move(s, a)), (p_slip, move(s, left)), (p_slip, move(s, right))]
+
+def reward(s_next, r_step):
+    """R(s, a, s'): terminal reward on entering a terminal, otherwise the step cost."""
+    return TERMINALS.get(s_next, r_step)
+
+def q_value(V, s, a, gamma, r_step):
+    """Q(s,a) = sum_{s'} P(s'|s,a) [ R(s,a,s') + gamma * V(s') ]   (V(terminal) = 0)"""
+    return sum(p * (reward(s2, r_step) + gamma * (0 if s2 in TERMINALS else V[s2]))
+               for p, s2 in transitions(s, a))
+
+def value_iteration(gamma=1.0, r_step=-0.04, theta=1e-6, record=False):
+    V = {s: 0.0 for s in STATES}
+    history, deltas = [dict(V)], []
+    while True:
+        delta, V_new = 0.0, dict(V)
+        for s in STATES:
+            if s in TERMINALS:
+                continue
+            V_new[s] = max(q_value(V, s, a, gamma, r_step) for a in ACTIONS)   # Bellman optimality backup
+            delta = max(delta, abs(V_new[s] - V[s]))
+        V = V_new
+        deltas.append(delta)
+        if record: history.append(dict(V))
+        if delta &lt; theta:
+            break
+    policy = {s: max(ACTIONS, key=lambda a: q_value(V, s, a, gamma, r_step))
+              for s in STATES if s not in TERMINALS}
+    return V, policy, deltas, history
+
+def show(V, policy):
+    for r in range(ROWS):
+        vals, arrs = [], []
+        for c in range(COLS):
+            s = (r, c)
+            if s in WALLS:        vals.append("  ####"); arrs.append("  #")
+            elif s in TERMINALS:  vals.append(f"{TERMINALS[s]:+6.2f}"); arrs.append(" " + ("+1" if TERMINALS[s] &gt; 0 else "-1"))
+            else:                 vals.append(f"{V[s]:6.3f}"); arrs.append("  " + ARROWS[policy[s]])
+        print("   " + " ".join(vals) + "      " + " ".join(arrs))
+
+# ============ 1. Standard setting: gamma=1, step reward -0.04 ============
+V, pi, deltas, hist = value_iteration(gamma=1.0, r_step=-0.04, record=True)
+print(f"gamma=1.0, r_step=-0.04 -&gt; converged in {len(deltas)} iterations (theta=1e-6)")
+show(V, pi)
+
+TEXTBOOK = {(0,0): .812, (0,1): .868, (0,2): .918, (1,0): .762, (1,2): .660,
+            (2,0): .705, (2,1): .655, (2,2): .611, (2,3): .388}           # AIMA Fig. 17.3
+err = max(abs(V[s] - v) for s, v in TEXTBOOK.items())
+print(f"Max |V - textbook value| = {err:.4f}  -&gt; {'MATCH' if err &lt; 0.001 else 'MISMATCH'}")
+print("Offsets V - textbook:", sorted({round(V[s] - v, 3) for s, v in TEXTBOOK.items()}))
+
+# The textbook uses a STATE-based reward: U(s) = R(s) + gamma * max_a sum_s' P(s'|s,a) U(s'),
+# with U(terminal) = its reward. The -0.04 is charged for the state you are IN (including the start),
+# whereas our code charges it on the transition INTO a non-terminal state. Same MDP, different bookkeeping.
+def value_iteration_state_reward(gamma=1.0, r_state=-0.04, theta=1e-6):
+    U = {s: TERMINALS.get(s, 0.0) for s in STATES}
+    while True:
+        delta, U_new = 0.0, dict(U)
+        for s in STATES:
+            if s in TERMINALS: continue
+            U_new[s] = r_state + gamma * max(sum(p * U[s2] for p, s2 in transitions(s, a)) for a in ACTIONS)
+            delta = max(delta, abs(U_new[s] - U[s]))
+        U = U_new
+        if delta &lt; theta: return U
+U = value_iteration_state_reward()
+err2 = max(abs(U[s] - v) for s, v in TEXTBOOK.items())
+print(f"State-reward convention: max |U - textbook| = {err2:.4f}  -&gt; {'MATCH' if err2 &lt; 0.001 else 'MISMATCH'}")
+
+print("\nValue of start state (2,0) during the first iterations:",
+      [round(h[(2, 0)], 3) for h in hist[:8]])
+print("Max change (delta) per iteration:", [f"{d:.4f}" for d in deltas[:6]], "...", f"{deltas[-1]:.1e}")
+
+# ============ 2. Q-values at one state: why the policy picks what it picks ============
+s = (1, 2)
+print(f"\nQ-values at state {s} (right next to the -1 pit):")
+for a in ACTIONS:
+    print(f"  Q({s}, {a}) = {q_value(V, s, a, 1.0, -0.04):+.4f}")
+print("  -&gt; best action:", pi[s], "(goes the LONG way round instead of risking a slip into -1)")
+
+# ============ 3. How the step reward changes the optimal policy ============
+print("\nEffect of the per-step reward (gamma=1):")
+results = {}
+for r_step in [-2.0, -0.4, -0.04, -0.01, +0.1]:
+    Vr, pr, dr, _ = value_iteration(gamma=1.0, r_step=r_step, theta=1e-6) if r_step &lt;= 0 \
+        else value_iteration(gamma=0.99, r_step=r_step, theta=1e-6)   # positive living reward needs gamma&lt;1
+    label = f"r_step={r_step:+.2f}" + (" (gamma=0.99)" if r_step &gt; 0 else "")
+    print(f"\n{label}: {len(dr)} iterations")
+    show(Vr, pr)
+    results[r_step] = {"V": {f"{k[0]},{k[1]}": round(v, 3) for k, v in Vr.items()},
+                       "pi": {f"{k[0]},{k[1]}": v for k, v in pr.items()}}
+
+# ============ 4. Effect of gamma ============
+print("\nEffect of gamma (r_step=-0.04): value of start state and iterations")
+gam = {}
+for g in [0.5, 0.9, 0.99, 1.0]:
+    Vg, pg, dg, _ = value_iteration(gamma=g, r_step=-0.04)
+    gam[g] = len(dg)
+    print(f"  gamma={g:&lt;5} V(start)={Vg[(2,0)]:+.4f}  iterations={len(dg):&gt;3}  policy at (2,0): {ARROWS[pg[(2,0)]]}")
+
+json.dump({"history": [{f"{k[0]},{k[1]}": round(v, 4) for k, v in h.items()} for h in hist],
+           "deltas": deltas, "final_pi": {f"{k[0]},{k[1]}": v for k, v in pi.items()},
+           "variants": {str(k): v for k, v in results.items()}}, open("gridworld.json", "w"))</code></pre>
+<pre class="output">gamma=1.0, r_step=-0.04 -&gt; converged in 29 iterations (theta=1e-6)
+    0.852  0.908  0.958  +1.00        →   →   →  +1
+    0.802   ####  0.700  -1.00        ↑   #   ↑  -1
+    0.745  0.695  0.651  0.428        ↑   ←   ←   ←
+Max |V - textbook value| = 0.0404  -&gt; MISMATCH
+Offsets V - textbook: [0.04]
+State-reward convention: max |U - textbook| = 0.0004  -&gt; MATCH
+
+Value of start state (2,0) during the first iterations: [0.0, -0.04, -0.08, -0.12, -0.16, 0.177, 0.41, 0.562]
+Max change (delta) per iteration: ['0.7920', '0.6256', '0.4925', '0.3860', '0.3375', '0.2325'] ... 4.8e-07
+
+Q-values at state (1, 2) (right next to the -1 pit):
+  Q((1, 2), U) = +0.7003
+  Q((1, 2), R) = -0.6471
+  Q((1, 2), D) = +0.4552
+  Q((1, 2), L) = +0.6811
+  -&gt; best action: U (goes the LONG way round instead of risking a slip into -1)
+
+Effect of the per-step reward (gamma=1):
+
+r_step=-2.00: 22 iterations
+   -5.043 -2.230  0.270  +1.00        →   →   →  +1
+   -7.543   #### -1.570  -1.00        ↑   #   →  -1
+   -8.815 -6.474 -3.974 -1.775        →   →   →   ↑
+
+r_step=-0.40: 23 iterations
+   -0.238  0.325  0.825  +1.00        →   →   →  +1
+   -0.738   ####  0.222  -1.00        ↑   #   ↑  -1
+   -1.200 -0.899 -0.399 -0.866        ↑   →   ↑   ←
+
+r_step=-0.04: 29 iterations
+    0.852  0.908  0.958  +1.00        →   →   →  +1
+    0.802   ####  0.700  -1.00        ↑   #   ↑  -1
+    0.745  0.695  0.651  0.428        ↑   ←   ←   ←
+
+r_step=-0.01: 113 iterations
+    0.960  0.974  0.986  +1.00        →   →   →  +1
+    0.947   ####  0.897  -1.00        ↑   #   ←  -1
+    0.933  0.921  0.907  0.807        ↑   ←   ←   ↓
+
+r_step=+0.10 (gamma=0.99): 1140 iterations
+   10.000 10.000 10.000  +1.00        ↑   ↑   ←  +1
+   10.000   #### 10.000  -1.00        ↑   #   ←  -1
+   10.000 10.000 10.000 10.000        ↑   ↑   ↑   ↓
+
+Effect of gamma (r_step=-0.04): value of start state and iterations
+  gamma=0.5   V(start)=-0.0440  iterations= 15  policy at (2,0): ↑
+  gamma=0.9   V(start)=+0.3739  iterations= 21  policy at (2,0): ↑
+  gamma=0.99  V(start)=+0.6976  iterations= 26  policy at (2,0): ↑
+  gamma=1.0   V(start)=+0.7453  iterations= 29  policy at (2,0): ↑</pre>
+
+<h3 id="s5d">5.4 Watch value iteration converge</h3>
+<div class="chart">
+<h5>Value function after each iteration (γ = 1, step reward −0.04)</h5>
+<div class="sub">Drag the slider. Value spreads backwards from the +1 goal one step per iteration. The start cell stays negative until iteration 5, when news of the goal first reaches it. Arrows show the greedy policy for the current values.</div>
+<div class="ctl"><span>Iteration <b id="it-lbl">0</b></span><input type="range" id="it" min="0" max="29" value="29"><button id="it-play">▶ Play</button><span style="color:var(--muted)">Δ = <b id="it-delta"></b></span></div>
+<div class="gwrap"><div id="g-iter"></div></div>
+<div class="scale" id="g-scale"></div>
+</div>
+<div class="chart" id="c-delta"><h5>Convergence: largest value change per iteration (log scale)</h5><div class="sub">The error shrinks roughly geometrically and falls below θ = 10⁻⁶ after 29 sweeps.</div></div>
+
+<h4>Reading the converged policy</h4>
+<p>At (1,2), next to the −1 pit, the Q-values printed above are Up +0.700, Left +0.681, Down +0.455, Right −0.647. The optimal move is <strong>Up</strong>, not the direct route right past the pit. More strikingly, at (2,3), directly below the pit, the agent goes <strong>Left</strong>, the long way round. Going Up risks a 0.8 chance of falling in; going Left can only slip Up into the pit with 0.1, and the living cost of −0.04 per step is cheap enough to justify the detour. <strong>Values encode risk, not just distance.</strong></p>
+
+<h3 id="s5e">5.5 Checking against the textbook: the 0.04 lesson</h3>
+<div class="note"><b class="t">What happened:</b> the first comparison with AIMA's published values (Fig. 17.3) printed <code>MISMATCH</code>. Every cell was off by exactly <strong>+0.040</strong>. A uniform offset equal to the step reward points to a <em>convention</em> difference, not a bug. AIMA uses a state reward, U(s) = R(s) + γ·max Σ P·U(s′), which charges −0.04 for the state you're <em>in</em>, including the start. Our code charges −0.04 on transitions <em>into</em> non-terminal states, so the start cell isn't charged. Re-running with AIMA's convention gives <code>MATCH</code> (max difference 0.0004, which is the textbook's 3-decimal rounding). The policy is identical either way.</div>
+<p><strong>Testing lesson:</strong> when results don't match a reference, look at the <em>pattern</em> of the error. A constant offset, a scale factor, or a shift by one step each point to a specific kind of cause.</p>
+
+<h3 id="s5f">5.6 How the reward function shapes behaviour</h3>
+<p>The same grid with different living rewards produces very different optimal policies:</p>
+<div class="gwrap" id="g-variants"></div>
+<table>
+<tr><th>Step reward</th><th>Optimal behaviour</th><th class="num">Iterations</th></tr>
+<tr><td>−2.00</td><td><strong>Desperate:</strong> life is so painful the agent dives into the −1 pit from (1,2) and (2,3) rather than walk to +1.</td><td class="num">22</td></tr>
+<tr><td>−0.40</td><td><strong>Hurried:</strong> takes the shortest route, accepting some risk near the pit.</td><td class="num">23</td></tr>
+<tr><td>−0.04</td><td><strong>Balanced</strong> (the standard setting): avoids the pit with the long detour.</td><td class="num">29</td></tr>
+<tr><td>−0.01</td><td><strong>Very cautious:</strong> at (1,2) it pushes Left into the wall, so a slip can only go Up or Down and never into the pit.</td><td class="num">113</td></tr>
+<tr><td>+0.10 (γ = 0.99)</td><td><strong>Never leaves:</strong> living is rewarding, so it avoids <em>both</em> exits and bumps into walls forever. V = 0.1/(1−0.99) = 10 everywhere.</td><td class="num">1,140</td></tr>
+</table>
+<div class="danger"><b class="t">Reward design matters:</b> the agent optimises exactly what you reward, not what you meant. The +0.10 case is a toy version of real reward hacking: an agent that never finishes the task because merely continuing pays.</div>
+<h4>Effect of γ (step reward −0.04)</h4>
+<table>
+<tr><th class="num">γ</th><th class="num">V(start)</th><th class="num">Iterations</th><th>Interpretation</th></tr>
+<tr><td class="num">0.5</td><td class="num">−0.044</td><td class="num">15</td><td>Short-sighted: the +1 is about 6 steps away and worth almost nothing after discounting</td></tr>
+<tr><td class="num">0.9</td><td class="num">+0.374</td><td class="num">21</td><td></td></tr>
+<tr><td class="num">0.99</td><td class="num">+0.698</td><td class="num">26</td><td></td></tr>
+<tr><td class="num">1.0</td><td class="num">+0.745</td><td class="num">29</td><td>Far-sighted. Smaller γ also converges faster (contraction factor γ).</td></tr>
+</table>
+
+<h3 id="s5g">5.7 Bonus: value iteration on Gymnasium FrozenLake, tested by playing</h3>
+<p>Gymnasium exposes FrozenLake's full model as <code>env.unwrapped.P[s][a] = [(prob, next_state, reward, terminated), …]</code>, so we can plan with value iteration and then <em>verify the plan</em> by playing 10,000 real episodes. The ice is slippery: each action moves in the intended direction or either perpendicular direction with probability ⅓ each.</p>
+<pre><code class="py">"""Value iteration on Gymnasium FrozenLake-v1 using the env's own transition model env.unwrapped.P,
+then TEST the resulting policy by actually playing episodes in the environment."""
+import numpy as np, gymnasium as gym
+
+env = gym.make("FrozenLake-v1", map_name="4x4", is_slippery=True)
+P = env.unwrapped.P                 # P[s][a] = [(prob, next_state, reward, terminated), ...]
+nS, nA = env.observation_space.n, env.action_space.n
+print("Map:\n" + "\n".join("".join(ch.decode() for ch in row) for row in env.unwrapped.desc))
+print(f"States={nS}, actions={nA} (0=Left 1=Down 2=Right 3=Up)")
+print("P[14][2] (state 14, action Right):", P[14][2])
+
+def value_iteration(gamma=0.99, theta=1e-8):
+    V = np.zeros(nS); it = 0
+    while True:
+        Q = np.array([[sum(p * (r + gamma * V[s2] * (not done)) for p, s2, r, done in P[s][a])
+                       for a in range(nA)] for s in range(nS)])
+        V_new = Q.max(1); it += 1
+        if np.abs(V_new - V).max() &lt; theta: return V_new, Q.argmax(1), it
+        V = V_new
+
+V, pi, it = value_iteration()
+print(f"\nConverged in {it} iterations. V* (gamma=0.99):")
+print(np.round(V.reshape(4, 4), 3))
+arrows = np.array(list("←↓→↑"))[pi].reshape(4, 4)
+desc = np.array([[c.decode() for c in row] for row in env.unwrapped.desc])
+arrows[desc == "H"] = "H"; arrows[desc == "G"] = "G"
+print("Greedy policy:\n" + "\n".join(" ".join(r) for r in arrows))
+
+def play(policy_fn, episodes=10000, seed=0):
+    wins, steps = 0, []
+    for ep in range(episodes):
+        s, _ = env.reset(seed=seed + ep); done = False; t = 0
+        while not done:
+            s, r, term, trunc, _ = env.step(policy_fn(s)); done = term or trunc; t += 1
+        wins += r; steps.append(t)
+    return wins / episodes, np.mean(steps)
+
+rng = np.random.default_rng(0)
+for name, fn in [("Random policy", lambda s: int(rng.integers(nA))), ("Value-iteration policy", lambda s: int(pi[s]))]:
+    rate, avg = play(fn)
+    print(f"{name:&lt;24} success rate over 10,000 episodes = {rate*100:5.2f}%   avg episode length = {avg:.1f}")
+print(f"Predicted success from V*(start) ~ {V[0]:.3f} (discounted, so a little below the true win probability)")</code></pre>
+<pre class="output">Map:
+SFFF
+FHFH
+FFFH
+HFFG
+States=16, actions=4 (0=Left 1=Down 2=Right 3=Up)
+P[14][2] (state 14, action Right): [(0.33333333333333337, 14, 0, False), (0.3333333333333333, 15, 1, True), (0.33333333333333337, 10, 0, False)]
+
+Converged in 438 iterations. V* (gamma=0.99):
+[[0.542 0.499 0.471 0.457]
+ [0.558 0.    0.358 0.   ]
+ [0.592 0.643 0.615 0.   ]
+ [0.    0.742 0.863 0.   ]]
+Greedy policy:
+← ↑ ↑ ↑
+← H ← H
+↑ ↓ ← H
+H → ↓ G
+Random policy            success rate over 10,000 episodes =  1.51%   avg episode length = 7.7
+Value-iteration policy   success rate over 10,000 episodes = 73.67%   avg episode length = 44.6
+Predicted success from V*(start) ~ 0.542 (discounted, so a little below the true win probability)</pre>
+<div class="gwrap"><div><div id="g-fl"></div><div class="gcap">V* (γ = 0.99) and greedy policy. H = hole, G = goal.</div></div></div>
+<p><strong>Result:</strong> the planned policy wins <strong>73.67%</strong> of episodes vs <strong>1.51%</strong> for random play. The policy looks odd: at the start it pushes <strong>Left</strong> into the wall. On slippery ice, aiming at a wall means the only possible slips are up or down, which is safe, so the agent can't slide into a hole. It's slow (44.6 steps on average) but safe. V*(start) = 0.542 is below the 73.7% win rate because rewards are discounted by 0.99<sup>t</sup> over long episodes. Episodes are also truncated at 100 steps by the environment's time limit.</p>
+</section>
+
+<!-- ============================ 6 ============================ -->
+<section id="s6">
+<h2 class="sec"><span class="num">6</span>Interview Questions &amp; Answers</h2>
+<p style="color:var(--muted)">Click to expand. <span class="lvl l1">Basic</span><span class="lvl l2">Intermediate</span><span class="lvl l3">Advanced</span></p>
+<details class="qa"><summary>Define an MDP. <span class="lvl l1">Basic</span></summary><div class="ans">A tuple (S, A, P, R, γ): states, actions, transition probabilities P(s′|s,a), reward function and discount factor, with the Markov property. It models sequential decisions under uncertainty.</div></details>
+<details class="qa"><summary>What is the Markov property? Give a non-Markov example and fix. <span class="lvl l1">Basic</span></summary><div class="ans">The future depends only on the current state, not the history. A single Atari frame isn't Markov (no velocity information); stack 4 frames. CartPole without velocities isn't Markov; include them. In general, add history to the state or use a recurrent network.</div></details>
+<details class="qa"><summary>Difference between Markov chain, MRP and MDP? <span class="lvl l1">Basic</span></summary><div class="ans">Chain: (S, P), no rewards or actions. MRP: adds rewards and γ. MDP: adds actions, so the agent controls transitions. An MDP with a fixed policy reduces to an MRP.</div></details>
+<details class="qa"><summary>What constraints must P satisfy? <span class="lvl l1">Basic</span></summary><div class="ans">P(s′|s,a) ≥ 0 and Σ<sub>s′</sub> P(s′|s,a) = 1 for every (s,a). Our code asserts P.sum(axis=2) == 1.</div></details>
+<details class="qa"><summary>R(s) vs R(s,a) vs R(s,a,s′)? <span class="lvl l2">Intermediate</span></summary><div class="ans">Reward for being in a state, for an action in a state, or for a specific transition. They're interconvertible (R(s,a) = Σ P·R(s,a,s′)) but shift values by constants. Our GridWorld differed from AIMA by exactly 0.04 everywhere for this reason.</div></details>
+<details class="qa"><summary>Define V<sup>π</sup>(s) and Q<sup>π</sup>(s,a). <span class="lvl l1">Basic</span></summary><div class="ans">V<sup>π</sup>(s) = E<sub>π</sub>[G<sub>t</sub> | S<sub>t</sub>=s], the expected return from s following π. Q<sup>π</sup>(s,a) = E<sub>π</sub>[G<sub>t</sub> | S<sub>t</sub>=s, A<sub>t</sub>=a], the expected return after taking a in s, then following π.</div></details>
+<details class="qa"><summary>Write V in terms of Q and Q in terms of V. <span class="lvl l2">Intermediate</span></summary><div class="ans">V<sup>π</sup>(s) = Σ<sub>a</sub> π(a|s) Q<sup>π</sup>(s,a). Q<sup>π</sup>(s,a) = R(s,a) + γ Σ<sub>s′</sub> P(s′|s,a) V<sup>π</sup>(s′).</div></details>
+<details class="qa"><summary>Why is Q more useful than V for control? <span class="lvl l2">Intermediate</span></summary><div class="ans">Greedy action selection from Q is argmax<sub>a</sub> Q(s,a), with no model needed. From V you need P and R to look one step ahead. That's why model-free methods (Q-learning, DQN) learn Q.</div></details>
+<details class="qa"><summary>Explain the Bellman equation intuitively. <span class="lvl l1">Basic</span></summary><div class="ans">The value now equals the expected immediate reward plus the discounted value of the next state. It comes from G<sub>t</sub> = R<sub>t+1</sub> + γG<sub>t+1</sub> and turns an infinite sum into a one-step recursion.</div></details>
+<details class="qa"><summary>Bellman expectation vs Bellman optimality equation? <span class="lvl l2">Intermediate</span></summary><div class="ans">Expectation: averages over actions using π, giving V<sup>π</sup>; for a fixed policy it's a linear system. Optimality: takes the max over actions, giving V*; it's non-linear and solved iteratively (value iteration) or by sampling (Q-learning).</div></details>
+<details class="qa"><summary>How can you compute V<sup>π</sup> exactly? <span class="lvl l2">Intermediate</span></summary><div class="ans">Solve V = R<sub>π</sub> + γP<sub>π</sub>V, i.e. V = (I − γP<sub>π</sub>)<sup>−1</sup>R<sub>π</sub>. This is O(|S|³), so only practical for small state spaces; otherwise use iterative policy evaluation.</div></details>
+<details class="qa"><summary>Solve the robot example: V(High) for Search-High/Recharge-Low, γ=0.9. <span class="lvl l2">Intermediate</span></summary><div class="ans">V(L) = 0.9V(H); V(H) = 4 + 0.9(0.7V(H) + 0.3V(L)) = 4 + 0.873V(H), so V(H) = 31.496 and V(L) = 28.346.</div></details>
+<details class="qa"><summary>Describe the value iteration algorithm. <span class="lvl l1">Basic</span></summary><div class="ans">Initialise V=0; repeatedly apply V(s) ← max<sub>a</sub> Σ P(s′|s,a)[R + γV(s′)] to all states until the max change is below θ; then π(s) = argmax<sub>a</sub> of the same expression.</div></details>
+<details class="qa"><summary>Why does value iteration converge? <span class="lvl l3">Advanced</span></summary><div class="ans">The Bellman optimality operator is a γ-contraction in the max-norm, so by Banach's fixed-point theorem it has a unique fixed point V* and iteration converges geometrically from any start. With γ=1 it still converges when all policies terminate (proper policies).</div></details>
+<details class="qa"><summary>Value iteration vs policy iteration? <span class="lvl l2">Intermediate</span></summary><div class="ans">Policy iteration alternates full evaluation of π with greedy improvement, and usually needs fewer, more expensive iterations. Value iteration does one max-backup per sweep (truncated evaluation). Both are dynamic programming, need the model, and reach π*.</div></details>
+<details class="qa"><summary>Why does the GridWorld agent take the long route near the −1 pit? <span class="lvl l2">Intermediate</span></summary><div class="ans">Transitions are stochastic. Moving past the pit risks slipping in (0.1 or 0.8 depending on the move), while the detour costs only a few −0.04 steps. Expected value favours the safe route: values encode risk.</div></details>
+<details class="qa"><summary>What happens with a living reward of −2 or +0.1? <span class="lvl l2">Intermediate</span></summary><div class="ans">At −2 the agent rushes to any exit, even the −1 pit. At +0.1 (γ=0.99) it never exits, bumping into walls to collect reward forever (V=10). Reward design determines behaviour.</div></details>
+<details class="qa"><summary>How does γ affect value iteration? <span class="lvl l2">Intermediate</span></summary><div class="ans">Larger γ is more far-sighted (V(start) rose from −0.044 at γ=0.5 to 0.745 at γ=1) but converges more slowly (15 vs 29 iterations), since the contraction factor is γ.</div></details>
+<details class="qa"><summary>What are the limitations of value iteration? <span class="lvl l2">Intermediate</span></summary><div class="ans">It needs the full model P and R, and sweeps the whole state space: tabular only, cursed by dimensionality. It can't handle continuous or huge spaces without approximation. Model-free RL and function approximation address these.</div></details>
+<details class="qa"><summary>Explain ε-greedy. <span class="lvl l1">Basic</span></summary><div class="ans">With probability ε take a random action (explore), otherwise the argmax-Q action (exploit). Every action keeps being tried. A fixed ε caps the optimal-action rate at 1−ε+ε/|A|.</div></details>
+<details class="qa"><summary>Why decay ε, and which schedules exist? <span class="lvl l2">Intermediate</span></summary><div class="ans">Early estimates are unreliable, so explore; later, exploit. Schedules: linear, exponential, 1/t, usually with a floor ε<sub>min</sub>. In our bandit, linear decay reached 92.3% optimal vs 83.0% for fixed 0.1.</div></details>
+<details class="qa"><summary>Is decaying ε always better than fixed? <span class="lvl l3">Advanced</span></summary><div class="ans">No. In our run linear decay had the best final behaviour but total regret of 800.8 vs 398.6 for fixed 0.1, because its long exploration phase was costly. 1/t had the lowest regret (207.7). It depends on the schedule's speed and on whether you value final policy quality or cumulative reward.</div></details>
+<details class="qa"><summary>What is GLIE? <span class="lvl l3">Advanced</span></summary><div class="ans">Greedy in the Limit with Infinite Exploration: all (s,a) are visited infinitely often and the policy converges to greedy. ε<sub>t</sub> = c/t satisfies it, and it's the convergence condition for MC control and SARSA.</div></details>
+<details class="qa"><summary>What is regret? <span class="lvl l2">Intermediate</span></summary><div class="ans">The cumulative difference between the reward of always choosing the optimal action and the reward actually obtained. It measures the total cost of learning, and matters when every interaction costs (ads, medical trials).</div></details>
+<details class="qa"><summary>How would you test a value-iteration implementation? <span class="lvl l3">Advanced</span></summary><div class="ans">Check against published values (AIMA 4×3); verify that P rows sum to 1; check the Bellman residual is near 0 at convergence; compare exact linear-solve evaluation with iterative evaluation; validate the policy empirically by simulation (FrozenLake: 73.7% vs 1.5% random); and run property tests (terminal V fixed, monotone convergence of Δ, policy invariant to reward offsets that don't change rankings).</div></details>
+</section>
+
+<!-- ============================ 7 ============================ -->
+<section id="s7">
+<h2 class="sec"><span class="num">7</span>Cheat Sheet</h2>
+<div class="grid">
+<div class="card"><h5>MDP</h5><p>(S, A, P, R, γ). Σ<sub>s′</sub>P(s′|s,a) = 1. Markov: the future depends only on S<sub>t</sub>.</p></div>
+<div class="card"><h5>Values</h5><p>V<sup>π</sup>(s) = E[G | s]<br>Q<sup>π</sup>(s,a) = E[G | s,a]<br>V = Σπ·Q · Q = R + γΣP·V</p></div>
+<div class="card"><h5>Bellman expectation</h5><p>V<sup>π</sup>(s) = Σ<sub>a</sub>π Σ<sub>s′</sub>P[R + γV<sup>π</sup>(s′)]<br>Linear: V = (I−γP<sub>π</sub>)<sup>−1</sup>R<sub>π</sub></p></div>
+<div class="card"><h5>Bellman optimality</h5><p>V*(s) = max<sub>a</sub> Σ<sub>s′</sub>P[R + γV*(s′)]<br>π*(s) = argmax<sub>a</sub> Q*(s,a)</p></div>
+<div class="card"><h5>Value iteration</h5><p>Repeat the max-backup until Δ &lt; θ. Converges because it's a γ-contraction. Needs the model.</p></div>
+<div class="card"><h5>4×3 GridWorld</h5><p>29 iterations · V(start) = 0.745 (0.705 in AIMA's convention) · avoids the pit via a detour</p></div>
+<div class="card"><h5>ε-greedy</h5><p>Random with prob ε, else argmax Q. Fixed-ε ceiling: 1−ε+ε/|A|.</p></div>
+<div class="card"><h5>Decay</h5><p>Linear / exponential / 1/t + floor. Better final policy, but watch the cumulative cost (regret).</p></div>
+</div>
+</section>
+
+<footer>Session 7 · MDPs &amp; Value Functions · M.Tech Data Science &amp; AI study guide · Code verified with NumPy and Gymnasium 1.4.0.</footer>
+</main>
+
+<script>
+const DATA = {"history":[{"0,0":0.0,"0,1":0.0,"0,2":0.0,"0,3":0.0,"1,0":0.0,"1,2":0.0,"1,3":0.0,"2,0":0.0,"2,1":0.0,"2,2":0.0,"2,3":0.0},{"0,0":-0.04,"0,1":-0.04,"0,2":0.792,"0,3":0.0,"1,0":-0.04,"1,2":-0.04,"1,3":0.0,"2,0":-0.04,"2,1":-0.04,"2,2":-0.04,"2,3":-0.04},{"0,0":-0.08,"0,1":0.5856,"0,2":0.8672,"0,3":0.0,"1,0":-0.08,"1,2":0.4936,"1,3":0.0,"2,0":-0.08,"2,1":-0.08,"2,2":-0.08,"2,3":-0.08},{"0,0":0.4125,"0,1":0.7709,"0,2":0.9281,"0,3":0.0,"1,0":-0.12,"1,2":0.6071,"1,3":0.0,"2,0":-0.12,"2,1":-0.12,"2,2":0.3389,"2,3":-0.12},{"0,0":0.606,"0,1":0.8566,"0,2":0.9455,"0,3":0.0,"1,0":0.266,"1,2":0.6672,"1,3":0.0,"2,0":-0.16,"2,1":0.2071,"2,2":0.4217,"2,3":0.1231},{"0,0":0.7325,"0,1":0.8877,"0,2":0.9533,"0,3":0.0,"1,0":0.498,"1,2":0.6871,"1,3":0.0,"2,0":0.1775,"2,1":0.3388,"2,2":0.5268,"2,3":0.2137},{"0,0":0.7932,"0,1":0.9002,"0,2":0.956,"0,3":0.0,"1,0":0.6456,"1,2":0.6953,"1,3":0.0,"2,0":0.41,"2,1":0.4492,"2,2":0.565,"2,3":0.3068},{"0,0":0.824,"0,1":0.9049,"0,2":0.9571,"0,3":0.0,"1,0":0.7237,"1,2":0.6984,"1,3":0.0,"2,0":0.5624,"2,1":0.5018,"2,2":0.5919,"2,3":0.3466},{"0,0":0.8387,"0,1":0.9067,"0,2":0.9576,"0,3":0.0,"1,0":0.764,"1,2":0.6995,"1,3":0.0,"2,0":0.6454,"2,1":0.5338,"2,2":0.6035,"2,3":0.3721},{"0,0":0.8456,"0,1":0.9074,"0,2":0.9577,"0,3":0.0,"1,0":0.7837,"1,2":0.7,"1,3":0.0,"2,0":0.6891,"2,1":0.5831,"2,2":0.6102,"2,3":0.384},{"0,0":0.8488,"0,1":0.9076,"0,2":0.9578,"0,3":0.0,"1,0":0.7932,"1,2":0.7002,"1,3":0.0,"2,0":0.7142,"2,1":0.6279,"2,2":0.6167,"2,3":0.3906},{"0,0":0.8503,"0,1":0.9077,"0,2":0.9578,"0,3":0.0,"1,0":0.7977,"1,2":0.7002,"1,3":0.0,"2,0":0.7288,"2,1":0.6569,"2,2":0.622,"2,3":0.3964},{"0,0":0.851,"0,1":0.9078,"0,2":0.9578,"0,3":0.0,"1,0":0.7998,"1,2":0.7003,"1,3":0.0,"2,0":0.7367,"2,1":0.6744,"2,2":0.6255,"2,3":0.4012},{"0,0":0.8513,"0,1":0.9078,"0,2":0.9578,"0,3":0.0,"1,0":0.8008,"1,2":0.7003,"1,3":0.0,"2,0":0.741,"2,1":0.6843,"2,2":0.6321,"2,3":0.4045},{"0,0":0.8514,"0,1":0.9078,"0,2":0.9578,"0,3":0.0,"1,0":0.8012,"1,2":0.7003,"1,3":0.0,"2,0":0.7431,"2,1":0.6896,"2,2":0.6407,"2,3":0.4101},{"0,0":0.8515,"0,1":0.9078,"0,2":0.9578,"0,3":0.0,"1,0":0.8014,"1,2":0.7003,"1,3":0.0,"2,0":0.7442,"2,1":0.6924,"2,2":0.6458,"2,3":0.4175},{"0,0":0.8515,"0,1":0.9078,"0,2":0.9578,"0,3":0.0,"1,0":0.8015,"1,2":0.7003,"1,3":0.0,"2,0":0.7448,"2,1":0.6939,"2,2":0.6485,"2,3":0.4224},{"0,0":0.8515,"0,1":0.9078,"0,2":0.9578,"0,3":0.0,"1,0":0.8015,"1,2":0.7003,"1,3":0.0,"2,0":0.7451,"2,1":0.6946,"2,2":0.65,"2,3":0.4251},{"0,0":0.8516,"0,1":0.9078,"0,2":0.9578,"0,3":0.0,"1,0":0.8015,"1,2":0.7003,"1,3":0.0,"2,0":0.7452,"2,1":0.695,"2,2":0.6507,"2,3":0.4265},{"0,0":0.8516,"0,1":0.9078,"0,2":0.9578,"0,3":0.0,"1,0":0.8016,"1,2":0.7003,"1,3":0.0,"2,0":0.7453,"2,1":0.6951,"2,2":0.6511,"2,3":0.4272},{"0,0":0.8516,"0,1":0.9078,"0,2":0.9578,"0,3":0.0,"1,0":0.8016,"1,2":0.7003,"1,3":0.0,"2,0":0.7453,"2,1":0.6952,"2,2":0.6512,"2,3":0.4276},{"0,0":0.8516,"0,1":0.9078,"0,2":0.9578,"0,3":0.0,"1,0":0.8016,"1,2":0.7003,"1,3":0.0,"2,0":0.7453,"2,1":0.6953,"2,2":0.6513,"2,3":0.4278},{"0,0":0.8516,"0,1":0.9078,"0,2":0.9578,"0,3":0.0,"1,0":0.8016,"1,2":0.7003,"1,3":0.0,"2,0":0.7453,"2,1":0.6953,"2,2":0.6514,"2,3":0.4278},{"0,0":0.8516,"0,1":0.9078,"0,2":0.9578,"0,3":0.0,"1,0":0.8016,"1,2":0.7003,"1,3":0.0,"2,0":0.7453,"2,1":0.6953,"2,2":0.6514,"2,3":0.4279},{"0,0":0.8516,"0,1":0.9078,"0,2":0.9578,"0,3":0.0,"1,0":0.8016,"1,2":0.7003,"1,3":0.0,"2,0":0.7453,"2,1":0.6953,"2,2":0.6514,"2,3":0.4279},{"0,0":0.8516,"0,1":0.9078,"0,2":0.9578,"0,3":0.0,"1,0":0.8016,"1,2":0.7003,"1,3":0.0,"2,0":0.7453,"2,1":0.6953,"2,2":0.6514,"2,3":0.4279},{"0,0":0.8516,"0,1":0.9078,"0,2":0.9578,"0,3":0.0,"1,0":0.8016,"1,2":0.7003,"1,3":0.0,"2,0":0.7453,"2,1":0.6953,"2,2":0.6514,"2,3":0.4279},{"0,0":0.8516,"0,1":0.9078,"0,2":0.9578,"0,3":0.0,"1,0":0.8016,"1,2":0.7003,"1,3":0.0,"2,0":0.7453,"2,1":0.6953,"2,2":0.6514,"2,3":0.4279},{"0,0":0.8516,"0,1":0.9078,"0,2":0.9578,"0,3":0.0,"1,0":0.8016,"1,2":0.7003,"1,3":0.0,"2,0":0.7453,"2,1":0.6953,"2,2":0.6514,"2,3":0.4279},{"0,0":0.8516,"0,1":0.9078,"0,2":0.9578,"0,3":0.0,"1,0":0.8016,"1,2":0.7003,"1,3":0.0,"2,0":0.7453,"2,1":0.6953,"2,2":0.6514,"2,3":0.4279}],"deltas":[0.792,0.6256,0.49248,0.385984,0.3374976,0.23249664000000012,0.1523985919999999,0.08299586559999994,0.04923523071999991,0.04480582246399989,0.02904744120320002,0.017487777566720042,0.0098581384663039,0.00854672255320621,0.007397902235404263,0.004842452235446437,0.002691952258611796,0.0014137758661980637,0.0007221660807305019,0.00036229236888918326,0.00017927131620493197,8.77182451664571e-05,4.251762572532458e-05,2.0442764468442398e-05,9.760517246049094e-06,4.631823287970516e-06,2.186219536293166e-06,1.0269823627062635e-06,4.803781613049729e-07],"variants":{"-2.0":{"V":{"0,0":-5.043,"0,1":-2.23,"0,2":0.27,"0,3":0.0,"1,0":-7.543,"1,2":-1.57,"1,3":0.0,"2,0":-8.815,"2,1":-6.474,"2,2":-3.974,"2,3":-1.775},"pi":{"0,0":"R","0,1":"R","0,2":"R","1,0":"U","1,2":"R","2,0":"R","2,1":"R","2,2":"R","2,3":"U"}},"-0.4":{"V":{"0,0":-0.238,"0,1":0.325,"0,2":0.825,"0,3":0.0,"1,0":-0.738,"1,2":0.222,"1,3":0.0,"2,0":-1.2,"2,1":-0.899,"2,2":-0.399,"2,3":-0.866},"pi":{"0,0":"R","0,1":"R","0,2":"R","1,0":"U","1,2":"U","2,0":"U","2,1":"R","2,2":"U","2,3":"L"}},"-0.04":{"V":{"0,0":0.852,"0,1":0.908,"0,2":0.958,"0,3":0.0,"1,0":0.802,"1,2":0.7,"1,3":0.0,"2,0":0.745,"2,1":0.695,"2,2":0.651,"2,3":0.428},"pi":{"0,0":"R","0,1":"R","0,2":"R","1,0":"U","1,2":"U","2,0":"U","2,1":"L","2,2":"L","2,3":"L"}},"-0.01":{"V":{"0,0":0.96,"0,1":0.974,"0,2":0.986,"0,3":0.0,"1,0":0.947,"1,2":0.897,"1,3":0.0,"2,0":0.933,"2,1":0.921,"2,2":0.907,"2,3":0.807},"pi":{"0,0":"R","0,1":"R","0,2":"R","1,0":"U","1,2":"L","2,0":"U","2,1":"L","2,2":"L","2,3":"D"}},"0.1":{"V":{"0,0":10.0,"0,1":10.0,"0,2":10.0,"0,3":0.0,"1,0":10.0,"1,2":10.0,"1,3":0.0,"2,0":10.0,"2,1":10.0,"2,2":10.0,"2,3":10.0},"pi":{"0,0":"U","0,1":"U","0,2":"L","1,0":"U","1,2":"L","2,0":"U","2,1":"U","2,2":"U","2,3":"D"}}},"eps":{"greedy (0)":{"optimal":[10.85,30.05,33.75,35.7,36.15,36.3,36.55,36.6,36.6,36.65,36.65,36.65,36.65,36.75,36.8,36.75,36.8,36.75,36.8,36.9,36.9,36.9,36.9,36.9,36.9,36.9,36.95,36.95,36.95,36.95,36.95,36.95,36.95,36.95,36.95,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05,37.05],"reward":[-0.016,0.8698,0.9753,0.9895,1.0264,1.0534,1.0288,1.0096,1.019,1.0177,0.9979,1.0391,1.0681,1.0255,1.0199,1.0356,1.0036,1.0039,1.0456,1.0448,1.0612,1.0475,1.0428,1.0408,1.0353,1.0355,1.0053,1.0309,1.0161,1.0508,1.0428,1.0702,1.0322,1.0487,1.0317,1.0817,1.0539,1.0615,1.0632,1.0076,1.0836,1.0592,1.0857,1.0703,1.0365,1.0252,1.0427,1.0859,1.0402,1.0423,1.0344,1.0719,1.0447,1.0329,1.0448,1.025,1.0156,1.0831,1.0689,1.032,1.0462,1.044,1.0541,1.0218,1.0219,1.0361,1.0063,1.0268,1.0721,1.0661,1.0159,1.0568,1.0214,1.0617,0.9828,1.0496,1.0794,1.059,1.0339,1.0343,1.0267,1.0612,1.0437,1.0647,1.028,1.0674,1.0492,1.0554,1.0082,1.0427,1.088,1.0148,1.0284,1.0179,1.0674,1.0493,1.0196,1.0854,1.0483,1.0343,1.042,0.9734,1.0276,1.0329,1.0105,1.027,1.0711,1.0445,1.0442,1.0513,1.0418,1.043,1.0464,1.0416,1.0152,1.0196,1.0379,1.0292,1.0462,1.0522,1.0638,1.0358,1.0581,1.0449,1.0417,1.0298,1.0628,1.0267,1.0768,1.0419,1.0273,1.0568,1.0193,1.0163,1.0748,1.087,1.0569,1.0405,1.0228,1.0194,1.0573,1.0516,1.0539,1.0168,1.038,1.0255,1.0383,1.0261,1.0015,1.0214,1.0346,1.0771,1.0721,1.0444,1.0686,1.0081,1.0168,1.0356,1.0536,1.1044,1.0219,1.0111,1.0433,1.0148,1.0559,1.0358,1.0153,1.0183,1.0374,1.0344,1.0016,1.0052,1.0111,1.0474,1.0571,1.0487,1.0455,1.0078,1.011,1.0442,1.0169,1.0233,1.0394,1.0356,1.033,1.0571,1.0484,1.0442,1.0005,1.05,1.0321,1.0224,1.024,1.0104,1.015,1.0464,1.0321,1.0637,1.0361,1.0551],"eps":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"regret":1001.3568408723753},"fixed 0.01":{"optimal":[10.75,30.15,34.15,36.45,36.85,38.1,38.3,38.6,39.1,39.3,40.3,40.4,40.55,41.05,41.4,41.65,42.1,42.45,42.85,43.45,43.9,44.0,44.35,44.35,45.4,45.5,45.9,46.45,46.9,47.0,47.05,47.85,48.4,48.5,48.75,49.1,49.8,49.9,50.25,50.45,50.6,51.2,51.4,51.65,52.05,52.25,52.45,52.5,52.45,53.05,52.75,53.3,53.35,53.85,54.0,54.25,54.6,54.45,54.65,55.15,55.25,55.5,55.6,55.95,56.4,56.25,56.05,56.55,56.75,56.95,57.15,57.4,57.6,57.65,57.9,58.35,58.25,58.6,58.4,58.65,58.8,58.4,58.95,59.75,60.1,60.15,59.95,60.2,60.0,60.65,60.85,61.0,61.05,61.15,61.55,61.5,61.95,61.65,62.0,62.15,62.55,62.3,62.5,62.8,63.1,63.1,63.25,63.3,63.7,63.45,63.8,63.65,64.1,64.1,63.55,64.1,64.15,64.95,64.85,65.1,65.55,65.6,65.85,65.65,66.1,66.15,66.6,66.8,67.05,66.6,66.95,66.9,67.35,67.2,66.95,66.95,67.35,67.4,67.3,67.65,67.45,67.95,67.75,68.45,67.8,68.1,68.4,68.35,68.35,68.6,68.7,68.8,68.4,68.85,68.8,69.1,69.5,69.5,69.6,69.35,69.75,69.65,69.9,69.7,70.2,70.45,70.45,70.35,70.3,70.6,70.7,71.0,70.65,70.55,71.1,71.0,71.15,71.1,71.4,71.65,71.3,71.35,71.15,71.5,71.85,71.8,71.95,71.55,71.9,72.15,72.0,72.0,72.25,72.4,72.75,72.5,72.7,72.65,72.55,72.9],"reward":[-0.0168,0.8635,0.9788,0.9982,1.0322,1.0657,1.0467,1.0332,1.0512,1.0471,1.0424,1.0861,1.1166,1.0808,1.0748,1.0989,1.0739,1.0774,1.1223,1.1284,1.142,1.1343,1.1348,1.1323,1.1445,1.1368,1.1148,1.1501,1.134,1.1731,1.167,1.2024,1.1761,1.1923,1.1797,1.2327,1.2103,1.2146,1.2281,1.1641,1.245,1.2277,1.2566,1.2437,1.2172,1.2057,1.2251,1.2719,1.2235,1.2352,1.2238,1.2664,1.2359,1.2352,1.2484,1.2345,1.2274,1.2908,1.2761,1.2468,1.2636,1.2702,1.2735,1.2459,1.251,1.2686,1.2307,1.2562,1.3053,1.3019,1.254,1.297,1.2598,1.3013,1.2259,1.3001,1.3259,1.3124,1.2799,1.2876,1.2806,1.3111,1.2914,1.3283,1.2945,1.3384,1.3102,1.3194,1.271,1.3157,1.3644,1.2965,1.311,1.2921,1.351,1.3297,1.3137,1.3734,1.342,1.3233,1.3378,1.2631,1.3224,1.3322,1.3079,1.3224,1.3679,1.3394,1.3503,1.3528,1.3447,1.3475,1.3547,1.347,1.319,1.3286,1.3501,1.3458,1.3596,1.3723,1.3891,1.3595,1.3838,1.3698,1.3642,1.3519,1.3945,1.36,1.4143,1.3637,1.3561,1.3789,1.3529,1.3481,1.4062,1.4151,1.3938,1.3805,1.3566,1.3543,1.3876,1.3872,1.3872,1.3628,1.373,1.357,1.3778,1.3666,1.3372,1.3693,1.3791,1.4231,1.4094,1.3938,1.4151,1.3591,1.3733,1.3864,1.4058,1.4549,1.3775,1.3684,1.4025,1.361,1.416,1.3977,1.3765,1.3776,1.3892,1.3961,1.3625,1.3706,1.3684,1.407,1.4193,1.4139,1.4152,1.3748,1.3816,1.4139,1.3856,1.3908,1.4066,1.4063,1.4098,1.4301,1.4191,1.4104,1.3733,1.4278,1.4086,1.3933,1.3997,1.3879,1.3946,1.423,1.4046,1.4442,1.4114,1.4352],"eps":[0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01],"regret":485.59200918639885},"fixed 0.1":{"optimal":[11.05,29.75,35.95,39.05,41.45,44.45,46.75,48.5,50.1,50.55,54.05,56.7,56.2,58.25,59.5,59.95,62.05,62.45,63.15,62.9,63.9,65.5,65.45,65.5,67.2,66.7,68.0,69.25,68.7,70.15,70.35,69.55,71.5,69.85,72.25,71.3,71.8,71.7,73.25,73.25,73.1,72.6,74.55,74.95,75.05,74.75,74.75,74.35,75.5,75.35,74.6,75.5,75.25,76.5,76.1,75.85,76.45,75.85,75.95,76.7,76.05,77.5,76.95,77.85,78.0,78.45,77.55,76.05,77.5,77.4,77.1,76.6,78.85,78.05,77.75,78.1,77.8,79.0,78.2,77.85,79.25,77.95,77.35,77.7,79.05,79.2,78.65,78.95,78.2,79.5,79.65,80.3,80.1,77.9,78.9,79.45,80.1,80.05,80.35,80.95,79.25,79.05,80.2,80.65,79.4,79.4,80.4,79.8,79.75,80.5,81.35,80.25,80.65,80.5,80.2,80.8,80.6,80.15,81.45,80.05,80.75,80.95,81.25,80.4,80.5,80.0,80.9,80.8,81.05,81.45,81.9,81.4,80.7,81.9,82.25,82.1,82.6,82.05,81.9,81.55,80.55,81.95,82.45,80.75,82.05,80.9,81.95,80.9,80.35,81.1,81.85,81.55,81.5,81.25,80.4,82.65,82.3,82.25,82.0,81.6,80.85,82.55,82.3,81.5,83.05,82.0,82.35,82.55,81.1,81.95,81.95,81.95,82.25,82.55,82.55,82.6,82.6,83.5,82.85,83.15,82.1,82.3,82.45,82.9,83.8,83.0,83.8,82.75,82.35,83.15,82.55,82.35,84.15,83.7,83.0,83.55,83.75,82.55,82.6,84.1],"reward":[-0.0153,0.8156,0.9642,0.9882,1.0468,1.096,1.1024,1.107,1.1267,1.1384,1.1496,1.2166,1.2327,1.221,1.2255,1.2383,1.2292,1.2306,1.2807,1.2566,1.2875,1.3045,1.2847,1.2627,1.302,1.2896,1.2735,1.3128,1.2888,1.3389,1.3345,1.3339,1.3343,1.3312,1.3415,1.3643,1.3345,1.344,1.3813,1.31,1.3841,1.3483,1.4029,1.3949,1.3645,1.3492,1.3487,1.3907,1.3533,1.3668,1.3337,1.3832,1.3525,1.3571,1.3566,1.3467,1.3417,1.3825,1.3804,1.3494,1.3476,1.3782,1.374,1.3467,1.3403,1.3839,1.3304,1.3233,1.4042,1.3813,1.3283,1.3554,1.3575,1.388,1.3003,1.3742,1.4045,1.3897,1.3485,1.344,1.3622,1.3757,1.3431,1.3863,1.3609,1.3945,1.3591,1.3733,1.3174,1.3697,1.4204,1.3543,1.3643,1.3241,1.3885,1.3792,1.3565,1.4288,1.388,1.3749,1.3509,1.2827,1.364,1.3747,1.3214,1.3314,1.3894,1.3607,1.3608,1.3864,1.381,1.3681,1.3792,1.3708,1.3396,1.3404,1.3761,1.3427,1.3939,1.3633,1.3981,1.3794,1.3976,1.3562,1.3602,1.3514,1.4025,1.3576,1.4089,1.3841,1.3721,1.3865,1.3433,1.3529,1.4135,1.4242,1.3921,1.3873,1.3584,1.3511,1.3653,1.3822,1.3953,1.3264,1.3766,1.3318,1.3772,1.3414,1.3074,1.3363,1.3632,1.408,1.3871,1.3687,1.3741,1.3498,1.3522,1.3781,1.3822,1.4365,1.3377,1.3529,1.3711,1.324,1.4016,1.3778,1.3486,1.3464,1.3402,1.361,1.3154,1.3286,1.3422,1.3759,1.3989,1.3916,1.3939,1.3701,1.353,1.3981,1.3388,1.3492,1.3747,1.3617,1.3832,1.4029,1.3945,1.3744,1.3251,1.3898,1.3571,1.327,1.3742,1.3513,1.3439,1.377,1.3644,1.381,1.353,1.4098],"eps":[0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1],"regret":398.6224649184217},"linear 1\u21920.01":{"optimal":[8.65,9.4,10.2,11.35,12.55,13.05,14.0,14.8,17.05,14.65,15.65,16.2,18.8,18.8,20.1,20.2,20.55,22.85,22.5,22.75,23.3,24.15,26.6,26.9,28.65,27.2,28.4,31.75,30.05,33.05,34.1,33.7,35.4,35.3,35.25,37.15,36.1,36.55,41.55,39.55,42.05,40.7,43.3,46.5,46.35,46.9,46.5,46.8,48.6,48.55,51.15,51.65,48.05,52.25,53.05,54.8,55.05,53.25,55.15,55.4,58.0,59.3,58.4,60.65,61.5,62.45,63.75,63.7,65.0,65.5,66.35,66.4,69.65,69.2,70.65,71.75,70.65,73.65,72.6,73.55,75.3,75.25,77.1,76.15,79.25,79.4,79.35,80.15,80.85,82.55,83.85,85.0,85.2,84.55,86.3,87.5,88.9,88.45,90.05,90.45,91.9,91.4,91.6,92.1,91.8,91.4,91.7,91.6,91.7,91.8,91.9,91.6,92.15,91.65,91.15,91.8,91.6,91.8,91.85,91.95,91.95,92.25,92.4,91.85,91.9,91.9,91.95,92.1,92.3,91.65,91.7,91.45,91.9,91.95,91.95,91.75,92.05,92.3,91.85,92.05,91.6,91.95,91.75,92.3,91.7,91.75,92.1,92.1,91.6,92.25,92.2,92.15,91.8,92.2,92.2,92.2,92.4,92.2,92.25,92.05,92.2,92.3,92.4,91.75,92.5,92.6,92.5,92.4,92.0,92.75,92.55,92.5,92.2,92.1,92.35,92.25,92.5,92.45,92.65,92.55,92.35,92.5,92.15,92.4,92.45,92.3,92.25,91.85,92.2,92.25,92.15,92.25,92.45,92.45,92.45,92.25,92.1,92.5,92.05,92.2],"reward":[-0.0504,0.0174,0.0481,0.0126,0.1108,0.1114,0.1059,0.1141,0.1671,0.1103,0.0993,0.1751,0.233,0.1926,0.2013,0.2154,0.2119,0.2595,0.2956,0.2766,0.2996,0.321,0.3808,0.3125,0.3834,0.3615,0.3417,0.4275,0.4058,0.4874,0.4978,0.4834,0.5165,0.5314,0.4955,0.5576,0.5324,0.5374,0.6403,0.5556,0.674,0.586,0.7008,0.7399,0.7001,0.7125,0.6702,0.7562,0.721,0.7653,0.7728,0.8222,0.7614,0.8089,0.7827,0.8467,0.8746,0.8594,0.9095,0.8285,0.9095,0.965,0.9439,0.937,0.9337,0.9876,0.9973,0.987,1.0729,1.065,1.0405,1.0765,1.09,1.1361,1.068,1.1531,1.1738,1.1976,1.1592,1.1813,1.2152,1.2385,1.2484,1.2684,1.2779,1.3285,1.3077,1.3304,1.2906,1.3611,1.4254,1.3694,1.39,1.3724,1.4453,1.4499,1.4495,1.5062,1.4992,1.4887,1.5221,1.4444,1.5031,1.5135,1.4871,1.4994,1.5436,1.5135,1.5228,1.5255,1.5169,1.5173,1.525,1.5138,1.4853,1.4949,1.5135,1.5063,1.5202,1.5323,1.5465,1.5172,1.5402,1.5238,1.5164,1.5018,1.5427,1.507,1.5605,1.5092,1.4998,1.5209,1.4955,1.4907,1.5499,1.5561,1.5346,1.5221,1.496,1.4944,1.526,1.5254,1.5256,1.5002,1.5088,1.4914,1.5125,1.5009,1.4698,1.5013,1.5099,1.5527,1.5381,1.5218,1.543,1.4862,1.4975,1.5092,1.5285,1.5791,1.5007,1.4909,1.524,1.4813,1.5379,1.5189,1.4953,1.4964,1.5062,1.5147,1.4798,1.4857,1.4828,1.5208,1.5321,1.5264,1.5279,1.4872,1.4915,1.5239,1.4941,1.4991,1.5142,1.5139,1.5138,1.5341,1.5216,1.5132,1.4747,1.5275,1.5087,1.4931,1.4996,1.4861,1.4911,1.5192,1.4987,1.54,1.5065,1.5283],"eps":[1.0,0.9901,0.9802,0.9703,0.9604,0.9505,0.9406,0.9307,0.9208,0.9109,0.901,0.8911,0.8812,0.8713,0.8614,0.8515,0.8416,0.8317,0.8218,0.8119,0.802,0.7921,0.7822,0.7723,0.7624,0.7525,0.7426,0.7327,0.7228,0.7129,0.703,0.6931,0.6832,0.6733,0.6634,0.6535,0.6436,0.6337,0.6238,0.6139,0.604,0.5941,0.5842,0.5743,0.5644,0.5545,0.5446,0.5347,0.5248,0.5149,0.505,0.4951,0.4852,0.4753,0.4654,0.4555,0.4456,0.4357,0.4258,0.4159,0.406,0.3961,0.3862,0.3763,0.3664,0.3565,0.3466,0.3367,0.3268,0.3169,0.307,0.2971,0.2872,0.2773,0.2674,0.2575,0.2476,0.2377,0.2278,0.2179,0.208,0.1981,0.1882,0.1783,0.1684,0.1585,0.1486,0.1387,0.1288,0.1189,0.109,0.0991,0.0892,0.0793,0.0694,0.0595,0.0496,0.0397,0.0298,0.0199,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01],"regret":800.8039065117747},"exponential 1\u21920.01":{"optimal":[8.65,10.3,12.75,17.1,20.95,23.9,27.0,30.1,33.65,33.55,36.45,39.15,43.0,44.85,45.3,48.15,51.3,52.1,53.05,55.7,54.85,58.2,60.65,60.65,63.5,60.65,64.6,68.8,67.4,69.35,70.5,69.6,70.95,71.75,73.15,72.55,75.15,74.55,77.0,75.55,77.9,77.6,78.05,79.4,81.15,80.25,80.95,80.05,82.6,82.0,81.5,82.85,81.8,83.9,83.1,82.55,84.15,83.65,84.3,84.25,84.7,84.95,84.95,85.15,85.4,86.25,85.6,85.4,85.5,85.85,85.75,86.25,86.85,86.75,86.05,86.45,86.5,87.3,86.9,86.95,87.35,87.0,86.65,87.45,87.5,87.5,87.3,87.45,87.6,88.15,88.2,88.45,88.35,87.75,88.4,88.1,88.6,88.3,88.35,88.25,88.4,88.0,88.2,88.55,88.15,87.9,88.1,87.9,88.1,88.1,88.3,87.95,88.45,88.0,87.6,87.95,87.85,88.2,88.1,88.15,88.3,88.45,88.5,88.2,88.15,88.15,88.25,88.5,88.6,88.0,88.1,87.9,88.45,88.25,88.25,88.1,88.3,88.6,88.1,88.35,87.85,88.3,88.15,88.8,88.05,88.05,88.5,88.4,88.2,88.5,88.55,88.35,88.05,88.35,88.3,88.4,88.5,88.25,88.3,88.25,88.35,88.55,88.55,87.95,88.65,88.75,88.45,88.55,88.0,88.6,88.5,88.55,88.45,88.3,88.4,88.4,88.65,88.6,88.85,88.75,88.55,88.55,88.45,88.65,88.6,88.55,88.5,88.1,88.4,88.5,88.35,88.4,88.55,88.6,88.6,88.5,88.35,88.65,88.35,88.45],"reward":[-0.0504,0.0524,0.1297,0.1682,0.3073,0.3644,0.4062,0.4327,0.5154,0.53,0.5414,0.6679,0.7416,0.7406,0.729,0.7926,0.8072,0.8454,0.8963,0.9369,0.9484,0.9909,1.0307,0.9952,1.07,1.0226,1.0469,1.1535,1.1172,1.2079,1.2014,1.1836,1.2158,1.2407,1.2354,1.2809,1.2962,1.2897,1.341,1.2707,1.3738,1.3376,1.3881,1.3926,1.385,1.3688,1.3758,1.4215,1.396,1.4122,1.3861,1.4405,1.4064,1.4287,1.4262,1.4156,1.4239,1.4736,1.4752,1.4377,1.4598,1.4651,1.4627,1.4393,1.4439,1.4838,1.4316,1.4529,1.4973,1.496,1.451,1.5003,1.4723,1.5057,1.4172,1.4968,1.5274,1.5165,1.4843,1.4946,1.4899,1.5111,1.4924,1.5263,1.4895,1.5256,1.5073,1.5105,1.4677,1.5074,1.5605,1.4906,1.5026,1.4794,1.5375,1.5147,1.4984,1.5568,1.5245,1.5041,1.5159,1.4387,1.4973,1.5074,1.4807,1.493,1.5372,1.507,1.5165,1.5191,1.5106,1.5108,1.5187,1.5075,1.479,1.4884,1.5071,1.5002,1.5139,1.5259,1.5403,1.5108,1.5337,1.5174,1.51,1.4955,1.5363,1.5007,1.5541,1.503,1.4935,1.5146,1.4892,1.4844,1.5435,1.5497,1.5281,1.5158,1.4898,1.488,1.5196,1.5191,1.5193,1.4942,1.5028,1.4852,1.5065,1.4947,1.4638,1.495,1.5037,1.5463,1.5318,1.5154,1.5365,1.4798,1.491,1.5026,1.5219,1.5726,1.4944,1.4848,1.5176,1.475,1.5316,1.5124,1.4887,1.4902,1.4997,1.508,1.4731,1.4791,1.4765,1.5142,1.5255,1.5201,1.5215,1.4807,1.4853,1.5175,1.4878,1.4925,1.5081,1.5077,1.5074,1.5278,1.5152,1.5068,1.4683,1.5212,1.5022,1.4866,1.4933,1.4797,1.4848,1.5128,1.4924,1.5335,1.5003,1.5219],"eps":[1.0,0.9511,0.9046,0.8604,0.8183,0.7783,0.7403,0.7041,0.6696,0.6369,0.6058,0.5762,0.548,0.5212,0.4957,0.4715,0.4484,0.4265,0.4057,0.3858,0.367,0.349,0.332,0.3157,0.3003,0.2856,0.2716,0.2584,0.2457,0.2337,0.2223,0.2114,0.2011,0.1913,0.1819,0.173,0.1646,0.1565,0.1489,0.1416,0.1347,0.1281,0.1218,0.1159,0.1102,0.1048,0.0997,0.0948,0.0902,0.0858,0.0816,0.0776,0.0738,0.0702,0.0668,0.0635,0.0604,0.0574,0.0546,0.052,0.0494,0.047,0.0447,0.0425,0.0404,0.0385,0.0366,0.0348,0.0331,0.0315,0.0299,0.0285,0.0271,0.0258,0.0245,0.0233,0.0222,0.0211,0.02,0.0191,0.0181,0.0172,0.0164,0.0156,0.0148,0.0141,0.0134,0.0128,0.0121,0.0115,0.011,0.0104,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01],"regret":346.5942466993613},"1/t (c=5)":{"optimal":[8.65,24.3,41.45,48.9,55.15,57.8,60.2,62.65,62.95,64.2,66.0,66.5,66.5,67.8,67.95,68.1,68.45,69.25,69.8,69.8,70.05,70.55,70.3,70.95,71.4,71.45,71.85,72.4,72.6,72.65,72.8,73.0,73.7,73.25,73.45,73.05,73.95,73.75,74.6,74.15,74.3,74.4,74.3,74.6,74.95,74.9,75.4,75.25,75.3,75.65,75.2,75.65,75.45,75.85,75.75,75.85,75.95,75.45,75.75,75.9,76.1,76.25,76.05,76.2,76.4,76.45,76.1,76.1,76.3,76.6,76.45,76.7,76.7,76.4,76.75,76.75,76.6,77.05,76.5,77.05,77.0,76.8,76.85,77.2,77.05,76.95,77.0,77.1,76.8,77.2,77.3,77.25,77.0,77.05,77.05,77.1,77.45,77.15,77.45,77.35,77.5,77.15,77.5,77.45,77.55,77.3,77.4,77.55,77.35,77.7,77.8,77.6,77.75,77.75,77.8,77.75,77.75,77.8,77.8,77.75,78.0,77.95,78.0,77.9,77.7,77.75,77.9,77.95,77.85,78.0,77.8,77.85,78.0,78.0,78.2,78.05,78.15,78.2,77.9,78.05,78.0,78.3,78.1,78.25,78.2,78.15,78.35,78.2,78.0,78.3,78.5,78.15,78.25,78.05,78.25,78.4,78.3,78.2,78.2,78.2,78.45,78.35,78.55,78.2,78.5,78.6,78.5,78.55,78.35,78.5,78.45,78.65,78.5,78.4,78.4,78.65,78.7,78.8,78.75,78.85,78.85,78.85,78.6,78.7,78.8,78.9,78.8,78.55,78.75,78.85,78.8,78.95,78.9,78.9,78.9,78.8,78.85,78.75,78.95,79.0],"reward":[-0.0504,0.5518,0.9576,1.0636,1.1835,1.2504,1.2561,1.2708,1.2832,1.3031,1.2938,1.349,1.3741,1.3537,1.3481,1.3657,1.3382,1.3496,1.3988,1.3866,1.4138,1.4026,1.3916,1.3955,1.4033,1.4032,1.3728,1.4019,1.3909,1.4352,1.4208,1.4494,1.4228,1.4365,1.4226,1.4644,1.4476,1.4469,1.4632,1.3963,1.4717,1.4543,1.4772,1.4639,1.4395,1.4237,1.4449,1.4892,1.4408,1.4503,1.4379,1.4797,1.4444,1.4414,1.4506,1.4351,1.4255,1.4855,1.4742,1.4393,1.4559,1.4612,1.461,1.4324,1.4344,1.4536,1.4134,1.4351,1.4824,1.481,1.4285,1.4723,1.4335,1.4741,1.397,1.4651,1.4905,1.4791,1.448,1.4552,1.4454,1.4757,1.4559,1.4877,1.4478,1.4876,1.4683,1.475,1.4228,1.4638,1.5127,1.4399,1.4478,1.4329,1.4876,1.4695,1.4463,1.5033,1.4748,1.4566,1.4676,1.3933,1.4526,1.4536,1.4366,1.445,1.4917,1.4676,1.4648,1.4765,1.466,1.4691,1.4718,1.4659,1.439,1.4432,1.462,1.4561,1.4711,1.4793,1.4948,1.4657,1.4853,1.4742,1.4648,1.4527,1.4911,1.4529,1.5031,1.4642,1.448,1.4794,1.4442,1.4425,1.5044,1.5125,1.4837,1.4714,1.4492,1.4439,1.4826,1.478,1.4832,1.4471,1.4649,1.4506,1.4695,1.4567,1.4236,1.4537,1.4645,1.5054,1.5,1.4694,1.4996,1.4398,1.4469,1.4615,1.4831,1.5305,1.455,1.4425,1.477,1.4372,1.4865,1.4694,1.4468,1.4514,1.4634,1.4654,1.4317,1.4379,1.4417,1.4759,1.4856,1.4809,1.4797,1.4407,1.444,1.477,1.4522,1.457,1.4711,1.4688,1.4659,1.4929,1.4807,1.4731,1.4351,1.4833,1.4645,1.4573,1.4545,1.4452,1.4461,1.4767,1.4635,1.4947,1.4708,1.4872],"eps":[1.0,0.4545,0.2381,0.1613,0.122,0.098,0.082,0.0704,0.0617,0.0549,0.0495,0.045,0.0413,0.0382,0.0355,0.0331,0.0311,0.0292,0.0276,0.0262,0.0249,0.0237,0.0226,0.0216,0.0207,0.0199,0.0192,0.0185,0.0178,0.0172,0.0166,0.0161,0.0156,0.0151,0.0147,0.0142,0.0139,0.0135,0.0131,0.0128,0.0125,0.0122,0.0119,0.0116,0.0113,0.0111,0.0108,0.0106,0.0104,0.0102,0.01,0.0098,0.0096,0.0094,0.0092,0.0091,0.0089,0.0088,0.0086,0.0085,0.0083,0.0082,0.0081,0.0079,0.0078,0.0077,0.0076,0.0075,0.0073,0.0072,0.0071,0.007,0.0069,0.0068,0.0067,0.0067,0.0066,0.0065,0.0064,0.0063,0.0062,0.0062,0.0061,0.006,0.0059,0.0059,0.0058,0.0057,0.0057,0.0056,0.0055,0.0055,0.0054,0.0054,0.0053,0.0053,0.0052,0.0051,0.0051,0.005,0.005,0.0049,0.0049,0.0048,0.0048,0.0048,0.0047,0.0047,0.0046,0.0046,0.0045,0.0045,0.0045,0.0044,0.0044,0.0043,0.0043,0.0043,0.0042,0.0042,0.0042,0.0041,0.0041,0.0041,0.004,0.004,0.004,0.0039,0.0039,0.0039,0.0038,0.0038,0.0038,0.0038,0.0037,0.0037,0.0037,0.0036,0.0036,0.0036,0.0036,0.0035,0.0035,0.0035,0.0035,0.0034,0.0034,0.0034,0.0034,0.0034,0.0033,0.0033,0.0033,0.0033,0.0032,0.0032,0.0032,0.0032,0.0032,0.0031,0.0031,0.0031,0.0031,0.0031,0.003,0.003,0.003,0.003,0.003,0.003,0.0029,0.0029,0.0029,0.0029,0.0029,0.0029,0.0028,0.0028,0.0028,0.0028,0.0028,0.0028,0.0027,0.0027,0.0027,0.0027,0.0027,0.0027,0.0027,0.0026,0.0026,0.0026,0.0026,0.0026,0.0026,0.0026,0.0025,0.0025,0.0025,0.0025],"regret":207.7436213764046}},"fl":{"V":[0.542,0.499,0.471,0.457,0.558,0.0,0.358,0.0,0.592,0.643,0.615,0.0,0.0,0.742,0.863,0.0],"pi":["\u2190","\u2191","\u2191","\u2191","\u2190","\u2190","\u2190","\u2190","\u2191","\u2193","\u2190","\u2190","\u2190","\u2192","\u2193","\u2190"],"desc":"SFFFFHFHFFFHHFFG"}};
+/* ---------- tiny Python highlighter + copy buttons ---------- */
+(function(){
+  const KW=/\b(import|from|as|def|return|for|in|if|else|elif|while|with|lambda|True|False|None|and|or|not|print|range|len|zip|min|max|open|float|int|dict|enumerate)\b/;
+  const re=/(#[^\n]*)|("""[\s\S]*?"""|f?"(?:[^"\\\n]|\\.)*"|f?'(?:[^'\\\n]|\\.)*')|\b(import|from|as|def|return|for|in|if|else|elif|while|with|lambda|True|False|None|and|or|not)\b|\b(print|range|len|zip|min|max|open|float|int|dict|enumerate)\b|\b(\d+\.?\d*(?:e-?\d+)?)\b/g;
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.querySelectorAll('code.py').forEach(c=>{
+    const src=c.textContent; let out='',last=0,m;
+    while((m=re.exec(src))){
+      out+=esc(src.slice(last,m.index));
+      const cls=m[1]?'tk-c':m[2]?'tk-s':m[3]?'tk-k':m[4]?'tk-f':'tk-n';
+      out+=`<span class="${cls}">${esc(m[0])}</span>`; last=re.lastIndex;
+    }
+    c.innerHTML=out+esc(src.slice(last));
+    const b=document.createElement('button'); b.className='copy'; b.textContent='Copy';
+    b.onclick=()=>navigator.clipboard.writeText(src).then(()=>{b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1400)}).catch(()=>b.textContent='Select & copy');
+    c.parentElement.appendChild(b);
+  });
+})();
+
+
+const NS='http://www.w3.org/2000/svg';
+function legend(root,series){ if(series.length<2) return;
+  const lg=document.createElement('div'); lg.className='legend';
+  lg.innerHTML=series.map(s=>`<span><i style="border-top-color:${s.color};border-top-style:${s.dash?'dashed':'solid'}"></i>${s.name}</span>`).join('');
+  root.appendChild(lg);}
+function placeTip(root,tip,ev){const rr=root.getBoundingClientRect(); tip.style.display='block';
+  let left=ev.clientX-rr.left+14; if(left+tip.offsetWidth>rr.width-8) left=ev.clientX-rr.left-tip.offsetWidth-14;
+  tip.style.left=left+'px'; tip.style.top=(ev.clientY-rr.top-10)+'px';}
+function lineChart(id,cfg){
+  const root=document.getElementById(id), W=820, H=cfg.h||300, m={l:56,r:16,t:12,b:38};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b, n=cfg.x.length;
+  const tf=cfg.log?(v=>Math.log10(v)):(v=>v);
+  const all=cfg.series.flatMap(s=>s.values).filter(v=>v!==null).map(tf);
+  let lo=cfg.yMin??Math.min(...all), hi=cfg.yMax??Math.max(...all);
+  const X=i=>m.l+i*iw/(n-1), Y=v=>m.t+ih-(tf(v)-lo)/(hi-lo)*ih, Yr=v=>m.t+ih-(v-lo)/(hi-lo)*ih;
+  legend(root,cfg.series); let g='';
+  const nt=cfg.nt||5; for(let k=0;k<=nt;k++){const v=lo+(hi-lo)*k/nt,y=Yr(v);
+    const lab=cfg.log?`10<tspan dy="-5" font-size="9">${Math.round(v)}</tspan>`:(+v.toFixed(cfg.dec??1)).toLocaleString();
+    g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="#2d3748" ${k?'stroke-dasharray="2,4"':''}/><text x="${m.l-8}" y="${y+4}" text-anchor="end">${lab}</text>`;}
+  (cfg.refs||[]).forEach(r=>{g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(r.y)}" y2="${Y(r.y)}" stroke="#ff7b72" stroke-dasharray="5,4"/><text x="${r.start?m.l+6:W-m.r-4}" y="${Y(r.y)-5}" text-anchor="${r.start?'start':'end'}" style="fill:#ff7b72">${r.label}</text>`;});
+  const every=cfg.xEvery||Math.ceil(n/8);
+  for(let i=0;i<n;i+=every) g+=`<text x="${X(i)}" y="${H-18}" text-anchor="middle">${cfg.x[i].toLocaleString()}</text>`;
+  if(cfg.xTitle) g+=`<text x="${m.l+iw/2}" y="${H-2}" text-anchor="middle">${cfg.xTitle}</text>`;
+  cfg.series.forEach(s=>{const d=s.values.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+    g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" ${s.dash?'stroke-dasharray="6,4"':''}/>`;
+    if(s.markers) s.values.forEach((v,i)=>g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="${s.color}" stroke="#161b22" stroke-width="1.5"/>`);});
+  g+=`<line class="xh" y1="${m.t}" y2="${m.t+ih}" stroke="#8b98a9" visibility="hidden"/><rect class="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/>`;
+  const svg=document.createElementNS(NS,'svg'); svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML=g; root.appendChild(svg);
+  const tip=document.createElement('div'); tip.className='tip'; root.appendChild(tip);
+  const hit=svg.querySelector('.hit'), xl=svg.querySelector('.xh');
+  const fmt=v=>cfg.log?v.toExponential(2):v.toFixed(cfg.tipDec??2);
+  hit.addEventListener('mousemove',ev=>{const r=svg.getBoundingClientRect(), sx=(ev.clientX-r.left)*W/r.width;
+    const i=Math.max(0,Math.min(n-1,Math.round((sx-m.l)/iw*(n-1)))); xl.setAttribute('x1',X(i)); xl.setAttribute('x2',X(i)); xl.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>${cfg.tipX?cfg.tipX(cfg.x[i]):cfg.x[i]}</b>`+cfg.series.map(s=>`<div class="row"><span class="sw" style="background:${s.color}"></span>${s.name}: <b>${fmt(s.values[i])}</b></div>`).join('');
+    placeTip(root,tip,ev);});
+  hit.addEventListener('mouseleave',()=>{tip.style.display='none'; xl.setAttribute('visibility','hidden');});
+  const det=document.createElement('details'); const te=cfg.tableEvery||1;
+  det.innerHTML=`<summary>Show data table</summary><table><tr><th>${cfg.xName||''}</th>${cfg.series.map(s=>`<th class="num">${s.name}</th>`).join('')}</tr>`+
+    cfg.x.map((x,i)=>i).filter(i=>i%te===0).map(i=>`<tr><td>${cfg.x[i]}</td>${cfg.series.map(s=>`<td class="num">${fmt(s.values[i])}</td>`).join('')}</tr>`).join('')+`</table>`;
+  root.appendChild(det);
+}
+
+/* ---------- grid rendering (diverging: red <- gray -> blue) ---------- */
+const POS=[51,140,237], NEG=[220,60,61], MID=[56,56,56];
+function vcolor(v,max){const t=Math.min(1,Math.abs(v)/max), c=v>=0?POS:NEG;
+  return `rgb(${MID.map((m,i)=>Math.round(m+(c[i]-m)*t)).join(',')})`;}
+const ARW={U:'↑',R:'→',D:'↓',L:'←'};
+function grid43(el,{V,pi,small,max,tags,showArrows=true}){
+  const R=3,C=4; let h=`<div class="gridw" style="grid-template-columns:repeat(${C},auto)">`;
+  for(let r=0;r<R;r++) for(let c=0;c<C;c++){const k=`${r},${c}`, cls='cell'+(small?' small':'');
+    if(k==='1,1'){h+=`<div class="${cls} wall"></div>`;continue;}
+    if(k==='0,3'){h+=`<div class="${cls}" style="background:#1d6b2e"><span class="v">+1</span><span class="tag">goal</span></div>`;continue;}
+    if(k==='1,3'){h+=`<div class="${cls}" style="background:#8a2526"><span class="v">−1</span><span class="tag">pit</span></div>`;continue;}
+    const v=V?V[k]:null;
+    h+=`<div class="${cls}" style="background:${v===null?'#1c2330':vcolor(v,max)}">${tags&&tags[k]?`<span class="tag">${tags[k]}</span>`:''}`+
+       `${v===null?'':`<span class="v">${v.toFixed(3)}</span>`}${showArrows&&pi&&pi[k]?`<span class="a">${ARW[pi[k]]}</span>`:''}</div>`;}
+  el.innerHTML=h+'</div>';
+}
+function scaleBar(el,max){el.innerHTML=`<span>−${max}</span><span class="bar" style="background:linear-gradient(90deg,${vcolor(-max,max)},${vcolor(0,max)},${vcolor(max,max)})"></span><span>+${max}</span><span>value (red = negative, blue = positive)</span>`;}
+
+// layout
+grid43(document.getElementById('g-layout'),{V:null,pi:null,tags:{'2,0':'S start'}});
+// iteration slider
+const H=DATA.history, Q_ARG=(V)=>{ // greedy policy from V (recomputed in JS, same model as Python)
+  const MV={U:[-1,0],R:[0,1],D:[1,0],L:[0,-1]}, SL={U:['L','R'],D:['R','L'],L:['D','U'],R:['U','D']};
+  const term={'0,3':1,'1,3':-1}; const mv=(r,c,a)=>{const nr=r+MV[a][0],nc=c+MV[a][1]; return (nr<0||nr>2||nc<0||nc>3||(nr===1&&nc===1))?`${r},${c}`:`${nr},${nc}`;};
+  const pi={}; for(const k in V){ if(k in term) continue; const [r,c]=k.split(',').map(Number); let best=null,bv=-1e9;
+    for(const a of ['U','R','D','L']){ const outs=[[.8,mv(r,c,a)],[.1,mv(r,c,SL[a][0])],[.1,mv(r,c,SL[a][1])]];
+      const q=outs.reduce((s,[p,k2])=>s+p*((k2 in term?term[k2]:-0.04)+(k2 in term?0:V[k2])),0); if(q>bv+1e-12){bv=q;best=a;} } pi[k]=best;} return pi;};
+const it=document.getElementById('it'), gi=document.getElementById('g-iter');
+function drawIt(){const i=+it.value; document.getElementById('it-lbl').textContent=i;
+  document.getElementById('it-delta').textContent=i===0?'—':DATA.deltas[i-1].toExponential(2);
+  grid43(gi,{V:H[i],pi:i===0?null:Q_ARG(H[i]),max:1,tags:{'2,0':'S'}});}
+it.addEventListener('input',drawIt); drawIt(); scaleBar(document.getElementById('g-scale'),1);
+let timer=null; document.getElementById('it-play').onclick=function(){
+  if(timer){clearInterval(timer);timer=null;this.textContent='▶ Play';return;}
+  this.textContent='❚❚ Pause'; it.value=0; drawIt();
+  timer=setInterval(()=>{ if(+it.value>=+it.max){clearInterval(timer);timer=null;document.getElementById('it-play').textContent='▶ Play';return;} it.value=+it.value+1; drawIt();},450);};
+// variants
+const vw=document.getElementById('g-variants');
+[['-2.0','Step reward −2.00'],['-0.4','Step reward −0.40'],['-0.04','Step reward −0.04 (standard)'],['-0.01','Step reward −0.01'],['0.1','Step reward +0.10, γ = 0.99']].forEach(([k,lbl])=>{
+  const d=document.createElement('div'); const g=document.createElement('div'); d.appendChild(g);
+  const vv=DATA.variants[k]; const mx=Math.max(...Object.values(vv.V).map(Math.abs));
+  grid43(g,{V:vv.V,pi:vv.pi,small:true,max:mx});
+  const c=document.createElement('div'); c.className='gcap'; c.textContent=lbl; d.appendChild(c); vw.appendChild(d);});
+// FrozenLake
+(function(){const el=document.getElementById('g-fl'), V=DATA.fl.V, pi=DATA.fl.pi, desc=DATA.fl.desc; let h='<div class="gridw" style="grid-template-columns:repeat(4,auto)">';
+  for(let i=0;i<16;i++){const ch=desc[i];
+    if(ch==='H'){h+=`<div class="cell" style="background:#0b0f15;border:1px solid #2d3748"><span class="v" style="color:#8b98a9">hole</span></div>`;continue;}
+    if(ch==='G'){h+=`<div class="cell" style="background:#1d6b2e"><span class="v">GOAL</span></div>`;continue;}
+    h+=`<div class="cell" style="background:${vcolor(V[i],1)}">${ch==='S'?'<span class="tag">start</span>':''}<span class="v">${V[i].toFixed(3)}</span><span class="a">${pi[i]}</span></div>`;}
+  el.innerHTML=h+'</div>';})();
+
+// charts
+lineChart('c-delta',{x:DATA.deltas.map((_,i)=>i+1),log:true,yMin:-7,yMax:0,nt:7,xEvery:2,xTitle:'iteration',xName:'Iteration',tipX:x=>`Iteration ${x}`,
+  refs:[{y:1e-6,label:'θ = 10⁻⁶ (stop threshold)',start:true}],series:[{name:'Δ (max change)',color:'var(--s1)',values:DATA.deltas,markers:true}]});
+const EK=["greedy (0)","fixed 0.01","fixed 0.1","linear 1→0.01","exponential 1→0.01","1/t (c=5)"];
+const EC=['var(--s-neutral)','var(--s4)','var(--s1)','var(--s2)','var(--s3)','var(--s5)'];
+const ex=DATA.eps[EK[0]].eps.map((_,i)=>i*10+1);
+lineChart('c-eps',{x:ex,yMin:0,yMax:1,dec:1,tipDec:3,xEvery:20,xTitle:'pull number',xName:'Pull',tipX:x=>`Pull ${x}`,tableEvery:10,
+  series:EK.map((k,i)=>({name:k,color:EC[i],values:DATA.eps[k].eps}))});
+lineChart('c-opt',{x:ex,yMin:0,yMax:100,dec:0,tipDec:1,xEvery:20,xTitle:'pull number',xName:'Pull',tipX:x=>`Pull ${x}`,tableEvery:10,
+  refs:[{y:91,label:'91% ceiling for fixed ε = 0.1',start:true}],
+  series:EK.map((k,i)=>({name:k,color:EC[i],values:DATA.eps[k].optimal}))});
+</script>
+</body>
+</html>
